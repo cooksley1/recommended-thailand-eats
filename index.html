@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Bangkok Eating Under ฿3,500</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f1ea; --surface:#fffdf8; --surface2:#efe9dc; --ink:#1b2333; --muted:#5d6474;
+  --line:#ddd3bf; --red:#b4232a; --red-soft:#f9e3e1; --gold:#9a7418; --gold-soft:#f3e8c8;
+  --navy:#16233f; --green:#1e6b4f; --green-soft:#dcefe4; --amber:#8a5a00; --amber-soft:#f7ead0;
+  --blue:#2456a6; --blue-soft:#dfe9f7;
+  --shadow:0 10px 28px rgba(27,35,51,.10);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#10141f; --surface:#1a2030; --surface2:#232b40; --ink:#f1ecdf; --muted:#aab2c4;
+    --line:#333d57; --red:#ff7a72; --red-soft:#3d2226; --gold:#e3bc55; --gold-soft:#38301c;
+    --navy:#0c1322; --green:#6fd3a7; --green-soft:#1c352b; --amber:#f0c46a; --amber-soft:#3a2f18;
+    --blue:#8db4f2; --blue-soft:#22334f;
+    --shadow:0 10px 28px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;max-width:100%;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;max-width:100%;overflow-x:clip;background:var(--bg);color:var(--ink);font-family:"Public Sans",system-ui,sans-serif;line-height:1.45;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select{min-height:40px;font:inherit}
+a{color:var(--red)}
+.wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 16px 48px}
+.controls{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0;margin-top:0;border-bottom:1px solid var(--line)}
+.toolbar{display:flex;flex-direction:row;gap:6px;min-width:0}
+.search{flex:1 1 54%;width:auto;min-width:0;height:38px;min-height:38px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:16px}
+.sort{display:flex;align-items:center;min-width:0;flex:1 1 46%}
+.sort select{flex:1 1 auto;min-width:0;width:100%;height:38px;min-height:38px;padding:7px 8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:16px}
+@media(min-width:640px){.sort{flex:0 0 240px}}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.chip{max-width:100%;white-space:nowrap;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;
+  padding:5px 7px;font-weight:600;font-size:11.5px;line-height:1.2;cursor:pointer;min-height:32px}
+.chip[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+@media (prefers-color-scheme:dark){.chip[aria-pressed="true"]{background:#c92f36;border-color:#c92f36}}
+.count-row{display:flex;align-items:center;gap:6px;margin-top:6px;min-width:0}
+.count{flex:1 1 auto;min-width:0;font-size:12.5px;color:var(--muted);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.count strong{color:var(--ink)}
+.toggle{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;
+  padding:5px 10px;font-weight:700;font-size:12px;line-height:1.2;cursor:pointer;min-height:32px;white-space:nowrap}
+.toggle[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+@media (prefers-color-scheme:dark){.toggle[aria-pressed="true"]{background:#1e7a57;border-color:#1e7a57}}
+.radius-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px;font-size:12.5px;color:var(--muted)}
+.radius-row[hidden]{display:none}
+.rchip{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;
+  padding:4px 9px;font-weight:700;font-size:12px;cursor:pointer;min-height:30px}
+.rchip[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+@media (prefers-color-scheme:dark){.rchip[aria-pressed="true"]{background:#1e7a57;border-color:#1e7a57}}
+.near-status{font-size:12.5px;color:var(--amber);background:var(--amber-soft);border-radius:8px;padding:6px 9px;margin:6px 0 0}
+.near-status[hidden]{display:none}
+.dist{font-size:12.5px;font-weight:800;color:var(--green);white-space:nowrap}
+.pill.open{background:var(--green-soft);color:var(--green)}
+.pill.closed{background:var(--surface2);color:var(--muted)}
+.pill.closing{background:var(--amber-soft);color:var(--amber)}
+.empty .wider{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
+.empty .wider button{margin-top:0}
+.list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:8px}
+@media(min-width:860px){.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{min-width:0;max-width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;gap:3px}
+.card-top{display:flex;gap:8px;align-items:center;min-width:0}
+.card-top>div:nth-child(2){min-width:0;flex:1 1 auto}
+.rank{flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+  font-family:Fraunces,Georgia,serif;font-weight:700;font-size:14px;background:var(--gold-soft);color:var(--gold);
+  border:1px solid var(--line)}
+.card.everyday .rank{background:var(--green-soft);color:var(--green)}
+.card.other .rank{background:var(--blue-soft);color:var(--blue)}
+.card h3{font-family:Fraunces,Georgia,serif;font-size:17px;line-height:1.15;margin:0;overflow-wrap:anywhere}
+.cuisine{font-size:13.5px;font-weight:600;overflow-wrap:anywhere}
+.meta-line{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;font-size:12.5px;color:var(--muted);min-width:0}
+.gscore{font-weight:800;color:var(--ink);white-space:nowrap}
+.gscore .star{color:var(--gold)}
+.price-block{margin-left:auto;text-align:right;flex:0 0 auto;min-width:0;max-width:44%}
+.price{font-size:16px;font-weight:800;overflow-wrap:anywhere;line-height:1.15}
+.pill{max-width:100%;overflow-wrap:anywhere;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--surface2);color:var(--ink);white-space:nowrap}
+.pill.michelin{background:var(--red-soft);color:var(--red)}
+.pill.other{background:var(--blue-soft);color:var(--blue)}
+.pill.everyday{background:var(--green-soft);color:var(--green)}
+.pill.warn{background:var(--amber-soft);color:var(--amber)}
+.pill.picktag{background:var(--gold-soft);color:var(--gold)}
+.actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.act{display:inline-flex;align-items:center;min-height:34px;border:1px solid var(--line);background:transparent;color:var(--ink);
+  border-radius:999px;padding:4px 8px;font-weight:700;font-size:12.5px;cursor:pointer;text-decoration:none;white-space:nowrap}
+a.act{color:var(--red)}
+.act[aria-pressed="true"]{background:var(--gold-soft);border-color:var(--gold);color:var(--gold)}
+.details{border-top:1px solid var(--line);margin-top:6px;padding-top:7px;display:flex;flex-direction:column;gap:4px;font-size:13px}
+.details[hidden]{display:none}
+.details p{margin:0;overflow-wrap:anywhere}
+.caveat{font-size:12.5px;color:var(--amber);background:var(--amber-soft);border-radius:8px;padding:6px 9px}
+.src-full{font-size:12px;overflow-wrap:anywhere;word-break:break-all}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:16px;padding:28px 18px;text-align:center;color:var(--muted)}
+.empty button{margin-top:12px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);
+  border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer}
+.section-note{font-size:14px;color:var(--muted);margin:34px 0 0}
+footer{overflow-wrap:anywhere;margin-top:36px;border-top:1px solid var(--line);padding-top:16px;font-size:13.5px;color:var(--muted)}
+footer p{margin:0 0 6px}
+@media(max-width:480px){.wrap{padding:0 12px 40px}.price{font-size:15px}.card h3{font-size:16px}.rank{width:26px;height:26px;font-size:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="controls" id="controls">
+    <div class="toolbar">
+      <input class="search" id="search" type="search" placeholder="Search name, food, guide" aria-label="Search a restaurant name or guide">
+      <label class="sort" for="sort">
+        <select id="sort" aria-label="Sort restaurants">
+          <option value="price-asc" selected>Cheapest first</option>
+          <option value="price-desc">Priciest first</option>
+          <option value="name-asc">Name A to Z</option>
+          <option value="name-desc">Name Z to A</option>
+          <option value="category">Guide, then price</option>
+          <option value="score-desc">Google score, highest first</option>
+          <option value="nearest">Nearest first</option>
+        </select>
+      </label>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Filters"></div>
+    <div class="count-row">
+      <p class="count" id="count" aria-live="polite"></p>
+      <button type="button" class="toggle" id="nearBtn" aria-pressed="false">◎ Near me</button>
+      <button type="button" class="toggle" id="openBtn" aria-pressed="false">Open now</button>
+    </div>
+    <div class="radius-row" id="radiusRow" hidden>
+      <span>Within</span>
+      <button type="button" class="rchip" data-radius="500" aria-pressed="true">500m</button>
+      <button type="button" class="rchip" data-radius="1000" aria-pressed="false">1km</button>
+      <button type="button" class="rchip" data-radius="2000" aria-pressed="false">2km</button>
+      <button type="button" class="rchip" data-radius="5000" aria-pressed="false">5km</button>
+      <span id="nearInfo"></span>
+    </div>
+    <p class="near-status" id="nearStatus" hidden></p>
+  </div>
+
+  <main class="list" id="list" aria-label="Restaurant list"></main>
+
+  <p class="section-note"><strong>Shortlist:</strong> tap "☆ Save" on any card, then use the Shortlist filter to see just those places. The shortlist lives in this tab only and clears when you close it.</p>
+
+  <footer>
+    <p><strong>Checked over the cap and left off:</strong> Khaan ฿3,850++, Adhoc ฿3,900++, Sushi Masato ฿4,000, Gaggan at Louis Vuitton lunch ฿4,000++, Chai Jia Chai ฿5,800++, Ore ฿6,290++ (status unverified). Terroir is closed.</p>
+    <p><strong>Sources:</strong> Michelin Guide Thailand 2027 starred list for Bangkok and surrounding provinces, plus the guides named on each card. Prices checked 28 Dec 2026, each from the source link on its card.</p>
+    <p><strong>Google scores:</strong> checked 28 Dec 2026 from web sources citing Google; review counts are approximate and scores move over time. * means unverified.</p>
+    <p><strong>Near me and Open now:</strong> Near me uses your device location in this tab only, straight-line distance. Open now uses Bangkok time, whatever timezone your phone is in. Opening hours checked 28 Dec 2026; cards flagged Note carry the hours caveats.</p>
+    <p><strong>Instagram:</strong> official handles checked 28 Dec 2026. Rung Rueang, Charoen Saeng Silom and Som Tam Jay So have no official account, so their cards show no Instagram button. Took Lae Dee links to its parent, Foodland Supermarket.</p>
+    <p><strong>Menus:</strong> checked 28 Dec 2026. "Menu \u0e3f" means the linked menu shows prices: official menu first choice, then booking page, then a menu site. Plain "Menu" means no food prices shown (Khao San Sek, Ms Maria &amp; Mr Singh, Paste, and Purple Laurel drinks only). Dao Rung has no menu link found, so its card has no Menu button. Some official menus are the dinner menu, priced above the lunch figure on the card; Details says so where that applies. The Source link for each price is in Details.</p>
+    <p>Prices change. Treat every figure as indicative and confirm at booking, in particular where a card is flagged as unverified or conflicting.</p>
+  </footer>
+</div>
+
+<script>
+/* name, category, guide, meal, lowPrice, priceLabel, singlePlusPlus, detail, days, flags, caveat, url */
+var DATA = [
+ ["Rung Rueang Tang Pork Noodles","everyday","Wongnai Users' Choice 2026, Bib Gourmand","lunch",70,"฿70 to ฿100",false,"Pork noodles on Sukhumvit 26, near BTS Phrom Phong. The cheapest place on this list.","Lunch daily",["daily","pick"],"","https://www.wongnai.com/r/1486Lk"],
+ ["Took Lae Dee","everyday","Time Out best 24-hour, No.1 in 2025","both",90,"฿90 to ฿190",false,"Foodland Sukhumvit 16, Asok. Open 24 hours, so it covers lunch and dinner at any hour.","Open 24 hours",["daily"],"","https://www.instagram.com/p/DJRPnyFNEiv/"],
+ ["Charoen Saeng Silom","everyday","Wongnai Users' Choice 2026, Michelin Selected","lunch",140,"฿140 to ฿250",false,"Silom lunch spot. Get there before it closes for the day.","Lunch only, to 1:00pm",[],"","https://www.wongnai.com/r/8476Cb"],
+ ["Som Tam Jay So","everyday","Time Out Isaan list","lunch",200,"฿200 to ฿300",false,"Isaan food in Silom at lunch.","Lunch, Mon to Sat",[],"The Time Out attribution is unverified.","https://absolutelybangkok.com/eat-and-drink/street-food/"],
+ ["Thong Smith","everyday","GrabThumbsUp 2026 Regional Icon","",200,"฿200 to ฿350",false,"Boat noodles at EmQuartier, Phrom Phong.","Daily",["daily"],"","https://www.grab.com/th/en/press/others/gtuawards2026/"],
+ ["Kai Tod Jekee Soi Polo","everyday","Wongnai Users' Choice 2026","",200,"฿200 to ฿400",false,"Fried chicken near MRT Lumphini.","Daily",["daily"],"","https://www.wongnai.com/r/3496Qu"],
+ ["Holey Artisan Bakery","everyday","GrabThumbsUp 2026","lunch",300,"฿300 to ฿420",false,"Bakery lunch on Sukhumvit 31.","Lunch",[],"","https://www.grab.com/th/en/press/others/gtuawards2026/"],
+ ["Here Hai","everyday","Wongnai Users' Choice 2026, Bib Gourmand","",400,"฿400 to ฿700",false,"Ekkamai seafood, prices for sharing.","Tue to Sun",[],"Reported to be off the 2027 Bib Gourmand list.","https://www.wongnai.com/r/348033hT"],
+ ["Dao Rung","everyday","Time Out, Sep 2026","",400,"฿400 to ฿1,000",false,"Sathorn Soi 12.","Daily",["daily"],"Prices unverified.","https://www.instagram.com/p/DdvkJUkEz2N/"],
+ ["Somsak","everyday","Time Out, Sep 2026","",400,"฿400 to ฿1,400",false,"Ekkamai.","Daily",["daily"],"Prices are user-reported.","https://www.instagram.com/p/DdvkJUkEz2N/"],
+ ["BURNT Bangkok","everyday","GrabThumbsUp 2026","",430,"฿430 to ฿700",false,"Sathon.","Closed Wed",[],"Price is before charges.","https://www.grab.com/th/en/press/others/gtuawards2026/"],
+ ["Kanori Hand Roll Bar","everyday","GrabThumbsUp Best Selling Dine Out 2026","",590,"฿590 to ฿990",false,"Hand roll sets on Sukhumvit 49.","Daily",["daily"],"","https://www.grab.com/th/en/press/others/gtuawards2026/"],
+ ["Err Urban Rustic Thai","other","OAD Asia 2026 No.463","",400,"฿400 to ฿800",false,"Old town Thai cooking.","",[],"","https://thailandjourney.org/where-to-eat-in-bangkok-20-must-try-restaurants-local-gems/"],
+ ["Methavalai Sorndaeng","other","OAD No.322, former Michelin 1 star","",500,"฿500 to ฿900",false,"Classic Thai dining room, once starred.","",[],"","https://djnajade.com/best-thai-restaurants-bangkok/"],
+ ["Nan Bei","other","OAD No.568, Rosewood Bangkok","lunch",688,"฿688++ or ฿780++",false,"Executive lunch at the Rosewood on weekdays.","Weekday lunch",["pick"],"Sources conflict on whether lunch is ฿688++ or ฿780++.","https://www.rosewoodhotels.com/en/bangkok/offers/dining-offers"],
+ ["Sri Trat","other","Koktail 2026, OAD Casual No.20","",700,"฿700 to ฿1,200++",false,"Eastern Thai dishes for sharing, Sukhumvit 33.","",["pick"],"Bib Gourmand status is claimed, not confirmed here.","https://sritratrestaurantandbar.com/menu"],
+ ["K by Vicky Cheng","other","OAD No.318","lunch",780,"from ฿780++",false,"Set lunch from ฿780++. Tasting menu ฿2,880, also under the cap.","Lunch",[],"","https://siampicks.com/cuisine/dim-sum-bangkok"],
+ ["Baannual","other","OAD No.313","",800,"฿800 to ฿1,200",false,"Thai home-style cooking.","",[],"","https://fridaybangkok.com/en/v/bannnua"],
+ ["Le Du Kaan","other","OAD No.462","lunch",890,"฿890++ / ฿1,190++",false,"Rooftop lunch: 2 courses ฿890++, 3 courses ฿1,190++. Separate from Le Du.","Lunch",[],"","https://trip2bangkok.com/food-and-drink/le-du-kaan"],
+ ["Khao San Sek","other","BK Top Tables 2026 No.20 Best New, Koktail Opening of the Year","",900,"about ฿900++",false,"Song Wat. House menu about ฿900++ per person, plus a la carte.","",[],"Reports conflict on the house menu price.","https://www.bkmagazine.com/food/restaurants/top-tables-2026-bangkoks-20-best-restaurants-and-beyond/"],
+ ["Ms Maria & Mr Singh","other","Asia's 50 Best 2026 No.27","dinner",1100,"฿1,100 to ฿1,500",false,"Sukhumvit 31, dinner only. A la carte under the cap. Tasting menu ฿3,000 per person.","Dinner only",[],"A la carte range is unverified. The ฿3,000 tasting is borderline once ++ is added.","https://www.the50.com/restaurants/best-in-asia/the-list/Ms-Maria-Mr-Singh.html"],
+ ["Purple Laurel","other","Tatler Best 20 2026, BK Best Chinese","",1150,"about ฿1,150 to ฿1,920",false,"Jiangnan cooking at Gaysorn Amarin, Chitlom. A la carte under the cap.","",[],"Tasting menu is over the cap.","https://www.bkmagazine.com/food/restaurants/purple-laurel-crafts-artful-jiangnan-dining-in-chitlom/"],
+ ["Eat Me","other","OAD No.458","",1200,"฿1,200 to ฿2,500",false,"Silom.","",[],"","https://bonaventura.app/en/bangkok/eat-me/"],
+ ["Paste","other","La Liste 2027 score 75, OAD No.63","",1400,"฿1,400 to ฿2,800",false,"Gaysorn. A la carte under the cap.","",[],"A la carte range is provisional and unverified. Tasting menu is over the cap.","https://www.pastebangkok.com/menu/"],
+ ["100 Mahaseth","other","OAD Highly Recommended","",1500,"฿1,500 to ฿2,000",false,"Bang Rak.","",[],"Price range is indicative.","https://idealmagazine.co.uk/best-restaurants-bangkok/"],
+ ["Verlan","other","BK Top Tables 2026 No.18","both",1500,"about ฿1,500 to ฿2,000",false,"Sukhumvit 26. Weekend lunch and dinner.","Weekend lunch, plus dinner",["weekend"],"","https://www.bkmagazine.com/food/restaurants/top-tables-2026-bangkoks-20-best-restaurants-and-beyond/"],
+ ["RERN","other","Koktail Pioneer Thai Cuisine","lunch",1950,"฿1,950++",true,"Chatuchak. Weekend lunch short menu.","Weekend lunch",["weekend"],"","https://rernbkk.com/reservationenen/"],
+ ["Sushi Ichizu","other","OAD Highly Recommended","lunch",1990,"from ฿1,990++",false,"Donburi lunch from ฿1,990++. Special course ฿2,500++ to 28 Feb 2027.","Lunch",[],"","https://www.sushiichizu.com/"],
+ ["Issaya Siamese Club","other","OAD No.203","",1995,"฿1,995++",true,"Set menu ฿1,995++. Tasting menu ฿2,995++, also under the cap.","",[],"","https://alpha-0619.github.io/bangkok-menus/issaya-siamese-club/"],
+ ["Jhol","other","BK Top Tables 2026 No.17","both",2299,"฿2,299++",true,"Sukhumvit 18 tasting menu, lunch and dinner daily.","Daily, lunch and dinner",["daily"],"","https://www.thaifoodies.co/post/465/michelin-starred-excellence-embark-on-the"],
+ ["Clara","other","Koktail listed, La Liste 81 in 2026","",2740,"about ฿2,740 to ฿3,220++",false,"Yen Akat Italian. A la carte example meal under the cap.","",[],"Set menus are over the cap.","https://www.koktailmagazine.com/restaurant/clara-restaurant/"],
+ ["Sra Bua by Num Weerawat","other","Tatler Best 20, OAD Highly Recommended","lunch",2900,"฿2,900++",true,"Siam Kempinski. Lunch under the cap.","Lunch, Wed to Sun",["weekend"],"Dinner is over the cap.","https://www.kempinski.com/en/siam-hotel/restaurants-bars/sra-bua-by-num-weerawat/contemporary-thai-fine-dining-in-bangkok"],
+ ["Suan Thip","michelin","Michelin 1 star, Pak Kret","lunch",500,"฿500 to ฿1,000",false,"Typical spend on shared Thai dishes a la carte. Pak Kret, outside central Bangkok.","Daily from 11:00am",["weekend","daily"],"","https://thailandaddict.com/en/michelin-suan-thip"],
+ ["Jay Fai","michelin","Michelin 1 star","lunch",600,"about ฿600",false,"A la carte, one plate. Walk-in queue, cash only. Crab omelette ฿1,500 a plate, shareable.","Wed to Sat",["weekend"],"Cheapest starred lunch, but not a set lunch.","https://thailandlifetools.com/bangkok/michelin/jay-fai/"],
+ ["Saneh Jaan","michelin","Michelin 1 star","lunch",1200,"฿1,200++",true,"3-course lunch set. Best value proper set lunch on this list.","Daily, 11:30am to 2:00pm",["weekend","daily","pick"],"","https://sanehjaan.com/contact"],
+ ["Sartoria by Paulo Airaudo","michelin","Michelin 1 star","lunch",1800,"฿1,800++",true,"4-course business lunch.","Wed to Sun",["weekend","pick"],"","https://starredbill.com/restaurants/sartoria-by-paulo-airaudo/"],
+ ["Cannubi by Umberto Bombana","michelin","Michelin 1 star","lunch",1950,"฿1,950++",true,"3-course lunch set. One pasta dish from ฿980++ a la carte if you skip the set.","Tue to Sun",["weekend"],"","http://www.cannubibangkok.com/wp-content/uploads/2026/09/Autumn-Lunch-34-Course-2026.pdf"],
+ ["The China House by Chef Fei","michelin","Michelin 1 star","lunch",2100,"฿2,100++",true,"Dim sum set. Dim sum baskets from about ฿240 a la carte.","Daily",["weekend","daily"],"The set may now be ฿2,200++.","https://www.mandarinoriental.com/en/bangkok/chao-phraya-river/dine/the-china-house-by-chef-fei"],
+ ["Liana","michelin","Michelin 1 star","lunch",2200,"฿2,200++",true,"4-course lunch.","Fri to Sun",["weekend"],"","https://starredbill.com/restaurants/liana/"],
+ ["AKKEE","michelin","Michelin 1 star, Pak Kret","lunch",2450,"฿2,450++",true,"6-course weekend lunch. Pak Kret, outside central Bangkok.","Weekend lunch",["weekend"],"","https://www.erestaurants.co/modules/booking/book_form_section.php?bkdate&bkextra&bkpromo&bkrestaurant=TH_BK_R_Akkee&bktitle&bktracking=WEBSITE&city&clientid&country&data&hideimage&language&notestext&redirect=1&restaurantselected&type"],
+ ["IGNIV","michelin","Michelin 1 star","lunch",2800,"฿2,800++",true,"Vegetarian lunch set ฿2,800++, standard set ฿3,200++. Weekend brunch at the standard price.","Mon to Fri lunch, weekend brunch",["weekend"],"","https://www.ignivbangkok.com/our-menus"],
+ ["Mia","michelin","Michelin 2 stars","lunch",2850,"฿2,850++",true,"Weekend lunch set. Cheapest two-star lunch in Bangkok.","Sat to Sun",["weekend","pick"],"","https://miarestaurantbkk.com/faq"],
+ ["Bo.lan","michelin","Michelin 1 star","lunch",2880,"฿2,880++",true,"Luncheon set.","Fri to Sun",["weekend"],"","https://www.bolan.co.th/food-detail.php?lang=en&cate=1"],
+ ["Resonance","michelin","Michelin 1 star","lunch",2900,"฿2,900++",true,"7-course lunch.","Saturday lunch only",["weekend"],"","https://www.resonancebkk.com/"],
+ ["Blue by Alain Ducasse","michelin","Michelin 2 stars","lunch",2950,"฿2,950++",true,"3-course business lunch. A two-star lunch without dinner prices.","Thu to Mon",["weekend"],"","https://starredbill.com/restaurants/blue-by-alain-ducasse/"],
+ ["Maison Dunand","michelin","Michelin 1 star","lunch",2950,"฿2,950++",true,"5-dish lunch.","Fri to Sat",["weekend"],"","https://thailandaddict.com/en/michelin-maison-dunand"],
+ ["THARN","michelin","Michelin 1 star","lunch",2990,"฿2,990++",true,"Lunch menu at this verified price.","Lunch days conflict between sources",[],"Confirm lunch days before budgeting.","https://www.tharnbkk.com/"],
+ ["Nahm","michelin","Michelin 1 star","dinner",3200,"฿3,200++",true,"Dinner only. Vegan set at this price.","Dinner only",[],"","https://www.comohotels.com/thailand/como-metropolitan-bangkok/nahm-bangkok"],
+ ["Chim by Siam Wisdom","michelin","Michelin 1 star","lunch",3250,"฿3,250++",true,"Lunch set.","Wed to Mon",["weekend"],"","https://www.chimbysiamwisdombkk.com/menu"],
+ ["Haoma","michelin","Michelin 1 star","lunch",3290,"฿3,290++",true,"6-course weekend lunch.","Weekend lunch",["weekend"],"May be festive pricing.","https://www.instagram.com/p/DgcALAEn5fj/"],
+ ["Coda","michelin","Michelin 1 star","lunch",3490,"about ฿3,490++",true,"Same tasting menu served at lunch. Just under the cap before ++.","Fri to Sun",["weekend"],"Lunch price unverified.","https://monster-gourmet.com/bangkok/coda/"]
+];
+
+var FILTERS = [
+ ["all","All 51"],["michelin","Michelin"],["other","Other"],["everyday","Everyday"],
+ ["lunch","Lunch"],["dinner","Dinner"],["under1000","<฿1,000"],["under2000","<฿2,000"],
+ ["weekend","Weekend"],["daily","Daily"],["pick","Top"],["shortlist","Shortlist"]
+];
+var CAT_LABEL = {michelin:"Michelin starred", other:"Other guides", everyday:"Everyday"};
+var MEAL_LABEL = {lunch:"Lunch", dinner:"Dinner only", both:"Lunch and dinner"};
+var activeFilter = "all";
+var sortMode = "price-asc";
+var SORT_LABEL = {"price-asc":"Cheapest first","price-desc":"Priciest first","name-asc":"Name A to Z","name-desc":"Name Z to A","category":"Guide, then price","score-desc":"Google score, highest first","nearest":"Nearest first"};
+var shortlist = {};
+var nearOn=false, openNowOn=false, userPos=null, radius=500, locating=false, nearError="";
+/* cuisine, Google score, approx reviews, Maps query override, score unverified */
+var EXTRA = {
+"Rung Rueang Tang Pork Noodles":["Tom yum pork noodles",4.4,9625,"Rung Rueang Tang Pork Noodles Sukhumvit 26 Bangkok"],
+"Took Lae Dee":["Thai-Western 24-hour diner",4.4,464,"Took Lae Dee Foodland Sukhumvit 16 Bangkok"],
+"Charoen Saeng Silom":["Braised pork leg rice",4.4,4705],
+"Som Tam Jay So":["Isaan papaya salad, grills",4.2,1130,"Som Tam Jay So Silom Bangkok"],
+"Thong Smith":["Premium beef boat noodles",4.5,739,"Thong Smith EmQuartier Bangkok"],
+"Kai Tod Jekee Soi Polo":["Garlic fried chicken, Isaan",4.3,3869],
+"Holey Artisan Bakery":["Sourdough sandwiches, brunch",4.4,1559,"Holey Artisan Bakery Sukhumvit 31 Bangkok"],
+"Here Hai":["Crab fried rice, seafood",4.4,4125,"Here Hai Ekkamai Bangkok"],
+"Dao Rung":["Fiery Isaan, wild game",4.8,480,"Dao Rung Sathorn Soi 12 Bangkok"],
+"Somsak":["Modern Isaan sharing plates",4.9,1111,"Somsak Ekkamai Bangkok"],
+"BURNT Bangkok":["Thai wagyu pastrami sandwiches",4.8,363,"BURNT Bangkok Sathon"],
+"Kanori Hand Roll Bar":["Japanese temaki hand rolls",4.5,442,"Kanori Hand Roll Bar Sukhumvit 49 Bangkok"],
+"Err Urban Rustic Thai":["Rustic Thai small plates",4.1,975],
+"Methavalai Sorndaeng":["Classic royal Thai",4.4,2657],
+"Nan Bei":["Northern and southern Chinese",4.7,515,"Nan Bei Rosewood Bangkok"],
+"Sri Trat":["Eastern Thai seafood",4.5,2635,"Sri Trat Sukhumvit 33 Bangkok"],
+"K by Vicky Cheng":["Cantonese and Teochew",4.8,425],
+"Baannual":["Home-style Thai, hard booking",4.5,234,"",true],
+"Le Du Kaan":["Regional Thai, rooftop",4.5,2251],
+"Khao San Sek":["Contemporary Thai",4.4,276,"Khao San Sek Song Wat Bangkok"],
+"Ms Maria & Mr Singh":["Mexican Indian fusion",4.5,691,"Ms Maria and Mr Singh Sukhumvit 31 Bangkok"],
+"Purple Laurel":["Jiangnan Chinese",4.8,473,"Purple Laurel Gaysorn Amarin Bangkok"],
+"Eat Me":["Modern international",4.6,1799,"Eat Me Silom Bangkok"],
+"Paste":["Heritage Thai",4.2,807,"Paste Gaysorn Bangkok"],
+"100 Mahaseth":["Isan nose-to-tail beef",4.4,881,"100 Mahaseth Bang Rak Bangkok"],
+"Verlan":["Modern French",4.6,194,"Verlan Sukhumvit 26 Bangkok"],
+"RERN":["Modern southern Thai",4.4,55,"RERN Chatuchak Bangkok"],
+"Sushi Ichizu":["Edomae sushi omakase",4.6,312],
+"Issaya Siamese Club":["Modern Thai, garden villa",4.6,1462],
+"Jhol":["Coastal Indian",4.7,803,"Jhol Sukhumvit 18 Bangkok"],
+"Clara":["Contemporary Italian",4.8,510,"Clara Yen Akat Bangkok"],
+"Sra Bua by Num Weerawat":["Contemporary Thai fine dining",4.7,1112,"Sra Bua Siam Kempinski Bangkok"],
+"Suan Thip":["Traditional royal Thai",4.5,1230,"Suan Thip Pak Kret"],
+"Jay Fai":["Thai seafood street food",3.6,5167],
+"Saneh Jaan":["Refined royal Thai",4.4,1011],
+"Sartoria by Paulo Airaudo":["Modern Tuscan Italian",4.8,114],
+"Cannubi by Umberto Bombana":["Northern Italian fine dining",4.6,168],
+"The China House by Chef Fei":["Cantonese Chaoshan Chinese",4.5,224],
+"Liana":["Contemporary French tasting",4.9,41],
+"AKKEE":["Inventive Thai tasting",4.7,313,"AKKEE Pak Kret"],
+"IGNIV":["Modern European sharing",4.7,295],
+"Mia":["Modern European, Asian influences",4.8,579],
+"Bo.lan":["Traditional sustainable Thai",4.1,797],
+"Resonance":["Modern Japanese-Thai fusion",4.7,166],
+"Blue by Alain Ducasse":["Contemporary French",4.5,534],
+"Maison Dunand":["Alpine French fine dining",4.8,369],
+"THARN":["Thai heritage tasting",4.9,98],
+"Nahm":["Regional Thai fine dining",4.0,1191],
+"Chim by Siam Wisdom":["Rattanakosin-inspired Thai set",4.4,342],
+"Haoma":["Sustainable contemporary Indian",4.6,540],
+"Coda":["Modern Thai fine dining",4.7,401]
+};
+/* Official Instagram handles, checked 28 Dec 2026. Absent: no official account. */
+var IG = {
+"Jay Fai":"jayfaibangkok","Suan Thip":"suanthip","Saneh Jaan":"sanehjaan",
+"Sartoria by Paulo Airaudo":"sartoriabypauloairaudo","Cannubi by Umberto Bombana":"cannubibybombana.bkk",
+"The China House by Chef Fei":"thechinahouse_cheffei.bkk","Liana":"liana.restaurant",
+"AKKEE":"akkee.thaidelicacies","IGNIV":"igniv_bangkok","Mia":"miarestaurantthailand",
+"Bo.lan":"bo.lan_essentially_thai","Resonance":"resonance.bkk","Blue by Alain Ducasse":"bluebyalainducasse",
+"Maison Dunand":"maisondunandbkk","THARN":"tharnbangkok","Nahm":"nahmbangkok",
+"Chim by Siam Wisdom":"chimbysiamwisdom","Haoma":"haomabkk","Coda":"codabangkok",
+"Err Urban Rustic Thai":"errbangkok","Methavalai Sorndaeng":"methavalaisorndaeng","Nan Bei":"nanbei.bkk",
+"Sri Trat":"sritrat","K by Vicky Cheng":"kbyvickycheng","Baannual":"baannual37",
+"Khao San Sek":"khaosansek.bkk","Le Du Kaan":"ledukaan","Ms Maria & Mr Singh":"mariaandsingh",
+"Purple Laurel":"purplelaurel.bkk","Eat Me":"eatmerestaurant","100 Mahaseth":"100mahaseth",
+"Verlan":"verlanbangkok","Paste":"pastebangkok","RERN":"rern.bangkok","Sushi Ichizu":"ichizubangkok",
+"Issaya Siamese Club":"issayasiameseclub","Jhol":"jholbkk","Sra Bua by Num Weerawat":"srabuabynumweerawat",
+"Clara":"clarabangkok","Took Lae Dee":"foodlandsupermarket","Thong Smith":"thongsmith",
+"Kai Tod Jekee Soi Polo":"polofriedchicken","Holey Artisan Bakery":"holeybakery","Here Hai":"herehaifoods",
+"Dao Rung":"daorung.bkk","BURNT Bangkok":"burnt.bkk","Somsak":"somsak.bkk","Kanori Hand Roll Bar":"kanorihandroll"
+};
+
+/* Menu links checked 28 Dec 2026: [url, label, pricesShown, note]. Dao Rung: none found. */
+var MENU = {
+"Jay Fai":["https://www.fravel.sg/raan-jay-fai/","Menu site prices",true],
+"Suan Thip":["https://thailandaddict.com/en/michelin-suan-thip","Menu site prices",true],
+"Saneh Jaan":["https://www.tablecheck.com/en/saneh-jaan-bangkok/reserve/message","Booking prices",true],
+"Sartoria by Paulo Airaudo":["https://dhpsgfwuzxctskesfrpx.supabase.co/storage/v1/object/public/Venue%20Bucket/0929b355-e60a-4181-b6e2-4ea4fd236090/menus/262c4c34-cb7b-4e13-8e17-86a77926ebd9-Sartoria-by-Paulo-Airaudo-Website-19112026.pdf","Official priced menu (PDF)",true],
+"Cannubi by Umberto Bombana":["http://www.cannubibangkok.com/wp-content/uploads/2026/09/Autumn-Lunch-34-Course-2026.pdf","Official priced lunch menu (PDF)",true],
+"The China House by Chef Fei":["https://starredbill.com/restaurants/the-china-house-by-chef-fei/","Menu site prices",true,"This source shows a cheaper dim sum set than the card price. Confirm which is current."],
+"Liana":["https://starredbill.com/restaurants/liana/","Menu site prices",true],
+"AKKEE":["https://www.erestaurants.co/modules/booking/book_form_section.php?bkdate&bkextra&bkpromo&bkrestaurant=TH_BK_R_Akkee&bktitle&bktracking=WEBSITE&city&clientid&country&data&hideimage&language&notestext&redirect=1&restaurantselected&type","Booking prices",true],
+"IGNIV":["https://www.ignivbangkok.com/our-menus","Official priced menu",true],
+"Mia":["https://miarestaurantbkk.com/menus/mia-taste-of-mia-menu.pdf","Official priced menu (PDF)",true,"Dinner tasting menu, priced above the weekend lunch figure on this card."],
+"Bo.lan":["https://www.bolan.co.th/food-detail.php?lang=en&cate=2","Official priced menu",true,"Dinner menu, priced above the luncheon figure on this card."],
+"Resonance":["https://www.resonancebkk.com/","Official priced menu",true],
+"Blue by Alain Ducasse":["https://www.blue-alainducasse.com/wp-content/uploads/2026/10/2026.10.20-AUTUMM-SIGNATURE-MENU.pdf","Official priced menu (PDF)",true,"Dinner signature menu, priced above the business lunch figure on this card."],
+"Maison Dunand":["https://above.guide/bangkok/food-and-drink/fine-dining/maison-dunand","Menu site prices",true],
+"THARN":["https://www.tharnbkk.com/","Official priced menu",true],
+"Nahm":["https://www.opentable.co.th/restaurant/profile/30251","Booking prices",true],
+"Chim by Siam Wisdom":["https://www.chimbysiamwisdombkk.com/_files/ugd/34f3a1_32902563fd6248e287cccf34aab6c533.pdf","Official priced tasting menu (PDF)",true],
+"Haoma":["https://www.haoma.dk/home/menu-meat-seafood/","Official priced menu",true],
+"Coda":["https://fridaybangkok.com/en/v/coda","Menu site prices",true],
+"Err Urban Rustic Thai":["https://menufans.com/place/err-urban-rustic-thai-019b66099c3872ffbf9e1fe0f572ae77","Menu site prices",true],
+"Methavalai Sorndaeng":["https://alpha-0619.github.io/bangkok-menus/methavalai-sorndaeng/","Menu site prices (transcription)",true],
+"Nan Bei":["https://picasso.rosewoodhotelgroup.com/asset/1f74e278-95c8-4546-bc26-db0aa99ed189/Rosewood-Bangkok-Nan-Bei-Dining-Menu.pdf","Official priced menu (PDF)",true],
+"Sri Trat":["https://sritratrestaurantandbar.com/menu","Official priced menu",true],
+"K by Vicky Cheng":["https://menufans.com/place/k-by-vicky-cheng-019c41ab136775d996aab6f277de107b","Menu site prices",true],
+"Baannual":["https://www.wongnai.com/reviews/ccde1cca281d49289be69a1151ae2ae5","Review prices",true,"From a 2024 review, so indicative only."],
+"Khao San Sek":["https://www.khaosansek.com/menu","Official menu, prices not shown",false],
+"Le Du Kaan":["https://menufans.com/place/le-du-kaan-019b543abe7377d4a9086ef1dfc6b6ef","Menu site prices",true],
+"Ms Maria & Mr Singh":["https://mariaandsinghbkk.com/","Official site, prices not shown",false],
+"Purple Laurel":["https://fliphtml5.com/Purple_LaurelBKK/tviw/6.4.25_Bev_Menu/","Official drinks menu only",false,"No food prices on this menu."],
+"Eat Me":["https://eatmerestaurant.com/menu/dinner","Official priced menu",true],
+"100 Mahaseth":["https://menufans.com/place/100-%E0%B8%A1%E0%B8%AB%E0%B8%B2%E0%B9%80%E0%B8%A8%E0%B8%A3%E0%B8%A9%E0%B8%90-019c3e4a85577d0bad82cf0c862360d4","Menu site prices (partial)",true],
+"Verlan":["https://menufans.com/place/verlan-bangkok-019b68d6da427684896851498c9b5280","Menu site prices",true],
+"Paste":["https://www.pastebangkok.com/menu/","Official menu, prices not shown",false],
+"RERN":["https://rernbkk.com/reservationenen/","Booking prices",true],
+"Sushi Ichizu":["https://www.sushiichizu.com/","Official priced menu",true,"The official site conflicts with the donburi lunch figure on this card. Confirm the lunch offer before going."],
+"Issaya Siamese Club":["https://www.issaya.com/a-la-carte","Official priced menu",true],
+"Jhol":["https://eatigo.com/en/branches/3370899774785","Booking prices",true],
+"Sra Bua by Num Weerawat":["https://www.kempinski.com/en/siam-hotel/restaurants-bars/sra-bua-by-num-weerawat/contemporary-thai-fine-dining-in-bangkok","Official priced menu",true],
+"Clara":["https://www.clarabangkok.com/menu","Official priced menu",true],
+"Rung Rueang Tang Pork Noodles":["https://www.wongnai.com/restaurants/rungrueangnoodle/menu/items/14053231","Menu site prices (Wongnai)",true],
+"Took Lae Dee":["https://menufans.com/place/took-lae-dee-019b67eeaf7b707ca04b1e97295dd6d0","Menu site prices",true],
+"Charoen Saeng Silom":["https://menufans.com/place/kha-mu-charoen-saeng-silom-019b6701bd77767e87e1d3b726d64fb9","Menu site prices",true],
+"Som Tam Jay So":["https://www.wongnai.com/restaurants/151818vY-%E0%B8%AA%E0%B9%89%E0%B8%A1%E0%B8%95%E0%B8%B3%E0%B9%80%E0%B8%88%E0%B9%8A%E0%B9%82%E0%B8%AA/menu/items/4890541","Menu site prices (Wongnai)",true],
+"Thong Smith":["https://menufans.com/place/thong-smith-central-embassy-019b543c8fc7725a9ea1cacc204e6c83","Menu site prices",true,"This is the Central Embassy branch menu. Prices at EmQuartier may differ."],
+"Kai Tod Jekee Soi Polo":["https://www.wongnai.com/reviews/c8efe1d679a744bcad18ea5e92b56189","Review prices",true],
+"Holey Artisan Bakery":["https://menufans.com/place/holey-artisan-bakery-and-cafe-019b676b5d207681a0686e532d608cbb","Menu site prices",true],
+"Here Hai":["https://above.guide/bangkok/food-and-drink/local-favourites/here-hai","Guide prices",true],
+"BURNT Bangkok":["https://360escapes.com/best-restaurants-bangkok/","Review prices",true],
+"Somsak":["https://tabu.social/venues/somsak","Official priced menus",true],
+"Kanori Hand Roll Bar":["https://menufans.com/place/kanori-sukhumvit-49-019b6791289773209f626f3362e53fe9","Menu site prices",true]
+};
+
+var expanded = {};
+/*GEO-BEGIN*/
+/* lat, lng, hours (Bangkok time), hours note. Hours checked 28 Dec 2026.
+   Day ranges may wrap (Wed-Mon). An end at or before the start runs past midnight. */
+var GEO = {
+"Jay Fai":[13.75259,100.50476,"Wed-Sat 09:00-19:00"],
+"Suan Thip":[13.92673,100.50227,"daily 11:00-21:00"],
+"Saneh Jaan":[13.73553,100.54588,"daily 11:30-14:00,18:00-22:00"],
+"Sartoria by Paulo Airaudo":[13.72079,100.53040,"Wed-Sun 12:00-14:00,17:30-22:00"],
+"Cannubi by Umberto Bombana":[13.72802,100.53771,"Tue-Sun 12:00-14:30,18:00-22:00","Tuesday opening is disputed between sources."],
+"The China House by Chef Fei":[13.72400,100.51434,"daily 11:30-14:30,18:00-22:30"],
+"Liana":[13.73197,100.51499,"Wed-Thu 17:30-21:00; Fri-Sun 12:00-14:00,17:30-21:00"],
+"AKKEE":[13.89849,100.51514,"Mon-Tue 17:30-23:00; Thu-Fri 17:30-23:00; Sat-Sun 12:00-15:00,17:30-23:00"],
+"IGNIV":[13.74013,100.54008,"Mon-Fri 12:00-15:00,18:00-23:00; Sat-Sun 11:00-15:00,18:00-23:00"],
+"Mia":[13.72139,100.57129,"Mon-Tue 17:00-21:00; Fri 17:00-21:00; Sat-Sun 12:00-13:30,17:00-21:00"],
+"Bo.lan":[13.72624,100.57794,"Mon 18:00-22:00; Thu 18:00-22:00; Fri-Sun 12:00-14:30,18:00-22:00"],
+"Resonance":[13.72143,100.59200,"Tue-Fri 18:00-22:00; Sat 12:00-14:30,18:00-22:00"],
+"Blue by Alain Ducasse":[13.72649,100.51037,"Mon 12:00-13:30,18:00-20:30; Thu-Sun 12:00-13:30,18:00-20:30; Tue-Wed 18:00-20:30","Times shown are last seatings."],
+"Maison Dunand":[13.72288,100.52746,"Tue-Thu 18:00-23:00; Fri-Sat 12:00-15:00,18:00-23:00"],
+"THARN":[13.72590,100.49806,"Tue-Sun 17:30-22:30","Lunch opening is unverified, so only dinner hours are used here."],
+"Nahm":[13.72363,100.53918,"daily 18:00-22:00"],
+"Chim by Siam Wisdom":[13.78916,100.51853,"Wed-Mon 12:00-14:30,17:00-20:00","Evening last order 20:00."],
+"Haoma":[13.74307,100.56768,"Tue-Fri 17:30-23:00; Sat-Sun 12:00-14:00,17:30-23:00"],
+"Coda":[13.73589,100.54593,"Mon-Thu 18:00-23:00; Fri-Sun 12:30-15:30,18:00-23:00"],
+"Err Urban Rustic Thai":[13.72616,100.57498,"Mon-Tue 11:00-23:00; Thu-Sun 11:00-23:00","Lunch opening is unverified. The official site says 17:00."],
+"Methavalai Sorndaeng":[13.75614,100.50210,"daily 10:30-22:00"],
+"Nan Bei":[13.74331,100.54893,"daily 11:30-14:30,18:00-22:00"],
+"Sri Trat":[13.73680,100.56805,"daily 11:00-22:30"],
+"K by Vicky Cheng":[13.72049,100.53016,"daily 11:30-14:30,17:30-22:30"],
+"Baannual":[13.75042,100.49810,"daily 17:00-20:00","Opening days are unverified and it is reservation only. Check before going."],
+"Khao San Sek":[13.73669,100.51027,"Mon 11:30-22:30; Sat-Sun 11:30-22:30; Tue-Fri 16:30-22:30"],
+"Le Du Kaan":[13.72049,100.53030,"daily 11:30-14:30,17:00-01:00"],
+"Ms Maria & Mr Singh":[13.74078,100.56761,"Thu-Tue 18:00-22:30"],
+"Purple Laurel":[13.74399,100.54139,"daily 11:30-14:30,18:00-22:00"],
+"Eat Me":[13.72551,100.53388,"Mon-Sat 17:00-01:00; Sun 11:00-01:00"],
+"100 Mahaseth":[13.72905,100.51837,"Tue-Sun 11:30-22:30"],
+"Verlan":[13.72452,100.56993,"daily 17:00-23:00","Daytime opening is unverified, so only evening hours are used here."],
+"Paste":[13.74536,100.54067,"daily 12:00-15:30,18:00-23:00"],
+"RERN":[13.84041,100.58280,"Tue-Fri 17:30-23:00; Sat-Sun 11:30-15:00,17:30-23:00","One source says temporarily closed. Check before going.",true],
+"Sushi Ichizu":[13.74710,100.57274,"daily 12:00-22:00","Seatings only."],
+"Issaya Siamese Club":[13.72047,100.55195,"daily 11:30-14:30,17:00-22:30"],
+"Jhol":[13.73376,100.56287,"daily 12:00-14:30,17:30-21:30"],
+"Sra Bua by Num Weerawat":[13.74862,100.53504,"Mon-Tue 18:00-00:00; Wed-Sun 12:00-15:00,18:00-00:00"],
+"Clara":[13.71625,100.54868,"Mon-Fri 17:00-23:00; Sat 12:00-15:00,18:00-23:00"],
+"Rung Rueang Tang Pork Noodles":[13.72836,100.57060,"daily 08:00-17:00"],
+"Took Lae Dee":[13.73268,100.56093,"daily 00:00-24:00"],
+"Charoen Saeng Silom":[13.72262,100.51695,"daily 07:00-13:00"],
+"Som Tam Jay So":[13.72506,100.53261,"Mon-Sat 11:00-17:30"],
+"Thong Smith":[13.73139,100.56911,"daily 10:00-22:00"],
+"Kai Tod Jekee Soi Polo":[13.73221,100.54607,"daily 07:00-21:00"],
+"Holey Artisan Bakery":[13.73785,100.56646,"Mon-Fri 07:00-19:00; Sat-Sun 07:00-20:00"],
+"Here Hai":[13.73027,100.58631,"Tue-Sun 10:00-15:00,16:00-17:30"],
+"Dao Rung":[13.72297,100.52596,"Mon-Fri 11:00-14:00,17:00-24:00; Sat-Sun 11:00-24:00"],
+"BURNT Bangkok":[13.72394,100.54779,"Mon-Tue 08:00-21:00; Thu 08:00-21:00; Sun 08:00-21:00; Fri-Sat 08:00-22:00"],
+"Somsak":[13.72011,100.58476,"daily 11:00-23:00"],
+"Kanori Hand Roll Bar":[13.73150,100.57571,"daily 11:00-22:00"]
+};
+var DAY_IDX = {Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
+function parseHours(spec){
+  var days=[[],[],[],[],[],[],[]];
+  spec.split(";").forEach(function(part){
+    part=part.trim(); if(!part) return;
+    var sp=part.indexOf(" "), daySpec=part.slice(0,sp), rest=part.slice(sp+1).trim();
+    var idx=[];
+    if(daySpec==="daily"){ idx=[0,1,2,3,4,5,6]; }
+    else daySpec.split("+").forEach(function(d){
+      var bits=d.split("-");
+      if(bits.length===2){ var a=DAY_IDX[bits[0]], b=DAY_IDX[bits[1]], i=a;
+        while(true){ idx.push(i); if(i===b) break; i=(i+1)%7; } }
+      else idx.push(DAY_IDX[d]);
+    });
+    var intervals=rest.split(",").map(function(iv){
+      var p=iv.trim().split("-");
+      function mins(t){ var q=t.split(":"); return (+q[0])*60+(+q[1]); }
+      var s=mins(p[0]), e=mins(p[1]);
+      if(e<=s) e+=1440;
+      return [s,e];
+    });
+    idx.forEach(function(i){ days[i]=days[i].concat(intervals); });
+  });
+  days.forEach(function(d){ d.sort(function(x,y){return x[0]-y[0];}); });
+  return days;
+}
+function bangkokNow(){
+  var b=new Date(Date.now()+7*3600*1000); /* Bangkok is UTC+7 year round */
+  return {day:b.getUTCDay(), mins:b.getUTCHours()*60+b.getUTCMinutes(),
+    label:("0"+b.getUTCHours()).slice(-2)+":"+("0"+b.getUTCMinutes()).slice(-2)};
+}
+function openState(hours,now){
+  var today=hours[now.day], yday=hours[(now.day+6)%7], i, iv;
+  for(i=0;i<yday.length;i++){ iv=yday[i];
+    if(iv[1]>1440 && now.mins+1440>=iv[0] && now.mins+1440<iv[1])
+      return {open:true, closes:iv[1]-1440}; }
+  for(i=0;i<today.length;i++){ iv=today[i];
+    if(now.mins>=iv[0] && now.mins<iv[1])
+      return {open:true, closes:iv[1], allDay:(iv[0]===0 && iv[1]>=1440)}; }
+  for(i=0;i<today.length;i++){ iv=today[i];
+    if(iv[0]>now.mins) return {open:false, opens:iv[0]}; }
+  return {open:false, opens:null};
+}
+function fmtTime(mins){
+  mins=((mins%1440)+1440)%1440;
+  return ("0"+Math.floor(mins/60)).slice(-2)+":"+("0"+(mins%60)).slice(-2);
+}
+function haversine(lat1,lng1,lat2,lng2){
+  var R=6371000, p=Math.PI/180;
+  var dLat=(lat2-lat1)*p, dLng=(lng2-lng1)*p;
+  var a=Math.sin(dLat/2)*Math.sin(dLat/2)+
+    Math.cos(lat1*p)*Math.cos(lat2*p)*Math.sin(dLng/2)*Math.sin(dLng/2);
+  return 2*R*Math.asin(Math.sqrt(a));
+}
+function fmtDist(m){
+  if(m<1000) return Math.round(m/10)*10+" m";
+  return (m/1000).toFixed(1)+" km";
+}
+/*GEO-END*/
+
+DATA.sort(function(a,b){ return a[4]-b[4]; });
+DATA.forEach(function(r,i){ r.rank=i+1; r.id=r[0].toLowerCase().replace(/[^a-z0-9]+/g,"-"); var ex=EXTRA[r[0]]||[]; r.cuisine=ex[0]||""; r.score=ex[1]; r.reviews=ex[2]; r.mapsQ=ex[3]||(r[0]+" Bangkok"); r.scoreUnv=!!ex[4];
+  var g=GEO[r[0]]||[]; r.lat=g[0]; r.lng=g[1]; r.hours=g[2]?parseHours(g[2]):null; r.hoursNote=g[3]||""; r.maybeClosed=!!g[4];
+  r.ig=IG[r[0]]||""; var mn=MENU[r[0]]||null; r.menuUrl=mn?mn[0]:""; r.menuLabel=mn?mn[1]:""; r.menuPriced=mn?!!mn[2]:false; r.menuNote=mn?(mn[3]||""):""; });
+
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function fmt(n){return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,",");}
+function matches(r,q,now){
+  if(q && (r[0]+" "+r[2]+" "+r.cuisine+" "+CAT_LABEL[r[1]]+" "+(r.ig||"")).toLowerCase().indexOf(q)===-1) return false;
+  if(openNowOn && (r.maybeClosed || !r.hours || !openState(r.hours,now).open)) return false;
+  if(nearOn && userPos && (r.dist==null || r.dist>radius)) return false;
+  switch(activeFilter){
+    case "all": return true;
+    case "michelin": case "other": case "everyday": return r[1]===activeFilter;
+    case "lunch": return r[3]==="lunch" || r[3]==="both";
+    case "dinner": return r[3]==="dinner" || r[3]==="both";
+    case "under1000": return r[4]<1000;
+    case "under2000": return r[4]<2000;
+    case "weekend": return r[9].indexOf("weekend")>-1;
+    case "daily": return r[9].indexOf("daily")>-1;
+    case "pick": return r[9].indexOf("pick")>-1;
+    case "shortlist": return !!shortlist[r.id];
+  }
+  return true;
+}
+function renderChips(){
+  document.getElementById("chips").innerHTML = FILTERS.map(function(f){
+    var label = f[1];
+    if(f[0]==="shortlist"){ var n=Object.keys(shortlist).length; label="Shortlist"+(n?" ("+n+")":""); }
+    return '<button type="button" class="chip" data-filter="'+f[0]+'" aria-pressed="'+(activeFilter===f[0])+'">'+esc(label)+"</button>";
+  }).join("");
+}
+function render(){
+  renderChips();
+  var now = bangkokNow();
+  DATA.forEach(function(r){
+    r.dist = (userPos && r.lat!=null) ? haversine(userPos.lat,userPos.lng,r.lat,r.lng) : null;
+    r.state = r.hours ? openState(r.hours,now) : null;
+  });
+  var nearBtn=document.getElementById("nearBtn"), openBtn=document.getElementById("openBtn");
+  nearBtn.setAttribute("aria-pressed",nearOn);
+  nearBtn.textContent = locating ? "Locating…" : (nearOn ? "◎ Near me "+(radius<1000?radius+"m":(radius/1000)+"km") : "◎ Near me");
+  openBtn.setAttribute("aria-pressed",openNowOn);
+  openBtn.textContent = openNowOn ? "Open now "+now.label : "Open now";
+  document.getElementById("radiusRow").hidden = !nearOn;
+  document.querySelectorAll("[data-radius]").forEach(function(b){
+    b.setAttribute("aria-pressed", (+b.getAttribute("data-radius"))===radius);
+  });
+  document.getElementById("nearInfo").textContent =
+    (nearOn && userPos && userPos.acc) ? "GPS ±"+Math.round(userPos.acc)+"m" : "";
+  var status=document.getElementById("nearStatus");
+  status.hidden = !nearError; status.textContent = nearError;
+  var q = document.getElementById("search").value.trim().toLowerCase();
+  var rows = DATA.filter(function(r){return matches(r,q,now);});
+  rows.sort(function(a,b){
+    switch(sortMode){
+      case "price-desc": return b[4]-a[4] || a[0].localeCompare(b[0]);
+      case "name-asc": return a[0].localeCompare(b[0]);
+      case "name-desc": return b[0].localeCompare(a[0]);
+      case "score-desc": return (b.score||0)-(a.score||0) || a[4]-b[4] || a[0].localeCompare(b[0]);
+      case "category": var order={michelin:0,other:1,everyday:2};
+        return order[a[1]]-order[b[1]] || a[4]-b[4] || a[0].localeCompare(b[0]);
+      case "nearest": return (a.dist==null?1e12:a.dist)-(b.dist==null?1e12:b.dist) || a[4]-b[4];
+      default: return a[4]-b[4] || a[0].localeCompare(b[0]);
+    }
+  });
+  var label = FILTERS.filter(function(f){return f[0]===activeFilter;})[0][1];
+  var bits=[];
+  if(activeFilter!=="all" || (!nearOn && !openNowOn)) bits.push(esc(label));
+  if(nearOn) bits.push("within "+(radius<1000?radius+"m":(radius/1000)+"km"));
+  if(openNowOn) bits.push("open now");
+  if(!nearOn && !openNowOn) bits.push(SORT_LABEL[sortMode].toLowerCase());
+  document.getElementById("count").innerHTML =
+    "<strong>"+rows.length+"</strong> places · "+bits.join(" · ");
+  var list = document.getElementById("list");
+  if(!rows.length){
+    var msg, wider="";
+    if(nearOn && userPos){
+      var nearest=null;
+      DATA.forEach(function(r){ if(r.dist!=null && (!nearest || r.dist<nearest.dist)) nearest=r; });
+      msg="Nothing on this list within "+(radius<1000?radius+"m":(radius/1000)+"km")+
+        (openNowOn?" that is open now":"")+"."+
+        (nearest?" Nearest is "+esc(nearest[0])+", "+fmtDist(nearest.dist)+" away.":"");
+      wider='<div class="wider">'+[1000,2000,5000].filter(function(x){return x>radius;})
+        .map(function(x){return '<button type="button" data-radius="'+x+'">Try '+(x/1000)+'km</button>';}).join("")+
+        '<button type="button" id="resetBtn">Show all 51</button></div>';
+    } else if(openNowOn){
+      msg="Nothing matching is open now in Bangkok ("+now.label+").";
+      wider='<div class="wider"><button type="button" id="resetBtn">Show all 51</button></div>';
+    } else {
+      msg="No places match. "+
+        (activeFilter==="shortlist" ? "Tap \"☆ Save\" on a card first." : "Try a different search or filter.");
+      wider='<div class="wider"><button type="button" id="resetBtn">Show all 51</button></div>';
+    }
+    list.innerHTML = '<div class="empty"><p style="margin:0">'+msg+"</p>"+wider+"</div>";
+    document.getElementById("resetBtn").addEventListener("click",function(){
+      activeFilter="all"; openNowOn=false; nearOn=false; nearError="";
+      if(sortMode==="nearest"){ sortMode="price-asc"; document.getElementById("sort").value=sortMode; }
+      document.getElementById("search").value=""; render();
+    });
+    return;
+  }
+  list.innerHTML = rows.map(function(r,i){
+    var inShort = !!shortlist[r.id];
+    var open = !!expanded[r.id];
+    var star = r.scoreUnv ? "*" : "";
+    var meta = '<span class="pill '+r[1]+'">'+CAT_LABEL[r[1]]+"</span>";
+    if(r.maybeClosed) meta += '<span class="pill closing">Check if open</span>';
+    else if(r.state && r.state.open){
+      var toClose = r.state.closes - now.mins; if(toClose<0) toClose+=1440;
+      meta += (!r.state.allDay && toClose<=60 && toClose>0)
+        ? '<span class="pill closing">Closes '+fmtTime(r.state.closes)+"</span>"
+        : '<span class="pill open">Open now</span>';
+    }
+    else if(r.state) meta += '<span class="pill closed">'+
+      (r.state.opens!=null ? "Opens "+fmtTime(r.state.opens) : "Closed today")+"</span>";
+    if(r.score) meta += '<span class="gscore"><span class="star">\u2605</span> '+r.score.toFixed(1)+star+
+      ' <span style="font-weight:400;color:var(--muted)">('+fmt(r.reviews)+star+" Google)</span></span>";
+    var daysLow = (r[8]||"").toLowerCase();
+    var mealDup = (r[3]==="lunch" && daysLow.indexOf("lunch")>-1) ||
+      (r[3]==="dinner" && daysLow.indexOf("dinner")>-1) ||
+      (r[3]==="both" && daysLow.indexOf("lunch")>-1 && daysLow.indexOf("dinner")>-1);
+    if(r[3] && !mealDup) meta += "<span>"+MEAL_LABEL[r[3]]+"</span>";
+    if(r[8]) meta += "<span>"+esc(r[8])+"</span>";
+    if(r[9].indexOf("pick")>-1) meta += '<span class="pill picktag">Top pick</span>';
+    if(r[10] || r.scoreUnv || r.hoursNote) meta += '<span class="pill warn">Note</span>';
+    var net = r[6] ? "<p><strong>With ++:</strong> about \u0e3f"+fmt(Math.round(r[4]*1.177/10)*10)+
+      " (price shown is before service and VAT)</p>" : "";
+    var caveat = r[10] ? '<p class="caveat"><strong>Note:</strong> '+esc(r[10])+"</p>" : "";
+    if(r.scoreUnv) caveat += '<p class="caveat"><strong>Note:</strong> Google score and review count are unverified.</p>';
+    if(r.hoursNote) caveat += '<p class="caveat"><strong>Hours note:</strong> '+esc(r.hoursNote)+"</p>";
+    var todayHours = "";
+    if(r.hours){
+      var ivs = r.hours[now.day];
+      todayHours = "<p><strong>Hours today (Bangkok):</strong> "+
+        (ivs.length ? ivs.map(function(iv){
+            return (iv[0]===0 && iv[1]>=1440) ? "open 24 hours"
+              : fmtTime(iv[0])+" to "+fmtTime(iv[1]);
+          }).join(", ")
+        : "closed")+"</p>";
+    }
+    var maps = "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(r.mapsQ);
+    var igUrl = r.ig ? "https://www.instagram.com/"+r.ig+"/" : "";
+    var igBtn = r.ig ? '<a class="act" href="'+igUrl+'" target="_blank" rel="noopener" aria-label="Instagram for '+esc(r[0])+' (@'+esc(r.ig)+')">Instagram</a>' : "";
+    var igLine = r.ig ? '<p><strong>Instagram:</strong> <a href="'+igUrl+'" target="_blank" rel="noopener">@'+esc(r.ig)+"</a>"+
+      (r[0]==="Took Lae Dee" ? " (parent Foodland Supermarket account)" : "")+"</p>" : "";
+    var menuBtn = r.menuUrl ? '<a class="act" href="'+esc(r.menuUrl)+'" target="_blank" rel="noopener" aria-label="Menu for '+esc(r[0])+', '+esc(r.menuLabel)+'">Menu'+(r.menuPriced?" \u0e3f":"")+"</a>" : "";
+    var menuLine = r.menuUrl
+      ? '<p><strong>Menu:</strong> <a href="'+esc(r.menuUrl)+'" target="_blank" rel="noopener">'+esc(r.menuLabel)+"</a>"+
+        (r.menuNote ? ". "+esc(r.menuNote) : "")+"</p>"
+      : "<p><strong>Menu:</strong> no menu link found.</p>";
+    return '<article class="card '+r[1]+'" id="card-'+r.id+'">'+
+      '<div class="card-top"><div class="rank" aria-hidden="true">'+(i+1)+"</div>"+
+      "<div><h3>"+esc(r[0])+'</h3><div class="cuisine">'+esc(r.cuisine)+"</div></div>"+
+      '<div class="price-block"><div class="price">'+esc(r[5])+"</div>"+
+      (nearOn && r.dist!=null ? '<div class="dist">'+fmtDist(r.dist)+" away</div>" : "")+
+      "</div></div>"+
+      '<div class="meta-line">'+meta+"</div>"+
+      '<div class="actions">'+
+      '<a class="act" href="'+maps+'" target="_blank" rel="noopener" aria-label="Google Maps for '+esc(r[0])+'">Maps</a>'+menuBtn+igBtn+
+      '<button type="button" class="act" data-details="'+r.id+'" aria-expanded="'+open+'">'+(open?"Hide":"Details")+"</button>"+
+      '<button type="button" class="act" data-shortlist="'+r.id+'" aria-pressed="'+inShort+'" aria-label="'+
+        (inShort?"Remove ":"Save ")+esc(r[0])+' to shortlist">'+(inShort?"\u2605 Saved":"\u2606 Save")+"</button></div>"+
+      '<div class="details"'+(open?"":" hidden")+">"+
+      "<p>"+esc(r[7])+"</p>"+menuLine+igLine+todayHours+
+      "<p><strong>Guide:</strong> "+esc(r[2])+"</p>"+net+caveat+
+      '<p class="src-full"><strong>Source:</strong> <a href="'+esc(r[11])+'" target="_blank" rel="noopener">'+esc(r[11])+"</a></p>"+
+      "</div></article>";
+  }).join("");
+}
+function locate(){
+  if(!navigator.geolocation){
+    nearError="This browser does not offer location, so Near me cannot work here.";
+    render(); return;
+  }
+  locating=true; nearError=""; render();
+  navigator.geolocation.getCurrentPosition(function(pos){
+    locating=false;
+    userPos={lat:pos.coords.latitude,lng:pos.coords.longitude,acc:pos.coords.accuracy};
+    nearOn=true; nearError="";
+    sortMode="nearest"; document.getElementById("sort").value="nearest";
+    render();
+  },function(err){
+    locating=false; nearOn=false;
+    nearError = err && err.code===1
+      ? "Location permission was denied. Allow location for this page in your browser settings, then tap Near me again."
+      : "Could not get your location. Check location services are on, then tap Near me again.";
+    render();
+  },{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+}
+document.getElementById("nearBtn").addEventListener("click",function(){
+  if(locating) return;
+  if(nearOn){
+    nearOn=false; nearError="";
+    if(sortMode==="nearest"){ sortMode="price-asc"; document.getElementById("sort").value=sortMode; }
+    render();
+  } else if(userPos){
+    nearOn=true; sortMode="nearest"; document.getElementById("sort").value="nearest"; render();
+  } else locate();
+});
+document.getElementById("openBtn").addEventListener("click",function(){
+  openNowOn=!openNowOn; render();
+});
+document.addEventListener("click",function(e){
+  var rad = e.target.closest("[data-radius]");
+  if(rad){ radius=+rad.getAttribute("data-radius"); render(); return; }
+  var chip = e.target.closest("[data-filter]");
+  if(chip){ activeFilter=chip.getAttribute("data-filter"); render(); return; }
+  var dt = e.target.closest("[data-details]");
+  if(dt){ var did=dt.getAttribute("data-details"); if(expanded[did]) delete expanded[did]; else expanded[did]=true; render(); return; }
+  var sl = e.target.closest("[data-shortlist]");
+  if(sl){ var id=sl.getAttribute("data-shortlist"); if(shortlist[id]) delete shortlist[id]; else shortlist[id]=true; render(); return; }
+});
+document.getElementById("search").addEventListener("input",render);
+document.getElementById("sort").addEventListener("change",function(e){ sortMode=e.target.value; render(); });
+render();
+setInterval(render,60000); /* keep Open now badges honest as Bangkok time moves */
+</script>
+</body>
+</html>
