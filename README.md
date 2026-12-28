@@ -1,6 +1,6 @@
-# Bangkok Eating Under ฿3,500
+# Bangkok Eating Under ฿5,000
 
-51 Bangkok restaurants with lunch or dinner under 3,500 baht per person, food only, checked 28 December 2026.
+70 Bangkok restaurants with lunch or dinner under 5,000 baht, with a maximum price selector per person, food only, checked 28 December 2026.
 
 - 19 Michelin starred
 - 20 from other guides: Asia's 50 Best, BK Magazine Top Tables, Tatler, Koktail, La Liste, OAD
