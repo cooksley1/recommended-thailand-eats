@@ -11,3 +11,7 @@ Each card shows cuisine, indicative price, Google score where found, opening hou
 Prices are indicative, before drinks. ++ adds about 17.7% for service and VAT. Confirm prices, hours and booking before going, as menus and hours change.
 
 Single static page: `index.html`. No build step. The repo and URL keep the old Bangkok name so existing links keep working.
+
+Operator: The Slow Travel Planner, ABN 83 769 682 696. Corrections and removal requests: admin@theslowtravelplanner.com. `legal.html` is the privacy and terms page, linked from the footer.
+
+Before any push, run the mandatory gate on the exact changed list: `GATE_CHANGED_FILES="index.html,..." node scripts/pre-push-gate.mjs`. See AGENTS.md.
