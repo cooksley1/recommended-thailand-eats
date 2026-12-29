@@ -114,10 +114,20 @@ footer p{margin:0 0 6px}
 .pchip[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
 @media (prefers-color-scheme:dark){.pchip[aria-pressed="true"]{background:#c92f36;border-color:#c92f36}}
 .city-row{display:flex;align-items:center;gap:6px;margin-top:6px;min-width:0}
-.city-row select{flex:1 1 auto;min-width:0;width:100%;height:36px;min-height:36px;padding:6px 4px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:15px;font-weight:700}
+.city-main{display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0}
+.city-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto;min-width:0}
+.city-row select{flex:1 1 auto;min-width:190px;width:100%;height:36px;min-height:36px;padding:6px 4px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:15px;font-weight:700}
 .city-row .toggle{padding:7px 8px;font-size:13px}
 .city-row .clabel{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+@media(max-width:640px){
+  .city-row{flex-direction:column;align-items:stretch}
+  .city-main{width:100%}
+  .city-actions{width:100%}
+  .city-actions .toggle{flex:1 1 auto}
+}
 .count-line{font-size:12.5px;color:var(--muted);margin:6px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.daily-stamp{font-size:11.5px;color:var(--muted);margin:2px 0 0}
+.modal .daily-stamp{font-size:12.5px;font-weight:700;color:var(--muted);margin:0 0 10px}
 .count-line strong{color:var(--ink)}
 .pill.city{background:var(--gold-soft);color:var(--gold)}
 .help-btn{flex:0 0 auto;width:32px;height:32px;min-height:32px;border-radius:50%;border:1px solid var(--line);
@@ -161,6 +171,7 @@ footer p{margin:0 0 6px}
       </label>
     </div>
     <div class="city-row">
+      <div class="city-main">
       <label class="clabel" for="city">City</label>
       <select id="city" aria-label="Choose a city">
         <option value="all">All Thailand (159)</option>
@@ -177,9 +188,12 @@ footer p{margin:0 0 6px}
         <option value="Udon Thani">Udon Thani (5)</option>
         <option value="Korat">Korat (6)</option>
       </select>
+      </div>
+      <div class="city-actions">
       <button type="button" class="toggle" id="nearBtn" aria-pressed="false">◎ Near me</button>
       <button type="button" class="toggle" id="openBtn" aria-pressed="false">Open now</button>
       <button type="button" class="help-btn" id="helpBtn" aria-label="How this list works">?</button>
+      </div>
     </div>
     <div class="price-row" role="group" aria-label="Maximum price per person">
       <span class="plabel">Max price</span>
@@ -191,6 +205,7 @@ footer p{margin:0 0 6px}
     </div>
     <div class="chips" id="chips" role="group" aria-label="Filters"></div>
     <p class="count-line" id="count" aria-live="polite"></p>
+    <p class="daily-stamp">Daily check 29 Dec 2026</p>
     <div class="radius-row" id="radiusRow" hidden>
       <span>Within</span>
       <button type="button" class="rchip" data-radius="500" aria-pressed="true">500m</button>
@@ -219,10 +234,11 @@ footer p{margin:0 0 6px}
 </div>
 
 <div class="modal-back" id="logicModal" hidden>
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="logicTitle">
+  <div class="modal" id="logicDialog" role="dialog" aria-modal="true" aria-labelledby="logicTitle">
     <button type="button" class="close-x" id="logicClose" aria-label="Close">✕</button>
     <h2 id="logicTitle">How this list works</h2>
     <p>159 places across Thailand where you can eat lunch or dinner for ฿5,000 per person or less, checked 28 to 29 Dec 2026, with a daily check on 29 Dec 2026. Pick your city at the top: Bangkok 69, Chiang Mai 15, Phuket 14, Koh Samui 14, Pattaya 7, Krabi 6, Ayutthaya 6, Hua Hin 6, Khon Kaen 6, Korat 6, Udon Thani 5, Khao Lak 5, or All Thailand. Tap the <strong>?</strong> button any time to read this again.</p>
+    <p class="daily-stamp">Daily check 29 Dec 2026</p>
     <h3>Who gets on the list</h3>
     <ul>
       <li><strong>Michelin starred:</strong> 37 starred places from the Michelin Guide Thailand 2027, 34 in Bangkok and 3 in Phuket. Chiang Mai has one star, Belen, and it is over the cap, so it is left off. Koh Samui and the other cities here have no starred places in 2027. Bib Gourmand and Selected places are labelled as such and sit under Other guides or Everyday.</li>
@@ -1207,8 +1223,14 @@ document.getElementById("city").addEventListener("change",function(e){ selectedC
 document.getElementById("search").addEventListener("input",render);
 document.getElementById("sort").addEventListener("change",function(e){ sortMode=e.target.value; render(); });
 var logicModal=document.getElementById("logicModal");
-function openLogic(){ logicModal.hidden=false; document.getElementById("logicGotIt").focus(); }
-function closeLogic(){ logicModal.hidden=true; document.getElementById("helpBtn").focus(); }
+function openLogic(){
+  logicModal.hidden=false;
+  var dialog=document.getElementById("logicDialog");
+  dialog.scrollTop=0;
+  document.getElementById("logicClose").focus({preventScroll:true});
+  dialog.scrollTop=0;
+}
+function closeLogic(){ logicModal.hidden=true; document.getElementById("helpBtn").focus({preventScroll:true}); }
 document.getElementById("helpBtn").addEventListener("click",openLogic);
 document.getElementById("logicClose").addEventListener("click",closeLogic);
 document.getElementById("logicGotIt").addEventListener("click",closeLogic);
