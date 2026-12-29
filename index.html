@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>Bangkok Eating Under ฿5,000</title>
+<title>Thailand Eating Under ฿5,000</title>
+<meta name="description" content="Restaurants across Thailand with lunch or dinner under 5,000 baht per person, by city, from Michelin and local guides.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -112,6 +113,13 @@ footer p{margin:0 0 6px}
   padding:4px 2px;font-weight:700;font-size:12px;cursor:pointer;min-height:30px;white-space:nowrap}
 .pchip[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
 @media (prefers-color-scheme:dark){.pchip[aria-pressed="true"]{background:#c92f36;border-color:#c92f36}}
+.city-row{display:flex;align-items:center;gap:6px;margin-top:6px;min-width:0}
+.city-row select{flex:1 1 auto;min-width:0;width:100%;height:36px;min-height:36px;padding:6px 4px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:15px;font-weight:700}
+.city-row .toggle{padding:7px 8px;font-size:13px}
+.city-row .clabel{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.count-line{font-size:12.5px;color:var(--muted);margin:6px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.count-line strong{color:var(--ink)}
+.pill.city{background:var(--gold-soft);color:var(--gold)}
 .help-btn{flex:0 0 auto;width:32px;height:32px;min-height:32px;border-radius:50%;border:1px solid var(--line);
   background:var(--surface);color:var(--ink);font-weight:800;font-size:15px;cursor:pointer;padding:0}
 .modal-back{position:fixed;inset:0;z-index:50;background:rgba(10,14,24,.62);display:flex;align-items:flex-end;justify-content:center;padding:12px;
@@ -152,6 +160,27 @@ footer p{margin:0 0 6px}
         </select>
       </label>
     </div>
+    <div class="city-row">
+      <label class="clabel" for="city">City</label>
+      <select id="city" aria-label="Choose a city">
+        <option value="all">All Thailand (159)</option>
+        <option value="Bangkok" selected>Bangkok (69)</option>
+        <option value="Chiang Mai">Chiang Mai (15)</option>
+        <option value="Phuket">Phuket (14)</option>
+        <option value="Koh Samui">Koh Samui (14)</option>
+        <option value="Krabi">Krabi (6)</option>
+        <option value="Ayutthaya">Ayutthaya (6)</option>
+        <option value="Pattaya">Pattaya (7)</option>
+        <option value="Hua Hin">Hua Hin (6)</option>
+        <option value="Khao Lak">Khao Lak (5)</option>
+        <option value="Khon Kaen">Khon Kaen (6)</option>
+        <option value="Udon Thani">Udon Thani (5)</option>
+        <option value="Korat">Korat (6)</option>
+      </select>
+      <button type="button" class="toggle" id="nearBtn" aria-pressed="false">◎ Near me</button>
+      <button type="button" class="toggle" id="openBtn" aria-pressed="false">Open now</button>
+      <button type="button" class="help-btn" id="helpBtn" aria-label="How this list works">?</button>
+    </div>
     <div class="price-row" role="group" aria-label="Maximum price per person">
       <span class="plabel">Max price</span>
       <button type="button" class="pchip" data-maxprice="500" aria-pressed="false">฿500</button>
@@ -161,12 +190,7 @@ footer p{margin:0 0 6px}
       <button type="button" class="pchip" data-maxprice="5000" aria-pressed="true">฿5,000</button>
     </div>
     <div class="chips" id="chips" role="group" aria-label="Filters"></div>
-    <div class="count-row">
-      <p class="count" id="count" aria-live="polite"></p>
-      <button type="button" class="toggle" id="nearBtn" aria-pressed="false">◎ Near me</button>
-      <button type="button" class="toggle" id="openBtn" aria-pressed="false">Open now</button>
-      <button type="button" class="help-btn" id="helpBtn" aria-label="How this list works">?</button>
-    </div>
+    <p class="count-line" id="count" aria-live="polite"></p>
     <div class="radius-row" id="radiusRow" hidden>
       <span>Within</span>
       <button type="button" class="rchip" data-radius="500" aria-pressed="true">500m</button>
@@ -184,11 +208,12 @@ footer p{margin:0 0 6px}
 
   <footer>
     <p><strong>Checked over the cap and left off:</strong> the other Michelin starred places in Bangkok and nearby provinces, cheapest route checked 28 to 29 Dec 2026: Gaa ฿5,200++ festive lunch to 31 Dec, otherwise ฿6,200++; GOAT about ฿5,200++ (unverified); Wana Yook ฿5,500++; INDDEE ฿5,800++; Sushi Saito ฿5,800++; Sühring ฿5,800++ to ฿9,800++ (sources conflict); Baan Tepa ฿6,800++; Chef’s Table ฿6,800++; Nusara ฿6,990++; R-Haan ฿6,999++ (one star in the 2027 guide, down from two); Potong ฿7,800++; Mezzaluna ฿8,000++; Sorn ฿8,800++; Gaggan ฿16,000 net. Also left off: Chai Jia Chai ฿5,800++; Ore ฿6,290++ (status unverified); Gaggan at Louis Vuitton lunch ฿6,000++ in Oct 2024, current price unverified. Terroir is closed.</p>
-    <p><strong>Sources:</strong> Michelin Guide Thailand 2027 starred list for Bangkok and surrounding provinces, plus the guides named on each card. Prices checked 28 Dec 2026, each from the source link on its card. Michelin 2027 star labels audited 29 Dec 2026: Mia and Blue by Alain Ducasse are two stars, the seven new Bangkok one-stars are all on this list, and R-Haan is one star and over the cap.</p>
-    <p><strong>Google scores:</strong> checked 28 Dec 2026 from web sources citing Google; review counts are approximate and scores move over time. * means unverified.</p>
-    <p><strong>Near me and Open now:</strong> Near me uses your device location in this tab only, straight-line distance. Open now uses Bangkok time, whatever timezone your phone is in. Opening hours checked 28 Dec 2026; cards flagged Note carry the hours caveats.</p>
-    <p><strong>Instagram:</strong> official handles checked 28 Dec 2026 and rechecked 29 Dec 2026. Rung Rueang, Charoen Saeng Silom, Som Tam Jay So and Sushi Masato still have no official account found (not found), so their cards show no Instagram button. Took Lae Dee links to its parent, Foodland Supermarket.</p>
-    <p><strong>Menus:</strong> checked 28 Dec 2026 and rechecked 29 Dec 2026, linked on 68 of 69 cards. "Menu \u0e3f" means the linked menu shows prices (64 cards): official menu first choice, then booking page, then a menu site. Plain "Menu" means no food prices shown (Khao San Sek, Ms Maria &amp; Mr Singh, Paste, and Purple Laurel drinks only). Dao Rung has no priced menu link found (not found, rechecked 29 Dec 2026), so its card has no Menu button. Some official menus are the dinner menu, priced above the lunch figure on the card; Details says so where that applies. The Source link for each price is in Details.</p>
+    <p><strong>Other cities, checked over the cap and left off, 29 Dec 2026:</strong> Chiang Mai: Belen by Paulo Airaudo, the city only Michelin star, ฿5,500++. Phuket and Phang Nga: Aulis ฿7,500++, The Smokaccia Laboratory ฿5,500++, PRU dinner ฿7,500++ (lunch qualifies), Omemo tasting routes over cap (a la carte qualifies). Koh Samui has no Michelin starred place in 2027. Places dropped for no verified price are named in the research notes, not guessed onto the list.</p>
+    <p><strong>Sources:</strong> Michelin Guide Thailand 2027, Asia's 50 Best, BK Magazine, Tatler, Koktail, La Liste, OAD, LINE MAN Wongnai Users' Choice, GrabThumbsUp, Time Out and local city guides, named on each card. Bangkok prices checked 28 Dec 2026, other cities 29 Dec 2026, each from the source link on its card. Michelin 2027 star labels audited 29 Dec 2026: Mia and Blue by Alain Ducasse are two stars, the seven new Bangkok one-stars are all on this list, and R-Haan is one star and over the cap.</p>
+    <p><strong>Google scores:</strong> checked 28 to 29 Dec 2026 from web sources citing Google where found; review counts are approximate and scores move over time. * means unverified. No score on a card means not found.</p>
+    <p><strong>Near me and Open now:</strong> Near me uses your device location in this tab only, straight-line distance, and switches to the nearest listed city within 100km, saying which city results are from. Open now uses Thailand time, whatever timezone your phone is in. Opening hours checked 28 to 29 Dec 2026 where found; 16 places have hours not found and are left out of Open now. Cards flagged Note carry the caveats.</p>
+    <p><strong>Instagram:</strong> official handles checked 28 to 29 Dec 2026 where found. No Instagram button means no official account found (not found), stated in Details. That includes Rung Rueang, Charoen Saeng Silom, Som Tam Jay So and Sushi Masato in Bangkok. Took Lae Dee links to its parent, Foodland Supermarket. Some Samui handles are the resort account, as no separate restaurant handle was found.</p>
+    <p><strong>Menus:</strong> checked 28 to 29 Dec 2026. "Menu ฿" means the linked menu shows prices: official menu first choice, then booking page, then a menu site. Plain "Menu" means no food prices shown. No Menu button means no menu link found (not found), stated in Details, including Dao Rung in Bangkok. Some official menus are the dinner menu, priced above the lunch figure on the card; Details says so where that applies. The Source link for each price is in Details.</p>
     <p>Prices change. Treat every figure as indicative and confirm at booking, in particular where a card is flagged as unverified or conflicting.</p>
   </footer>
 </div>
@@ -197,12 +222,12 @@ footer p{margin:0 0 6px}
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="logicTitle">
     <button type="button" class="close-x" id="logicClose" aria-label="Close">✕</button>
     <h2 id="logicTitle">How this list works</h2>
-    <p>69 Bangkok places where you can eat lunch or dinner for ฿5,000 per person or less, checked 28 Dec 2026. Tap the <strong>?</strong> button any time to read this again.</p>
+    <p>159 places across Thailand where you can eat lunch or dinner for ฿5,000 per person or less, checked 28 to 29 Dec 2026. Pick your city at the top: Bangkok 69, Chiang Mai 15, Phuket 14, Koh Samui 14, Pattaya 7, Krabi 6, Ayutthaya 6, Hua Hin 6, Khon Kaen 6, Korat 6, Udon Thani 5, Khao Lak 5, or All Thailand. Tap the <strong>?</strong> button any time to read this again.</p>
     <h3>Who gets on the list</h3>
     <ul>
-      <li><strong>Michelin starred:</strong> 34 starred places from the Michelin Guide Thailand 2027 list for Bangkok and nearby provinces.</li>
-      <li><strong>Other guides:</strong> 23 places from guides such as Asia's 50 Best, BK Top Tables, Tatler, Koktail, La Liste and OAD.</li>
-      <li><strong>Everyday:</strong> 12 well-regarded everyday places from Wongnai Users' Choice, GrabThumbsUp and Time Out.</li>
+      <li><strong>Michelin starred:</strong> 37 starred places from the Michelin Guide Thailand 2027, 34 in Bangkok and 3 in Phuket. Chiang Mai has one star, Belen, and it is over the cap, so it is left off. Koh Samui and the other cities here have no starred places in 2027. Bib Gourmand and Selected places are labelled as such and sit under Other guides or Everyday.</li>
+      <li><strong>Other guides:</strong> places from Asia's 50 Best, BK Magazine, Tatler, Koktail, La Liste, OAD and local city guides. The guide is named on every card. Not just Michelin: local guide options are in every city.</li>
+      <li><strong>Everyday:</strong> well-regarded everyday places from LINE MAN Wongnai Users' Choice, GrabThumbsUp, Time Out and local lists, in every city.</li>
     </ul>
     <p>A place only qualifies if its cheapest proper lunch or dinner route, such as a set menu or a typical a la carte meal, comes in at ฿5,000 or under. Starred places whose cheapest meal is over the cap are left off, and the footer names them.</p>
     <h3>Prices</h3>
@@ -214,10 +239,10 @@ footer p{margin:0 0 6px}
     </ul>
     <h3>Finding a place</h3>
     <ul>
-      <li>Search by name, food or guide, filter by guide type, lunch, dinner, weekend or daily, and sort by price, name, guide or Google score.</li>
-      <li><strong>Google scores</strong> were checked 28 Dec 2026 and move over time. Review counts are approximate, and * means unverified.</li>
-      <li><strong>Near me</strong> shows places within 500m of you by default, with 1km, 2km and 5km options. Distances are straight-line, and your location stays in this tab.</li>
-      <li><strong>Open now</strong> uses Bangkok time, whatever timezone your phone is in, and handles lunch breaks and closed days. Cards flagged Note carry hours caveats.</li>
+      <li>Pick a city first, then search by name, food or guide, filter by guide type, lunch, dinner, weekend or daily, and sort by price, name, guide or Google score. Shortlist shows saved places from every city.</li>
+      <li><strong>Google scores</strong> were checked 28 to 29 Dec 2026 where found and move over time. Review counts are approximate, * means unverified, and no score means not found.</li>
+      <li><strong>Near me</strong> picks the nearest city on this list to you and shows its places within 500m by default, with 1km, 2km and 5km options. It tells you which city results are from. Distances are straight-line, places without checked coordinates are left out of Near me, and your location stays in this tab.</li>
+      <li><strong>Open now</strong> uses Thailand time, whatever timezone your phone is in, and handles lunch breaks and closed days. Places with hours not found are left out of Open now and say so in Details.</li>
       <li><strong>Shortlist:</strong> tap "☆ Save" on a card, then use the Shortlist filter. It lives in this tab only and clears when you close it.</li>
     </ul>
     <p>Prices and hours change, and festive menus can override normal prices. Treat every figure as indicative and confirm at booking, in particular where a card is flagged as unverified or conflicting. The Source link for each price is in Details.</p>
@@ -296,11 +321,101 @@ var DATA = [
  ["Le Du","michelin","Michelin 1 star, Asia's 50 Best No.36","both",4500,"฿4,500++",true,"Dinner tasting menu at this price. Separate from Le Du Kaan.","Dinner, plus Thu to Sat lunch",["weekend"],"Lunch opening and price conflict between sources. Confirm before relying on lunch.","https://thailandaddict.com/en/michelin-le-du"],
  ["etcha","michelin","Michelin 1 star","dinner",4750,"฿4,750++",true,"Dinner tasting menu.","Dinner, Tue to Sat",["weekend"],"An older ฿3,750++ price also appears. Confirm which is current.","https://www.sevenrooms.com/experiences/etcha"],
  ["NAWA","michelin","Michelin 1 star","dinner",4800,"฿4,800++",true,"Dinner tasting menu. Closed Tue and Wed.","Dinner, Thu to Mon",["weekend"],"","https://thailandaddict.com/en/michelin-nawa"],
- ["Signature","michelin","Michelin 1 star","dinner",4800,"฿4,800++",true,"Dinner tasting menu.","Dinner, Tue to Sun",["weekend"],"","https://www.sevenrooms.com/experiences/signaturebangkok/5-years-in-bloom-6541715262259200"]
+ ["Signature","michelin","Michelin 1 star","dinner",4800,"฿4,800++",true,"Dinner tasting menu.","Dinner, Tue to Sun",["weekend"],"","https://www.sevenrooms.com/experiences/signaturebangkok/5-years-in-bloom-6541715262259200"],
+ ["Dan Khao Man Gai (San Sai)", "everyday", "Wongnai Users' Choice 2025, Michelin Bib Gourmand", "lunch", 45, "฿45 to ฿70", false, "Chicken rice shop in San Sai, north east of the old city. Go early, it sells out.", "Daily, morning to early afternoon", ["weekend", "daily"], "Price from Wongnai reviews citing the LINE MAN menu, from 45 THB. Saturday opening and exact hours conflict between sources.", "https://www.wongnai.com/reviews/3accc3fe2d9841e590f4dc5f65152cef", "Chiang Mai"],
+ ["Suki Changphuak", "everyday", "GrabThumbsUp 2026 Regional Gastronomy Icon North, Wongnai Users' Choice 2025", "dinner", 59, "฿59 to ฿75", false, "Night market dry suki with glass noodles, cabbage and egg at Chang Phueak Gate. Expect a queue.", "Dinner daily", ["weekend", "daily", "pick"], "From 59 THB in a Dec 2026 guide. A local guide lists beef or seafood dry suki at 75 THB.", "https://thesmartlocal.com/read/chiang-mai-guide/", "Chiang Mai"],
+ ["Khao Soi Islam", "everyday", "Time Out Chiang Mai khao soi list 2025", "lunch", 60, "฿60 to ฿80", false, "Halal Muslim style khao soi near Ban Haw Mosque and the Night Bazaar. Beef is the order.", "Daily, daytime", ["weekend", "daily"], "Bowls from 60 THB per Time Out 2025, cited by Siam Picks. Recent local guides put beef at about 80 THB.", "https://siampicks.com/dishes/khao-soi-chiang-mai", "Chiang Mai"],
+ ["Khao Soi Mae Sai", "everyday", "Wongnai Users' Choice 2025, Michelin Bib Gourmand 2027", "lunch", 85, "฿85 to ฿90", false, "The Bib Gourmand khao soi shop in Chang Phueak, walk in, queue number at lunch.", "Mon to Sat, closed Sun", ["weekend", "pick"], "Wongnai menu lists chicken or pork at 85 THB and beef at 90 THB. Dine in reviews in 2026 report 55 to 65 THB, and one Dec 2026 note said the Wongnai page showed closed until 3 Feb 2027 while Google reviews continued, so call first.", "https://thailandaddict.com/en/michelin-khao-soi-mae-sai", "Chiang Mai"],
+ ["Han Thueng Chiang Mai", "everyday", "Wongnai Users' Choice 2025, Michelin Bib Gourmand", "both", 69, "฿69 to ฿89", false, "Big northern Thai table behind Chiang Mai University, with air conditioning and a long menu.", "Daily, lunch and dinner", ["weekend", "daily"], "Chicken khao soi 69 THB, beef or crispy pork 89 THB, per a Chiang Mai local guide checked Dec 2026. A Dec 2026 diner video showed chicken khao soi at 89 THB, so prices may have moved.", "https://chiangmaijao.com/living/where-to-eat-chiang-mai/", "Chiang Mai"],
+ ["Huen Muan Jai", "everyday", "Michelin Bib Gourmand 2027, Chiang Mai local guides", "both", 150, "฿150 to ฿300", false, "Northern Thai sharing plates in a Lanna wooden house and garden in Chang Phueak.", "Thu to Tue, closed Wed", ["weekend", "pick"], "Typical shared meal 150 to 300 THB per person per a Nov 2026 local guide. Dishes cited elsewhere run 75 to 290 THB.", "https://offpaththailand.com/authentic-chiang-mai-restaurants/", "Chiang Mai"],
+ ["Adirak Pizza", "everyday", "Wongnai Users' Choice 2025", "dinner", 200, "฿200 to ฿600", false, "Wood fired pizza near Wat Umong and Baan Kang Wat, a break from Thai food.", "Daily per place record", ["weekend", "daily"], "Price range is from a menu aggregator, 200 to 600 THB per person. Trip reports put a pizza at about 300 to 600 THB.", "https://restaurantguru.com/Adirak-pizza-Chiang-Mai", "Chiang Mai"],
+ ["Parc Thai Eatery", "other", "BK Top Tables 2026 Chiang Mai", "both", 165, "dishes ฿165 to ฿325", false, "Urban Thai cooking at Parc Borough, Mahidol Road, garden and waterfall setting.", "Daily, lunch and dinner", ["weekend", "daily"], "Official style menu page lists signature dishes at 165 to 325 THB. A typical meal of two dishes sits well under the cap. Service charge practice is disputed in reviews.", "https://koolpunt.com/en/businesses/food/parc-thai-eatery", "Chiang Mai"],
+ ["Ekachan", "other", "Koktail listed, Tatler Best of Lanna 2026 lineup", "both", 300, "฿300 to ฿600", false, "Regional and ethnic Thai cooking in a teak house by the Ping River, daily specials board first.", "Daily, lunch and dinner", ["weekend", "daily"], "Expect 300 to 600 THB per person for several dishes and rice per a local guide. Recent diner reports list dishes at 319 to 359 THB plus charges.", "https://www.getplannery.com/guides/thailand/chiang-mai/chang-klan-and-the-night-bazaar/ekachan", "Chiang Mai"],
+ ["Maadae Slow Fish Kitchen", "other", "BK Top Tables 2026 Chiang Mai", "dinner", 400, "฿400 to ฿800", false, "Southern Thai seafood from Chumphon small boat fishers, charcoal grill, Tha Phae Road.", "Thu to Tue per place record", ["weekend"], "Typical spend 400 to 800 THB per person per a local directory. A Dec 2026 menu photo shows dishes at 95 to 380 THB. BK calls it a Bib Gourmand recipient, while a 2026 Michelin correction list puts it in Selected, so Bib status is unverified here.", "https://expatsthai.com/directory/maadae-slow-fish-kitchen", "Chiang Mai"],
+ ["Palette at 137 Pillars House", "other", "Koktail listed, Koktail 7 Chiang Mai restaurants 2026", "both", 1500, "฿1,500++", true, "Six course chef tasting menu in the teak homestead at 137 Pillars House, Wat Ket.", "Daily", ["weekend", "daily", "pick"], "The 1,500 THB plus plus price was valid 1 Jul to 31 Dec 2026 per the hotel page cited by Siam Picks. No 2027 price was printed when checked, so confirm before a January booking.", "https://siampicks.com/cities/chiang-mai-fine-dining", "Chiang Mai"],
+ ["Blackitch Artisan Kitchen", "other", "Koktail Thailand's Best 2027, BK Top Tables 2026, Tatler Best Thailand 2025, Wongnai Users' Choice 2025, Michelin Selected 2027", "both", 2790, "฿2,790++", true, "Sixteen seat chef table in Nimman, seasonal Thai tasting menu built on house ferments.", "Thu to Tue, closed Wed", ["weekend", "pick"], "Official reservation page prices the chef tasting menu at 2,790 THB plus plus, food only. Older reports at 2,590 THB are superseded.", "https://reservation.blackitch.com/", "Chiang Mai"],
+ ["Cuisine de Garden", "other", "Tatler Best of Lanna 2026 lineup, Michelin Selected 2027", "both", 3200, "฿3,200 net", false, "Twelve course Nordic meets northern Thai tasting menu in Hang Dong, south of the city.", "Dinner daily, lunch Fri to Sun", ["weekend", "daily"], "Official menu page: 12 courses, 3,200 THB net per guest, VAT included, no service charge.", "https://www.cuisinedegardencnx.com/menu", "Chiang Mai"],
+ ["Friend's Table", "other", "BK Top Tables 2026 Chiang Mai, Michelin Selected 2027", "dinner", 3290, "฿3,290++", true, "Chef table in a glass wing of the owners home in Hang Dong, one seating a night.", "Tue to Sun dinner", ["weekend"], "Official site and TableCheck price the Italy x Japan nine course menu at 3,290 THB plus plus. Jan to Apr 2027 Greatest Hits menu is listed at 3,490 THB plus plus, still under the cap. Festive menus at 4,590 THB plus plus are also under the cap but are date specific.", "https://www.friendstablecnx.com/menu.html", "Chiang Mai"],
+ ["Redbox", "other", "Koktail Thailand's Best 2025, Tatler Best of Lanna 2026 lineup, Michelin Selected 2027", "both", 3950, "฿3,950 plus 10% service", true, "Modern Thai tasting menu in Chang Phueak, European technique, Thai seasoning.", "Wed to Mon, closed Tue", ["weekend"], "Whisper of Siam menu 3,950 THB per person plus 10% service per the restaurant website, checked 18 Dec 2026 by ReadMach. VAT treatment was not stated. A Christmas menu at 5,500 THB was seasonal and is not the normal route.", "https://readmach.com/en/a/2026-12-18-four-chiang-mai-michelin-tasting-menus-for-an-anniversary", "Chiang Mai"],
+ ["PRU", "michelin", "Michelin 2 stars 2027", "lunch", 4000, "฿4,000++", true, "Lunch Experience Fri to Sat, seatings 12:30 and 13:00, community to fork tasting at Trisara. Dinner PRU Experience is ฿7,500++ Tue to Sat and over cap. No a la carte.", "Lunch Fri to Sat, dinner Tue to Sat", ["weekend", "pick"], "Festive or seasonal menus can override the lunch price. Deposit applies. Qualifies on lunch only.", "https://www.prurestaurant.com/", "Phuket"],
+ ["Jaras", "michelin", "Michelin 1 star 2027, Tatler Spotlight 2026", "both", 1750, "฿1,750++", true, "3-course sharing lunch priced per person at ฿1,750++ (฿3,500 for two) at InterContinental Phuket, Kamala. 9-course dinner ฿3,850++ is also under cap. Book dinner 24 hours ahead by 16:00.", "Daily", ["weekend", "daily", "pick"], "A Dec 2026 diner review reported the 9-course menu at ฿4,950++ and a planned early 2027 move within InterContinental Phuket with sharing and a la carte menus to be discontinued. Confirm current lunch and dinner price at booking.", "https://starredbill.com/restaurants/jaras/", "Phuket"],
+ ["Omemo", "michelin", "Michelin 1 star 2027, Koktail Thailand's Best 2027", "dinner", 1980, "฿1,980++", true, "Contemporary Swiss in Kathu. Qualifies on the a la carte route, you pick we cook at ฿1,980++ on its own site as reported 16 Nov 2026. Tasting menus sit higher and several routes are over cap.", "Tue to Sat", ["weekend"], "Tasting prices conflict by season. Nov 2026 menu reported Light 6 sequences ฿4,690++, Full ฿5,690++, Discovery ฿7,690++. Own site festive menu 23 Dec 2026 to 2 Jan 2027 is Light ฿5,980++, Full ฿7,480++, Discovery ฿8,980++. Confirm the a la carte route is offered on the date. If set menu only logic is preferred, move Omemo to exclusions.", "https://siampicks.com/cities/phuket-fine-dining", "Phuket"],
+ ["hom", "other", "Koktail Restaurant of the Year 2027, Tatler Spotlight 2026, Michelin Selected", "dinner", 3750, "฿3,750++", true, "Fermentation led modern menu at InterContinental Phuket. 6-moments menu ฿3,750++, 9-moments ฿4,950++, both under cap before plus plus. Seatings 18:30, 19:30 and 20:30. Guests 12 and over.", "Tue to Sat", ["weekend", "pick"], "Dietary restrictions are limited, including vegetarian and several allergies, per the hotel page.", "https://phuket.intercontinental.com/offers/hom-experience-10-moments", "Phuket"],
+ ["Royd", "other", "Tatler Rising Star 2026, Tatler Spotlight 2026, Michelin Selected, Michelin Young Chef Award 2026 for the chef", "both", 3590, "฿3,590++", true, "Contemporary Southern Thai in Phuket Old Town. Dinner 5 courses ฿3,590++, 8 courses ฿4,590++, lunch 5 courses ฿3,590++, per official site crawled about 29 Dec 2026.", "Dinner Thu to Mon, lunch Sat to Sun, closed Tue and Wed", ["weekend", "pick"], "Older 2026 monsoon menu prices were ฿3,290++ and ฿3,950++. Price has risen, use the official current figure. Guide source: https://www.tatlerasia.com/dining/royd", "https://www.tatlerasia.com/dining/royd", "Phuket"],
+ ["Raya", "other", "OAD Asia 2026 No.152", "both", 300, "฿300 to ฿600", false, "Old Town Southern Thai and Phuket home cooking. Crab curry and moo hong are the signatures. Typical meal ฿300 to ฿600 per person per a Phuket101 summary in a 28 Dec 2026 local guide. Dishes ฿200 to ฿800 in another local source.", "Daily", ["weekend", "daily", "pick"], "Price is typical spend, not a set menu. Former Bib Gourmand, not on the 2027 Bib list. Guide source: https://www.theatlasindex.com/awards/oad-top-restaurants-asia/", "https://www.theatlasindex.com/awards/oad-top-restaurants-asia/", "Phuket"],
+ ["Acqua", "other", "Koktail listed, La Liste 81 points 2026 per secondary source", "dinner", 4300, "฿4,300++", true, "Modern Italian and Sardinian on Kalim Bay. Degustation ฿4,300++ on the official menu PDF is the verified set route under cap. A la carte can cost less, typical spend from about ฿2,000 per person, starters ฿650 to ฿1,550 on the official PDF.", "Daily per place records", ["weekend", "daily"], "Koktail listing says closed Monday and price band ฿5,000 to ฿9,999, which conflicts with place record hours and the official degustation price. La Liste score is secondary only. Guide source: https://www.koktailmagazine.com/restaurant/acqua-restaurant-phuket/", "https://www.koktailmagazine.com/restaurant/acqua-restaurant-phuket/", "Phuket"],
+ ["Jampa", "other", "BK Top Tables 2026 per secondary source, Michelin Selected, former Green Star", "both", 2900, "฿2,900++", true, "Farm to table and live fire at Tri Vananda. 4-course Jampa Experience ฿2,900++ at lunch or dinner. A la carte dishes reported ฿320 to ฿1,900 plus 17.7 percent.", "Thu to Mon, closed Tue and Wed", ["weekend", "pick"], "Festive menu 23 Dec 2026 to 4 Jan 2027 is lunch ฿3,200++, dinner ฿4,900++, celebration dinner ฿5,400++ over cap. Confirm the normal price after the festive period. Festive source: https://jamparestaurant.com/2027-2/festive-2026-2027-demo/", "https://jamparestaurant.com/2027-2/festive-2026-2027-demo/", "Phuket"],
+ ["Tambu", "other", "Koktail listed, Michelin Selected", "both", 3290, "฿3,290++", true, "Progressive Indian charcoal tasting menu at Avista Hideaway, Patong. 8 courses ฿3,290++, vegetarian version available. Dinner daily, lunch Sat to Sun.", "Daily dinner, Sat to Sun lunch", ["weekend", "daily"], "One local listing says Tue to Sun 17:30 to 23:00 closed Monday and typical dinner ฿500 to ฿1,000, which conflicts with the Dec 2026 review and place record hours. Price source is a review updated 27 Dec 2026, not an official current menu. Guide source: https://www.koktailmagazine.com/restaurant/tambu-phuket/", "https://www.koktailmagazine.com/restaurant/tambu-phuket/", "Phuket"],
+ ["Go Benz", "everyday", "GrabThumbsUp Awards 2026 Phuket per Grab carousel summary, Michelin Bib Gourmand 2027", "dinner", 80, "฿80 to ฿250", false, "Dry rice porridge, kuay jap and crispy pork in Phuket Town, late night. Wongnai dishes ฿80, crispy pork ฿170, budget ฿101 to ฿250 per person.", "Tue to Sun, closed Monday", ["weekend", "pick"], "Hours conflict: Michelin Tue to Sun 17:00 to 01:30, Wongnai 17:30 to 23:59, local guides 19:00 to 02:00. Cash only per Michelin, bring cash. Closed Buddhist holy days per a local guide. Grab label rests on a carousel summary, weaker than the Bib Gourmand label.", "https://thailandaddict.com/en/michelin-go-benz", "Phuket"],
+ ["One Chun", "everyday", "Michelin Bib Gourmand 2027, Wongnai listed, Phuket local guide pick", "both", 251, "฿251 to ฿500", false, "Old Town Phuket and Southern Thai home cooking in a restored shophouse. Wongnai menu: moo hong ฿265, crab curry with rice vermicelli ฿390, prawns in tamarind ฿320.", "Daily", ["weekend", "daily", "pick"], "Hours conflict: Michelin and place records daily 10:00 to 22:00 with Tue to 21:00, Wongnai 11:00 to 20:30. Payment conflict: Michelin cash only, Wongnai cards accepted. Bring cash.", "https://thailandaddict.com/en/michelin-one-chun", "Phuket"],
+ ["Tu Kab Khao", "everyday", "Wongnai listed, Phuket local guide pick, former Bib Gourmand", "both", 250, "฿250 to ฿500", false, "Phuket home cooking in an Old Town heritage house. Crab curry with thin noodles ฿360, moo hong ฿265, shrimp chilli dip ฿165.", "Daily", ["weekend", "daily"], "Closing time varies 21:00 to midnight by source. Waits reported. Second price source: https://phukettme.com/review/tu-kab-khao/", "https://phukettme.com/review/tu-kab-khao/", "Phuket"],
+ ["Phuketique Coffee Bar", "everyday", "GrabThumbsUp 2026 Regional Gastronomy Icon, South", "lunch", 220, "฿220 to ฿400", false, "Burnt butter toast with ice cream and coffee in Phuket Town. Most toasts ฿220, Biscoff version reported ฿270 on Wongnai. Cafe route for lunch, afternoon or early evening.", "Wed to Mon, closed Tue", ["weekend"], "Toast is sweet and shareable. This is a cafe, not a savoury set lunch. Award source: https://www.grab.com/th/en/press/others/gtuawards2026/", "https://www.grab.com/th/en/press/others/gtuawards2026/", "Phuket"],
+ ["Nam Yoi", "everyday", "Phuket local guide pick, Michelin Bib Gourmand per local sources", "both", 200, "฿200 to ฿400", false, "Bold Southern Thai in Phuket Town. Mains about ฿145 to ฿245, typical spend ฿200 to ฿400. Early dinner.", "Mon to Fri per place records, other sources daily or Thu to Mon", ["pick"], "Opening days conflict badly between sources, so no weekend flag until weekend opening is confirmed. Closed 16th and 17th of each month per one local source. Cash or transfer only per a Trip snippet. Second source: https://en.phuketkit.com/restaurants/nam-yoi/", "https://en.phuketkit.com/restaurants/nam-yoi/", "Phuket"],
+ ["RuenMai", "other", "Tatler Krabi guide, Krabi local guide pick", "both", 200, "฿200 to ฿500", false, "Southern Thai garden restaurant on Sai Thai road between Krabi Town and Ao Nang. Crab curry, sour curry, sataw shrimp, turmeric fish. Typical spend ฿200 to ฿400, some sources say ฿400 to ฿500 per person.", "Daily with afternoon break", ["weekend", "daily", "pick"], "Transport needed. Kitchen break 15:00 to 17:00. Guide source: https://www.tatlerasia.com/lifestyle/travel/krabi-thailand-what-to-do-see-eat", "https://www.tatlerasia.com/lifestyle/travel/krabi-thailand-what-to-do-see-eat", "Krabi"],
+ ["Lae Lay Grill", "other", "Krabi local food guide top pick, Ao Nang sunset seafood institution", "both", 600, "฿600 to ฿1,200", false, "Hillside seafood above Ao Nang. Whole fish, prawns, crab, sunset view, shuttle reported. Best at dinner.", "Closed Wed per place records, daily per other listings", ["weekend", "pick"], "Wednesday opening conflicts. Seafood by weight can push the bill higher, confirm weight and unit price before cooking. Service and VAT may be added per an older review. Second source: https://traveltriangle.com/blog/restaurants-in-ao-nang-thailand/", "https://traveltriangle.com/blog/restaurants-in-ao-nang-thailand/", "Krabi"],
+ ["Kotung", "everyday", "Wongnai Users' Choice, BK Krabi local bites", "both", 200, "฿200 to ฿400", false, "Thai Chinese and Southern Thai institution since 1979 in Krabi Town. Regular dishes from about ฿120, crab curry ฿180 to ฿250, free steamed rice reported.", "Daily", ["weekend", "daily", "pick"], "Busy 18:00 to 20:00. Guide support: https://www.bkmagazine.com/travel/here-are-best-spots-local-bites-krabi/", "https://www.bkmagazine.com/travel/here-are-best-spots-local-bites-krabi/", "Krabi"],
+ ["Nong Joke", "everyday", "Wongnai Users' Choice 2024, BK Krabi local bites", "both", 200, "฿200 to ฿400", false, "Assertive Southern Thai seafood in Sai Thai. Sour curry with sea bass and coconut shoots, khua kling, sataw shrimp.", "Daily with afternoon break", ["weekend", "daily", "pick"], "Heat is bold, ask to adjust. Award source: https://blogger-thailand.com/post/nong-joke-a-local-southern-seafood-restaurant-in-krabi-town-wongnai-users-choice-2024", "https://blogger-thailand.com/post/nong-joke-a-local-southern-seafood-restaurant-in-krabi-town-wongnai-users-choice-2024", "Krabi"],
+ ["Khaothong Hill", "everyday", "Krabi local guide pick", "both", 200, "฿200 to ฿400", false, "Hilltop cafe restaurant with bay views. Thai and Western dishes, mains around ฿300, snacks around ฿150. Lunch and early dinner.", "Daily", ["weekend", "daily"], "Entry or shuttle fee reported ฿50 to ฿120 per person with ฿30 food credit in some sources. Minimum spend per table reported. Monday opening 14:00 in some listings versus 11:00 in place records. Wongnai Users' Choice status not verified, so no such label claimed.", "https://mio.travel/p/khaothong-hill-mueang-krabi", "Krabi"],
+ ["Krua Thara", "everyday", "Ao Nang local guide pick, Krabi seafood guide", "both", 250, "฿250 to ฿500", false, "Seafood near Nopparat Thara pier. Live tanks, catch by weight, wing shells and soft shell crab.", "Thu to Tue, closed Wed per place records and local guide", ["weekend", "pick"], "Seafood by weight: confirm weight and unit price before cooking. One review reported a very large bill from per 100g pricing. Hours conflict, some listings daily 11:00 to 22:00. Second source: https://shatterboxkitchenbar.com/ao-nang-krabi-local-guide/hidden-gem-restaurants-krabi", "https://shatterboxkitchenbar.com/ao-nang-krabi-local-guide/hidden-gem-restaurants-krabi", "Krabi"],
+ ["Baan Suan Lung Khai", "everyday", "Michelin Bib Gourmand 2027, Wongnai Users' Choice Best of 2025", "both", 500, "฿500 / ฿700 / ฿1,200 set per person", false, "Southern Thai seafood set menus only, no a la carte, in a coconut grove at Taling Ngam. Booking required.", "Tue to Sun, closed Mon", ["pick", "weekend"], "Set tiers are from a Michelin Aug 2024 article and a Dec 2025 visitor report, repeated Dec 2026. Some guides list a ฿350 tier and a ฿1,000 top tier, so confirm the tier when booking.", "https://thailandaddict.com/en/michelin-baan-suan-lung-khai", "Koh Samui"],
+ ["Jun Hom", "everyday", "Michelin Bib Gourmand 2027", "both", 280, "฿280 to ฿450 a dish", false, "Beachfront southern Thai seafood at Bang Por, Mae Nam. Squid tempura ฿280, steamed prawns with lime and chilli ฿420, crab coconut curry ฿450, rice ฿30 in a Sep 2026 report. Prices net, no service or VAT added.", "Daily", ["pick", "daily", "weekend"], "Card surcharge of 5 percent reported. Hours conflict between sources, see hoursNote.", "https://fooddrinkdestinations.com/jun-hom-seafood-review-michelin-bib-gourmand-koh-samui/", "Koh Samui"],
+ ["Kapi Sator", "everyday", "Michelin Selected 2027", "both", 220, "฿220 to ฿700 a dish, plus plus", true, "Southern Thai on Soi Had Chaweng 5, plus a Central Samui branch. Pad see ew chicken ฿220, signature sator stir fry pork ฿400, rice noodles with blue crab curry ฿600 on the official menu updated 9 Dec 2025.", "Daily", ["daily", "weekend"], "Menu prices subject to 10 percent service and 7 percent VAT. An undated Michelin feature once called it a Bib Gourmand. The 2027 list shows Selected only, so it is not labelled Bib here.", "https://www.kapisator.com/menu/", "Koh Samui"],
+ ["Bang Por Seafood (Takho)", "everyday", "Michelin Selected 2027", "both", 350, "about ฿350 to ฿500 whole fish, about ฿300 to ฿600 per person", false, "Beachfront seafood house at Bang Por, Mae Nam. Whole grilled or steamed sea bass about ฿350 to ฿500 depending on size.", "Daily", ["daily", "weekend"], "Fish priced by weight and species, so agree the price before cooking. No official priced menu found.", "https://samui69.com/restaurants/bang-po-seafood", "Koh Samui"],
+ ["Phensiri Thai Restaurant", "everyday", "Michelin Selected 2027", "both", 480, "฿480 to ฿860 sample seafood dishes, plus VAT", true, "Thai and southern Thai on Chaweng Beach Road, Chaweng Noi. Grilled prawns with tamarind ฿480, steamed fish with lime and chilli ฿860 on the menu PDF checked 14 Dec 2026.", "Daily", ["daily", "weekend"], "Menu states 7 percent VAT is extra and gives no clear service charge statement.", "https://kohsamuieats.com/guides/best-chaweng/", "Koh Samui"],
+ ["Sabienglae", "everyday", "Samui local guide: Samui69 best restaurants, Ted in Thailand Lamai guide", "both", 250, "about ฿250 to ฿500 per person", false, "Long running Lamai seafood house near Hin Ta Hin Yai. Wai khua baby squid in coconut gravy is the named dish. Menu photo report: tom yum seafood bowl ฿195, garlic soft shell crab ฿275, curry crab ฿550.", "Daily", ["daily", "weekend"], "Prawns, crab, lobster and fish mostly priced per 100g or by weight. Confirm weight and price first.", "https://samui69.com/restaurants/sabienglae", "Koh Samui"],
+ ["Long Dtai", "other", "Michelin Selected 2027", "dinner", 590, "฿590 to ฿980 sample curries, plus plus", true, "Chef David Thompson southern Thai at Cape Fahn Hotel on Koh Fahn islet off Bophut. Red snapper curry ฿590, pork with southern curry paste ฿650, blue swimmer crab curry ฿980 on the dinner menu PDF checked 14 Dec 2026.", "Thu to Tue, closed Wed", [], "Menu filename suggests Dec 2023, so prices may have changed. Transfer to the islet is tide dependent. A one night set in Oct 2025 was ฿3,800 plus plus, also under the cap, but that event is past.", "https://kohsamuieats.com/guides/best-thai/", "Koh Samui"],
+ ["FishHouse", "other", "Michelin Selected 2027", "lunch", 900, "฿900 set lunch, inclusive", false, "European seafood at Kimpton Kitalay Samui, Choeng Mon. Set lunch ฿900 per set, available 12:00-16:00, price inclusive of 10 percent service and 7 percent VAT, and it includes one beverage choice. A la carte lunch mains from ฿420 plus plus.", "Daily", ["daily", "pick", "weekend"], "Set lunch PDF is dated Mar 2026 in its filename. Confirm it still runs. Private dining sets for two are far over the cap per person and are not the route used here.", "https://www.kimptonkitalaysamui.com/wp-content/uploads/2026/03/FishHouse_Set-Lunch_Menu_020326.pdf", "Koh Samui"],
+ ["Saffron", "other", "Michelin Selected 2027", "dinner", 550, "฿550 a la carte main to ฿2,800 nett Thai tasting set", false, "Thai signature restaurant at Banyan Tree Samui, Maret. Thai Tasting Set Menu ฿2,800 nett per person without wine on the official menu. A la carte mains include Khai Jeaw Poo at ฿550.", "Daily", ["daily", "weekend"], "Official menu says prices inclusive of service charge and government tax. Confirm outside guests are accepted before travelling.", "https://www.taste.saffronbanyantree.com/saffron-samui-menu-new", "Koh Samui"],
+ ["KOH Thai Kitchen", "other", "Michelin Selected 2027", "dinner", 680, "฿680 to ฿1,250 a la carte entrees, plus plus. Tam Rab Thai Tue ฿4,200 plus plus", true, "Southern Thai at Four Seasons Resort Koh Samui, Ang Thong. Green curry entree ฿680, steamed sea bass ฿990, massaman wagyu cheek ฿1,250 on the official dinner menu. Prices subject to 10 percent service and tax.", "Daily dinner, Tam Rab Thai Tue", ["weekend", "daily"], "The Tuesday Tam Rab Thai buffet at ฿4,200 plus plus is about ฿4,943 all in, still under 5,000, but the a la carte route is far cheaper. Festive versions have been priced higher.", "https://www.fourseasons.com/kohsamui/dining/menus/koh-dinner/", "Koh Samui"],
+ ["Tree Tops Signature Dining", "other", "Tatler Thailand Best Restaurants, per Anantara and local guides", "dinner", 3200, "฿3,200++ vegetarian tasting, ฿3,900++ to ฿3,999++ standard tasting", true, "Eight private salas in a rain tree at Anantara Lawana, Chaweng. Eight course Roots of Earth and Bloom vegetarian tasting from ฿3,200 plus plus, Embers of Earth and Ocean from ฿3,900 plus plus in a Mar 2025 release. A Sep 2026 guide lists the standard menu at ฿3,999 plus plus.", "Daily dinner seatings", ["pick", "weekend", "daily"], "Standard menu price conflicts between ฿3,900++ and ฿3,999++. Both are under the cap before plus plus, and about ฿4,590 to ฿4,707 all in. Wine pairing from ฿2,700++ is extra and not counted. 24 hour advance booking reported.", "https://www.travelfoundation.org/global-travel-news/bold-new-culinary-chapter-with-chef-joao-costa-at-tree-tops-koh-samui/", "Koh Samui"],
+ ["Jahn", "other", "Koktail Media restaurant listing", "dinner", 3200, "steaks from ฿3,200, starters ฿750 to ฿1,100, plus plus", true, "Clifftop steakhouse at Conrad Koh Samui, Taling Ngam, 24 seats. Official Hilton menu starters ฿750 to ฿1,100, prices subject to 10 percent service and tax. Jack's Creek tenderloin ฿3,200 reported Nov 2026.", "Daily", ["weekend", "daily"], "Tasting menu price is unverified and conflicting: older reports give ฿2,999, one listing gives Taste of Jahn at ฿4,800 plus plus, which is about ฿5,650 all in and over the cap. The a la carte steak route at ฿3,200 plus plus is the qualifying route used here. Wagyu tenderloin at ฿5,150 plus plus is over the cap.", "https://www.hilton.com/en/hotels/usmksci-conrad-koh-samui/dining/jahn/", "Koh Samui"],
+ ["Dining on the Rocks", "other", "Samui local guide: Ted in Thailand, Samui69", "dinner", 3200, "฿3,200++ vegetarian tasting, ฿3,900++ signature tasting", true, "Terraced decks at Six Senses Samui, Plai Laem. Five course vegetarian tasting ฿3,200 plus plus, Rock or Thai Fusion tasting ฿3,900 plus plus, excluding beverages, on the Six Senses private dining page.", "Daily", ["weekend", "daily"], "Those prices are listed for private Table 99 and Table 100, which also carry a set up fee of ฿5,000++ to ฿5,500++ per table. That fee can push a solo diner over the cap, so the regular dining room price needs confirming at booking. Local guides report regular tastings in the same ฿2,800++ to ฿4,200++ band, unverified against an official regular menu.", "https://dev.sixsenses.com/en/hotels-resorts/asia-the-pacific/thailand/samui/experiences/private-dining/", "Koh Samui"],
+ ["Dr Frogs Bar and Grill", "other", "Tatler Thailand Best Restaurants, per the restaurant site", "both", 370, "฿370 to ฿1,710 a la carte mains", false, "Grill, Thai mains, pizza and pasta at Chaweng Noi viewpoint. Pad Thai tofu ฿370, chicken ฿390, prawn ฿410, Thai mains ฿440 to ฿470, steaks to ฿1,710 on the official all day menu.", "Daily", ["daily", "weekend"], "The official menu page does not state a service charge or VAT note in the text read, so plusPlus is marked false and unverified. A Sunday roast report says prices subject to 7 percent VAT and 10 percent service. Confirm at the table. Tatler claim is from the restaurant's own accolades page, year not stated.", "https://www.drfrogs.com/all-day-dining", "Koh Samui"],
+ ["Pa Lek Boat Noodles", "everyday", "Michelin Bib Gourmand 2027; Time Out mentioned 2021", "lunch", 30, "THB 30 to 40 a bowl, under THB 100 pp (Wongnai via source)", false, "Third generation boat noodles, pork or beef, small bowls so order more than one", "Mon Tue Thu Fri Sat Sun", ["weekend"], "Michelin hours differ from Wongnai; cash only per Michelin", "https://thailandaddict.com/en/michelin-pa-lek-boat-noodles", "Ayutthaya"],
+ ["Baan Pu Karn", "everyday", "Michelin Bib Gourmand 2027", "lunch", 250, "THB 250 to 500 pp; dishes THB 50 to 500", false, "Crab omelet, stir fried crab with yellow chili, river prawn tom yum", "not found", [], "Check price and hours before going", "https://thailandaddict.com/en/michelin-ayutthaya", "Ayutthaya"],
+ ["U-Khao", "everyday", "Michelin Bib Gourmand 2027", "lunch", 250, "THB 250 to 500 pp", false, "Bang Pa-In lunch stop; ancient braised eggs, glass noodles with cha-om and shrimp, grilled river prawns", "not found", [], "Check price and hours before going", "https://thailandaddict.com/en/michelin-ayutthaya", "Ayutthaya"],
+ ["Ruan Thai Kung Pao", "everyday", "Michelin Bib Gourmand 2027", "lunch", 200, "Fish dishes THB 200 to 250; grilled river prawns extra by weight", false, "Charcoal grilled river prawns in Bang Sai; cheapest route is fish dishes, prawns can lift bill sharply", "not found", ["weekend", "daily"], "Prawns reported THB 1,400 to 1,700 per kg; confirm weight and price first", "https://thailately.com/stories/best-michelin-bib-gourmand-restaurants-thailand-2027", "Ayutthaya"],
+ ["Sala Ayutthaya Eatery and Bar", "other", "Local city guide; official hotel menu", "dinner", 340, "Mains from THB 340++; set menu THB 1,800++ pp in Jan to Feb 2026 menu", true, "Riverside hotel restaurant facing Wat Phutthaisawan; cheapest main on dated set menu used", "not found", [], "Menu is a dated Lunar Celebration menu 15 to 28 Feb 2026; current a la carte not verified", "https://www.salahospitality.com/ayutthaya/wp-content/uploads/sites/2/2026/01/2026-01-21-say-CNY-A4-menu.pdf", "Ayutthaya"],
+ ["Baan Pomphet", "everyday", "Local city guide; Wongnai reviews referenced", "dinner", 180, "Dishes THB 180 to 220 in Dec 2026 review; per person band THB 1,000 in listing", false, "Riverside Thai in boutique guesthouse near Pom Phet fort; vegan Jay menu noted", "not found", ["weekend", "daily"], "Check price and hours before going", "https://www.instagram.com/p/Dgod4_ahAjN/", "Ayutthaya"],
+ ["Lung Shall Kitchen", "everyday", "Michelin Bib Gourmand 2027", "lunch", 250, "THB 250 to 400 pp; dishes THB 100 to 200", false, "Home style Thai seafood in Nong Prue; stir fried black squid ink singled out", "Closed Thu", ["weekend"], "Check price and hours before going", "https://thailandaddict.com/en/michelin-chon-buri", "Pattaya"],
+ ["Pladids", "everyday", "Michelin Bib Gourmand 2027", "dinner", 501, "THB 501 to 1,000 pp (Wongnai band)", false, "Thai samrap set menu in Pong; booking only, two dinner sittings", "not found", [], "No walk-ins; book well ahead via Facebook page in source", "https://thailandaddict.com/en/michelin-chon-buri", "Pattaya"],
+ ["Somphop Khao Tom Pla", "everyday", "Michelin Bib Gourmand 2027 new entry", "dinner", 80, "Fish rice soup THB 80; squid and prawn rice THB 120", false, "Mueang Chon Buri, not Pattaya beach; dry seafood rice and fish rice soup", "not found", ["weekend", "daily"], "Check price and hours before going", "https://thailately.com/stories/best-michelin-bib-gourmand-restaurants-thailand-2027", "Pattaya"],
+ ["Krua Laew Tae R-Rom", "everyday", "Michelin Bib Gourmand 2027", "lunch", 200, "THB 200 to 500 pp", false, "Seafood place in Na Kluea, north Pattaya", "not found", [], "One secondary list still calls it 2026 Bib; Wikipedia and Michelin summary list it in 2027 six", "https://thailandaddict.com/en/michelin-chon-buri", "Pattaya"],
+ ["Khao Lam Mae Khai Toon Klao", "everyday", "Michelin Bib Gourmand 2027", "lunch", 100, "3 small tubes THB 100; box of 3 THB 150 (Wongnai reviews)", false, "Takeaway khao lam sticky rice in bamboo at Nong Mon, Bang Saen side", "not found", ["weekend"], "Opening days conflict across sources; call first", "https://thailandaddict.com/en/michelin-khao-lam-mae-khai-toon-klao", "Pattaya"],
+ ["La Voi Pattaya", "other", "Michelin Selected 2027; Bib Gourmand 2026", "lunch", 80, "About THB 80 to 150 a bowl; OpenRice under THB 100 pp", false, "Premium beef noodles and mixed beef soup on Chaiyaphruek Road", "Tue to Sun; closed Mon", ["weekend"], "Check price and hours before going", "https://feedmii.com/eat/pattaya", "Pattaya"],
+ ["The Glass House Pattaya", "everyday", "Local city guide", "dinner", 110, "Dishes from THB 110; tom yum seafood THB 550 in source", false, "Beachfront Thai seafood at Na Jomtien with very large menu", "not found", ["weekend", "daily"], "Check price and hours before going", "https://tatinta.com/en/diem-den/nha-hang-hai-san-the-glass-house-pattaya/4615", "Pattaya"],
+ ["Chaolay Seafood Hua Hin", "everyday", "Wongnai city list via local guide; local city guide", "dinner", 200, "THB 200 to 400 pp; menu dishes THB 250 to 600", false, "Long running pier seafood near night market; crab curry, garlic prawns, grilled scallops", "not found", ["weekend", "daily"], "Confirm whole fish and prawn prices before ordering", "https://www.thatbangkoklife.com/best-restaurants-in-hua-hin/", "Hua Hin"],
+ ["Baan Itsara Restaurant", "everyday", "Wongnai via local guide", "dinner", 251, "THB 251 to 500 pp (Wongnai); other guide THB 400 to 900 pp", false, "Wooden house by sea on Naebkehat Road; crab curry and seafood platters", "not found", [], "Price bands differ by source; cheapest verified band used", "https://thailandaddict.com/en/hua-hin-restaurants", "Hua Hin"],
+ ["Koti Restaurant", "everyday", "Local city guide", "lunch", 100, "THB 100 to 250 a dish", false, "Local institution near night market; tom yum praised", "not found", [], "Check price and hours before going", "https://www.thatbangkoklife.com/best-restaurants-in-hua-hin/", "Hua Hin"],
+ ["Chiffon Cafe Hua Hin", "other", "Wongnai Users Choice 2023 to 2026 per venue post", "lunch", 170, "Flourless chocolate cake slice THB 170", false, "Coffee and pie cafe; sandwiches and cakes; everyday lunch stop, not a full dinner pick", "not found", ["weekend", "daily"], "Guide label is venue posted award display; sandwich prices not verified", "https://www.instagram.com/p/DbcQ71an1v9/", "Hua Hin"],
+ ["Ao Takiab Seafood", "everyday", "Wongnai via local guide", "dinner", 490, "Set meal about THB 490 (Wongnai)", false, "Seafood in Nong Kae area", "not found", [], "Single source Wongnai via guide; set contents not verified", "https://thailandaddict.com/en/huahin-food-guide", "Hua Hin"],
+ ["Aroy At Hua Hin", "everyday", "Wongnai via local guide", "dinner", 490, "Set meal about THB 490 (Wongnai)", false, "Spacious family seafood place in Nong Kae", "not found", [], "Single source Wongnai via guide; set contents not verified", "https://thailandaddict.com/en/huahin-food-guide", "Hua Hin"],
+ ["Baan Heng", "everyday", "Michelin Bib Gourmand 2027", "lunch", 100, "THB 100 to 250 pp; congee from THB 10", false, "Thai Chinese breakfast institution on Klang Mueang Road; go morning", "not found", ["weekend", "daily"], "Check price and hours before going", "https://thailandaddict.com/en/michelin-khon-kaen", "Khon Kaen"],
+ ["Here Joi Beef Noodle", "everyday", "Michelin Bib Gourmand 2027", "lunch", 70, "Clear beef noodle soup from THB 70; special kao lao THB 120", false, "Beef noodles with morning queue; add beef satay or pad kra pao", "not found", [], "Check price and hours before going", "https://thailandaddict.com/en/michelin-khon-kaen", "Khon Kaen"],
+ ["Praprai", "everyday", "Michelin Bib Gourmand 2027", "dinner", 101, "THB 101 to 250 pp (Wongnai); dishes THB 179 to 290", false, "Isan sharing dishes near airport; deep fried sour fish and mok khai mot daeng", "Tue to Sun; closed Mon per Michelin", ["weekend"], "Wongnai hours conflict with Michelin; call ahead", "https://thailandaddict.com/en/michelin-praprai", "Khon Kaen"],
+ ["Prasit Pochana", "everyday", "Michelin Bib Gourmand 2027", "lunch", 105, "Dishes THB 105 to 115 on Wongnai menu", false, "Isan beef specialist; crying tiger, beef shank soup, pork larb; grilled beef tongue reserve ahead", "Closed Mon", ["weekend"], "Check price and hours before going", "https://thailandaddict.com/en/michelin-prasit", "Khon Kaen"],
+ ["Leng Yentafo", "everyday", "Michelin Bib Gourmand 2027", "dinner", 70, "Egg noodles THB 70 to 80; yen ta fo THB 80; under THB 100 pp Wongnai", false, "Pink yen ta fo noodle shop on Klang Mueang Road since 1984 in secondary source", "not found", ["weekend", "daily"], "Check price and hours before going", "https://thailandaddict.com/en/michelin-leng-yentafo", "Khon Kaen"],
+ ["Mekin Farm", "everyday", "Michelin Bib Gourmand 2027", "lunch", 250, "THB 250 to 500 pp", false, "Farm restaurant in Nong Ruea, about 40 km west; car needed", "Closed Wed", ["weekend"], "Check price and hours before going", "https://thailandaddict.com/en/michelin-khon-kaen", "Khon Kaen"],
+ ["Kao.Piak.Sen", "everyday", "Michelin Bib Gourmand 2027", "lunch", 60, "Kao piak sen about THB 60; dishes THB 60 to 120", false, "Vietnamese style hand cut rice noodles in peppery pork broth on Sri Suk Road", "not found", ["weekend", "daily"], "Check price and hours before going", "https://thailandaddict.com/en/michelin-udon-thani", "Udon Thani"],
+ ["Khao Soi Thai Yai", "everyday", "Michelin Bib Gourmand 2027", "lunch", 70, "Khao soi THB 70 to 90 a bowl", false, "Northern Thai khao soi in Udon", "not found", [], "Check price and hours before going", "https://thailandaddict.com/en/michelin-udon-thani", "Udon Thani"],
+ ["Pad Thai Bua Dang", "everyday", "Michelin Bib Gourmand 2027", "dinner", 60, "Pad thai THB 60 to 150 depending on toppings", false, "Pad thai specialist on Soi Asawin near Posri Road", "not found", ["weekend", "daily"], "Check price and hours before going", "https://thailandaddict.com/en/michelin-udon-thani", "Udon Thani"],
+ ["Peng Duck Noodles", "everyday", "Michelin Bib Gourmand 2027", "lunch", 50, "THB 50 to 90 a bowl", false, "Braised free range duck noodles; best choice of parts before noon", "not found", [], "Check price and hours before going", "https://thailandaddict.com/en/michelin-udon-thani", "Udon Thani"],
+ ["VT Nam Nueng Mak Khaeng", "everyday", "Wongnai city list via local guide; former Michelin Bib in 2023 per guide", "lunch", 100, "THB 100 to 250 pp; nam nueng from about THB 175", false, "Udon institution since 1997; nam nueng wraps, sugarcane prawns, fried spring rolls", "not found", ["weekend", "daily"], "Wongnai score in source is not Google score, so Google fields left not found", "https://thailandaddict.com/en/top10-popular-restaurants-udon-thani", "Udon Thani"],
+ ["Kai Yang Saeng Thai", "everyday", "Michelin Bib Gourmand 2027", "lunch", 150, "Whole broiler chicken THB 150 to 220; free range THB 200 in Dec 2025 Wongnai review", false, "Takeaway rotisserie grilled chicken near Ya Mo monument; no seating", "not found", ["weekend", "daily"], "Check price and hours before going", "https://thailandaddict.com/en/michelin-kai-yang-saeng-thai", "Korat"],
+ ["Laab Somphit", "everyday", "Michelin Bib Gourmand 2027", "lunch", 40, "Papaya salad THB 40; grilled tongue THB 80; Wongnai THB 101 to 250 pp", false, "Isan larb specialist since 1969 per Michelin summary; beef larb and grilled tongue", "not found", ["weekend", "daily"], "Check price and hours before going", "https://thailandaddict.com/en/michelin-laab-somphit", "Korat"],
+ ["Nub Phocana", "everyday", "Michelin Bib Gourmand 2027", "lunch", 60, "Beef noodles THB 60 to 80 a bowl", false, "Beef noodles in clear broth on Chomphon Road old town", "Mon to Sat; closed Sun", ["weekend"], "Check price and hours before going", "https://thailandaddict.com/en/michelin-nakhon-ratchasima", "Korat"],
+ ["Pa Pleung Mhee Kratok", "everyday", "Michelin Bib Gourmand 2027", "lunch", 50, "Mi kratok about THB 50 to 80; Wongnai under THB 100 pp", false, "Chok Chai origin shop for mi kratok stir fried noodles; car or Grab needed", "not found", [], "Closes Buddhist holy days per local guide", "https://thailandaddict.com/en/michelin-pa-pleung-mhee-kratok", "Korat"],
+ ["Sow Jeck", "everyday", "Michelin Bib Gourmand 2027", "dinner", 100, "THB 100 to 250 pp", false, "Light seafood cooking near Suranakhon Market, Maharat Road", "not found", [], "Check price and hours before going", "https://destinationthailand.io/korat-food/", "Korat"],
+ ["Krua Suwimol", "everyday", "Michelin Bib Gourmand 2027", "dinner", 150, "THB 150 to 350 pp with shared crab", false, "Home style Thai Chinese; crab stir fried in curry paste singled out", "not found", ["weekend", "daily"], "Check price and hours before going", "https://destinationthailand.io/korat-food/", "Korat"],
+ ["Hok Kee Lao", "everyday", "Michelin Bib Gourmand 2027", "lunch", 101, "THB 101 to 250 pp", false, "Thai Chinese in Takua Pa near big market", "not found", [], "Check price and hours before going", "https://thailandaddict.com/en/michelin-phang-nga", "Khao Lak"],
+ ["Krachang Khao Lak", "everyday", "Michelin Bib Gourmand 2027", "dinner", 250, "THB 250 to 500 pp; seafood by weight extra", false, "Seafood at Thap Lamu Pier, southern Khao Lak", "Closed Tue", ["weekend"], "Check price and hours before going", "https://thailandaddict.com/en/michelin-phang-nga", "Khao Lak"],
+ ["Roe Dang", "everyday", "Michelin Bib Gourmand 2027", "dinner", 251, "THB 251 to 500 pp (Wongnai)", false, "Southern Thai seafood from day catch in Lam Kaen; homemade curry pastes", "Closed Wed Thu per local guide", ["weekend"], "Check price and hours before going", "https://thailandaddict.com/en/michelin-roe-dang", "Khao Lak"],
+ ["Tonfon Bistro", "everyday", "Michelin Bib Gourmand 2027", "dinner", 101, "THB 101 to 250 pp (Wongnai); dishes THB 220 to 250", false, "Southern Thai in Bo Saen, Thap Put; pork with shrimp paste and sataw, crab curry with betel leaf", "Closed Tue", ["weekend"], "Check price and hours before going", "https://thailandaddict.com/en/michelin-tonfon-bistro", "Khao Lak"],
+ ["Mun", "everyday", "Michelin Bib Gourmand 2027", "lunch", 100, "THB 100 to 250 pp in local guide summary", false, "Southern Thai on Route 4, Lam Kaen", "not found", [], "Price is guide summary band, not a priced menu", "https://thailandaddict.com/en/michelin-phang-nga", "Khao Lak"]
 ];
 
 var FILTERS = [
- ["all","All 69"],["michelin","Michelin"],["other","Other"],["everyday","Everyday"],
+ ["all","All"],["michelin","Michelin"],["other","Other"],["everyday","Everyday"],
  ["lunch","Lunch"],["dinner","Dinner"],
  ["weekend","Weekend"],["daily","Daily"],["pick","Top"],["shortlist","Shortlist"]
 ];
@@ -308,6 +423,9 @@ var maxPrice = 5000;
 var CAT_LABEL = {michelin:"Michelin starred", other:"Other guides", everyday:"Everyday"};
 var MEAL_LABEL = {lunch:"Lunch", dinner:"Dinner only", both:"Lunch and dinner"};
 var activeFilter = "all";
+var selectedCity = "Bangkok";
+var CITY_CENTRES = {"Bangkok":[13.7563,100.5018],"Chiang Mai":[18.7883,98.9853],"Phuket":[7.8804,98.3923],"Koh Samui":[9.512,100.0136],"Krabi":[8.0863,98.9063],"Ayutthaya":[14.3692,100.5877],"Pattaya":[12.9236,100.8825],"Hua Hin":[12.5684,99.9577],"Khao Lak":[8.6426,98.2469],"Khon Kaen":[16.4322,102.8236],"Udon Thani":[17.4138,102.7872],"Korat":[14.9799,102.0978]};
+var nearCityMsg = "";
 var sortMode = "price-asc";
 var SORT_LABEL = {"price-asc":"Cheapest first","price-desc":"Priciest first","name-asc":"Name A to Z","name-desc":"Name Z to A","category":"Guide, then price","score-desc":"Google score, highest first","nearest":"Nearest first"};
 var shortlist = {};
@@ -382,7 +500,97 @@ var EXTRA = {
 "Le Du":["Modern Thai tasting",4.1,1273],
 "etcha":["Borderless creative tasting",4.7,83],
 "NAWA":["Contemporary central Thai",4.8,427],
-"Signature":["Modern French, floral",4.8,187]
+"Signature":["Modern French, floral",4.8,187],
+"Dan Khao Man Gai (San Sai)":["Hainanese chicken rice", null, null, "Dan Khao Man Gai San Sai Chiang Mai", true],
+"Suki Changphuak":["Thai suki noodles", 4.4, 2875, "Suki Changphuak Chang Phueak Gate Chiang Mai"],
+"Khao Soi Islam":["Halal khao soi, khao mok", null, null, "Khao Soi Islam Charoen Prathet Chiang Mai", true],
+"Khao Soi Mae Sai":["Khao soi noodles", 4.5, 6006, "Khao Soi Mae Sai Ratchaphuek Chiang Mai"],
+"Han Thueng Chiang Mai":["Northern Thai", null, null, "Han Thueng Chiangmai Suthep Chiang Mai", true],
+"Huen Muan Jai":["Northern Thai", 4.4, 4853, "Huen Muan Jai Ratchaphuek Chiang Mai"],
+"Adirak Pizza":["Neapolitan pizza", null, null, "Adirak Pizza Wat Umong Chiang Mai", true],
+"Parc Thai Eatery":["Contemporary Thai", null, null, "Parc Thai Eatery Mahidol Road Chiang Mai", true],
+"Ekachan":["Regional Thai", 4.4, 1281, "Ekachan Chang Khlan Road Chiang Mai", true],
+"Maadae Slow Fish Kitchen":["Southern Thai seafood", 4.4, 1441, "Maadae Slow Fish Kitchen Tha Phae Road Chiang Mai"],
+"Palette at 137 Pillars House":["Thai and international fine dining", null, null, "Palette Restaurant 137 Pillars House Chiang Mai", true],
+"Blackitch Artisan Kitchen":["Contemporary Thai tasting", 4.6, 418, "Blackitch Artisan Kitchen Nimmanhaemin Soi 7 Chiang Mai", true],
+"Cuisine de Garden":["Nordic northern Thai tasting", 4.6, 258, "Cuisine de Garden Hang Dong Chiang Mai", true],
+"Friend's Table":["Creative tasting, Italy x Japan", 4.9, 299, "Friend's Table Hang Dong Chiang Mai"],
+"Redbox":["Contemporary Thai tasting", 4.7, 551, "Redbox Restaurant Jannsaap Alley Chiang Mai", true],
+"PRU":["Modern Thai, community to fork", 4.4, 347, "PRU Trisara Phuket"],
+"Jaras":["Contemporary Thai, zero waste", 4.6, 423, "Jaras InterContinental Phuket Kamala"],
+"Omemo":["Contemporary Swiss", 4.9, 157, "OMEMO Exclusive Swiss Dining Kathu Phuket"],
+"hom":["Fermentation led modern", 4.7, null, "hom Restaurant InterContinental Phuket", true],
+"Royd":["Contemporary Southern Thai", 4.8, null, "Restaurant Royd Dibuk Road Phuket", true],
+"Raya":["Southern Thai, Phuket local", 4.4, 3356, "Raya Restaurant Dibuk Road Phuket", true],
+"Acqua":["Modern Italian, Sardinian", null, null, "Acqua Restaurant Kalim Phuket", true],
+"Jampa":["Farm to table, live fire, plant forward options", 4.7, null, "JAMPA Restaurant Tri Vananda Phuket", true],
+"Tambu":["Progressive Indian, charcoal and tandoor", null, null, "Tambu Phuket Avista Hideaway Patong", true],
+"Go Benz":["Pork rice porridge and rolled rice noodles", null, null, "Go Benz Krabi Road Phuket", true],
+"One Chun":["Phuket local, Southern Thai", 4.4, 6902, "One Chun Thepkasattri Road Phuket"],
+"Tu Kab Khao":["Phuket local, Southern Thai", 4.2, 4477, "Tu Kab Khao Phang Nga Road Phuket", true],
+"Phuketique Coffee Bar":["Cafe, burnt butter toast, coffee", 4.5, 3289, "Phuketique Coffee Bar Ranong Road Phuket", true],
+"Nam Yoi":["Southern Thai", 4.6, 2159, "Nam Yoi Ruam Phatthana Road Phuket", true],
+"RuenMai":["Southern Thai", 4.7, 1692, "RuenMai Krabi Sai Thai", true],
+"Lae Lay Grill":["Southern Thai seafood", 4.4, 1645, "Lae Lay Grill Ao Nang Krabi"],
+"Kotung":["Thai Chinese, Southern Thai", 4.5, 861, "Kotung Restaurant Maharaj Road Krabi", true],
+"Nong Joke":["Southern Thai seafood", 4.5, 1572, "Nong Joke Sai Thai Krabi", true],
+"Khaothong Hill":["Thai, Western, cafe", 4.6, 6000, "Khaothong Hill Krabi", true],
+"Krua Thara":["Thai seafood", 4.3, 880, "Krua Thara Ao Nang Krabi", true],
+"Baan Suan Lung Khai":["Southern Thai seafood", 4.5, 679, "Baan Suan Lung Khai Taling Ngam Koh Samui", true],
+"Jun Hom":["Southern Thai seafood", 4.1, 427, "Jun Hom Seafood Bang Por Mae Nam Koh Samui", true],
+"Kapi Sator":["Southern Thai", 4.7, 2594, "Kapi Sator Soi Had Chaweng 5 Koh Samui", true],
+"Bang Por Seafood (Takho)":["Thai seafood", 4.2, 1214, "Bang Por Seafood Takho Mae Nam Koh Samui", true],
+"Phensiri Thai Restaurant":["Thai, southern Thai", 4.5, 2239, "Phensiri Thai Restaurant Chaweng Beach Road Koh Samui", true],
+"Sabienglae":["Thai seafood", 4.3, 2688, "Sabienglae Lamai Koh Samui", true],
+"Long Dtai":["Southern Thai", 4.2, 127, "Long Dtai Cape Fahn Hotel Koh Samui", true],
+"FishHouse":["European seafood", 4.2, 390, "FishHouse Kimpton Kitalay Samui Choeng Mon", true],
+"Saffron":["Thai", 4.2, 116, "Saffron Banyan Tree Samui Maret", true],
+"KOH Thai Kitchen":["Southern Thai", 4.7, 150, "KOH Thai Kitchen Four Seasons Koh Samui", true],
+"Tree Tops Signature Dining":["Contemporary tasting", 4.6, 505, "Tree Tops Signature Dining Anantara Lawana Koh Samui", true],
+"Jahn":["Steakhouse, European with Thai accents", 4.3, 106, "Jahn Conrad Koh Samui Taling Ngam", true],
+"Dining on the Rocks":["Thai fusion, international", 4.1, 176, "Dining on the Rocks Six Senses Samui Plai Laem", true],
+"Dr Frogs Bar and Grill":["Grill, Thai, Italian", 4.4, 1053, "Dr Frogs Bar and Grill Chaweng Noi Koh Samui", true],
+"Pa Lek Boat Noodles":["Thai boat noodles", 3.9, 198, "Pa Lek Boat Noodles Ayutthaya Thailand", true],
+"Baan Pu Karn":["Thai seafood", 4.1, 28, "Baan Pu Karn Ayutthaya Thailand", true],
+"U-Khao":["Thai", 4.5, 817, "U-Khao Ayutthaya Thailand", true],
+"Ruan Thai Kung Pao":["Thai seafood", 4.5, 4949, "Ruan Thai Kung Pao Ayutthaya Thailand", true],
+"Sala Ayutthaya Eatery and Bar":["Thai", 4.8, 236, "Sala Ayutthaya Eatery and Bar Ayutthaya Thailand", true],
+"Baan Pomphet":["Thai", 4.4, 1257, "Baan Pomphet Ayutthaya Thailand", true],
+"Lung Shall Kitchen":["Thai seafood", 4.2, 553, "Lung Shall Kitchen Pattaya / Chon Buri Thailand", true],
+"Pladids":["Thai set menu", 4.6, 151, "Pladids Pattaya / Chon Buri Thailand", true],
+"Somphop Khao Tom Pla":["Thai seafood rice", 4.4, null, "Somphop Khao Tom Pla Pattaya / Chon Buri Thailand", true],
+"Krua Laew Tae R-Rom":["Thai seafood", 4.1, 483, "Krua Laew Tae R-Rom Pattaya / Chon Buri Thailand", true],
+"Khao Lam Mae Khai Toon Klao":["Thai street food dessert", 4.5, 143, "Khao Lam Mae Khai Toon Klao Pattaya / Chon Buri Thailand", true],
+"La Voi Pattaya":["Beef noodles", 4.6, 348, "La Voi Pattaya Pattaya / Chon Buri Thailand", true],
+"The Glass House Pattaya":["Thai seafood", 4.2, 6988, "The Glass House Pattaya Pattaya / Chon Buri Thailand", true],
+"Chaolay Seafood Hua Hin":["Thai seafood", 4.0, 3284, "Chaolay Seafood Hua Hin Hua Hin / Prachuap Khiri Khan Thailand", true],
+"Baan Itsara Restaurant":["Thai seafood", 4.4, 3626, "Baan Itsara Restaurant Hua Hin / Prachuap Khiri Khan Thailand", true],
+"Koti Restaurant":["Thai", 3.3, 1878, "Koti Restaurant Hua Hin / Prachuap Khiri Khan Thailand", true],
+"Chiffon Cafe Hua Hin":["Cafe", 4.9, 785, "Chiffon Cafe Hua Hin Hua Hin / Prachuap Khiri Khan Thailand", true],
+"Ao Takiab Seafood":["Thai seafood", 4.5, 10443, "Ao Takiab Seafood Hua Hin / Prachuap Khiri Khan Thailand", true],
+"Aroy At Hua Hin":["Thai seafood", 4.2, 1820, "Aroy At Hua Hin Hua Hin / Prachuap Khiri Khan Thailand", true],
+"Baan Heng":["Thai Chinese breakfast", 4.4, 44, "Baan Heng Khon Kaen Thailand", true],
+"Here Joi Beef Noodle":["Beef noodles", 4.3, 27, "Here Joi Beef Noodle Khon Kaen Thailand", true],
+"Praprai":["Isan", 4.1, 652, "Praprai Khon Kaen Thailand", true],
+"Prasit Pochana":["Isan", 4.3, 719, "Prasit Pochana Khon Kaen Thailand", true],
+"Leng Yentafo":["Yen ta fo noodles", 4.2, 827, "Leng Yentafo Khon Kaen Thailand", true],
+"Mekin Farm":["Isan farm", 4.6, 792, "Mekin Farm Khon Kaen Thailand", true],
+"Kao.Piak.Sen":["Vietnamese Thai noodles", 4.5, 2134, "Kao.Piak.Sen Udon Thani Thailand", true],
+"Khao Soi Thai Yai":["Northern Thai", 4.5, 373, "Khao Soi Thai Yai Udon Thani Thailand", true],
+"Pad Thai Bua Dang":["Pad thai", null, null, "Pad Thai Bua Dang Udon Thani Thailand", true],
+"Peng Duck Noodles":["Duck noodles", null, null, "Peng Duck Noodles Udon Thani Thailand", true],
+"VT Nam Nueng Mak Khaeng":["Vietnamese Thai", 4.4, 4652, "VT Nam Nueng Mak Khaeng Udon Thani Thailand", true],
+"Kai Yang Saeng Thai":["Grilled chicken", 4.0, 16, "Kai Yang Saeng Thai Nakhon Ratchasima (Korat) Thailand", true],
+"Laab Somphit":["Isan", 4.4, 797, "Laab Somphit Nakhon Ratchasima (Korat) Thailand", true],
+"Nub Phocana":["Beef noodles", 4.4, 2, "Nub Phocana Nakhon Ratchasima (Korat) Thailand", true],
+"Pa Pleung Mhee Kratok":["Korat noodles", 3.1, 11, "Pa Pleung Mhee Kratok Nakhon Ratchasima (Korat) Thailand", true],
+"Sow Jeck":["Thai seafood", 4.7, 132, "Sow Jeck Nakhon Ratchasima (Korat) Thailand", true],
+"Krua Suwimol":["Thai Chinese", 4.4, 1455, "Krua Suwimol Nakhon Ratchasima (Korat) Thailand", true],
+"Hok Kee Lao":["Thai Chinese", 4.3, 47, "Hok Kee Lao Phang-Nga / Khao Lak Thailand", true],
+"Krachang Khao Lak":["Seafood", 4.6, 8, "Krachang Khao Lak Phang-Nga / Khao Lak Thailand", true],
+"Roe Dang":["Southern Thai seafood", 4.3, 72, "Roe Dang Phang-Nga / Khao Lak Thailand", true],
+"Tonfon Bistro":["Southern Thai", 4.3, 9, "Tonfon Bistro Phang-Nga / Khao Lak Thailand", true],
+"Mun":["Southern Thai", null, null, "Mun Phang-Nga / Khao Lak Thailand", true]
 };
 /* Official Instagram handles, checked 28 Dec 2026. Absent: no official account. */
 var IG = {
@@ -407,7 +615,43 @@ var IG = {
 "Aksorn":"aksornbkk","Juksunchae":"juksunchae",
 "AVANT":"restaurant_avant","Samrub Samrub Thai":"samrubsamrubthai","Anne-Sophie Pic at Le Normandie":"pic.normandie",
 "80/20":"8020bkk","Duet by David Toutain":"duetbydavidtoutain","Le Du":"ledubkk","etcha":"etchabkk",
-"NAWA":"nawa.thaicuisine","Signature":"signaturerestaurantbkk"
+"NAWA":"nawa.thaicuisine","Signature":"signaturerestaurantbkk",
+"Huen Muan Jai":"huenmuanjai",
+"Adirak Pizza":"adirakpizza",
+"Maadae Slow Fish Kitchen":"maadae.slowfish",
+"Palette at 137 Pillars House":"137pillars_chiangmai",
+"Blackitch Artisan Kitchen":"blackitchcnx",
+"Cuisine de Garden":"cuisinedegarden",
+"Friend's Table":"friendstable.cnx",
+"Redbox":"the_redbox",
+"PRU":"prurestaurant",
+"Jaras":"jarasrestaurant",
+"hom":"homrestaurant",
+"Royd":"restaurant.royd",
+"Acqua":"acquarestaurantphuket",
+"Jampa":"jamparestaurant",
+"Tambu":"tambuphuket",
+"One Chun":"onechun_phuket",
+"Tu Kab Khao":"tukabkhao",
+"Phuketique Coffee Bar":"phuketique",
+"Lae Lay Grill":"laelaygrill_official",
+"Kotung":"kotungkrabi",
+"Krua Thara":"kruathara_",
+"Phensiri Thai Restaurant":"phensirithairestaurant",
+"Sabienglae":"sabienglae_samui",
+"Long Dtai":"longdtai",
+"FishHouse":"kimptonkitalaysamui",
+"Saffron":"banyan_tree_samui",
+"KOH Thai Kitchen":"fskohsamui",
+"Tree Tops Signature Dining":"treetopssamui",
+"Jahn":"conradkohsamui",
+"Dining on the Rocks":"dining_on_the_rocks",
+"Dr Frogs Bar and Grill":"dr_frogs_bar_and_grill",
+"U-Khao":"u_khao.ayutthaya",
+"Baan Pomphet":"baanpomphet",
+"Baan Itsara Restaurant":"baanitsara.huahin",
+"Koti Restaurant":"kotihuahin",
+"Chiffon Cafe Hua Hin":"chiffon.cafe"
 };
 
 /* Menu links checked 28 Dec 2026: [url, label, pricesShown, note]. Dao Rung: none found. */
@@ -479,7 +723,33 @@ var MENU = {
 "Le Du":["https://www.ledubkk.com/reservation","Official priced menu",true],
 "etcha":["https://etchabkk.com/menu","Official priced menu",true],
 "NAWA":["https://nawathaicuisine.com/cuisine/","Official menu, partial prices",true],
-"Signature":["https://my.viehotelbangkok.com/signature-bangkok-offer/","Official priced menu",true]
+"Signature":["https://my.viehotelbangkok.com/signature-bangkok-offer/","Official priced menu",true],
+"Huen Muan Jai":["https://huenmuanjai2554.com/", "Official site", false],
+"Parc Thai Eatery":["https://koolpunt.com/en/businesses/food/parc-thai-eatery", "Priced menu page", true],
+"Ekachan":["https://linktr.ee/ekachan.cnx", "Official link page", false],
+"Palette at 137 Pillars House":["https://137pillarshotels.com/en/chiangmai/dining/", "Official dining page", false],
+"Blackitch Artisan Kitchen":["https://reservation.blackitch.com/", "Official booking prices", true],
+"Cuisine de Garden":["https://www.cuisinedegardencnx.com/menu", "Official priced menu", true],
+"Friend's Table":["https://www.friendstablecnx.com/menu.html", "Official priced menu", true],
+"Redbox":["http://www.restaurantredbox.com/", "Official site", false],
+"PRU":["https://www.prurestaurant.com/", "Official site menus", true],
+"Omemo":["https://www.omemo-phuket.com/", "Official site, festive prices priced, a la carte price from Siam Picks summary of own site", true],
+"hom":["https://phuket.intercontinental.com/offers/hom-experience-10-moments", "Hotel offer page", true],
+"Royd":["https://www.restaurantroyd.com/", "Official site", true],
+"Raya":["https://menutoeat.com/raya-restaurant/", "Aggregator menu", true],
+"Acqua":["https://www.acquarestaurantphuket.com/_files/ugd/601427_0a1845d1b76e4f23b39bd4a8dcf66642.pdf", "Official menu PDF", true],
+"Jampa":["https://jamparestaurant.com/2027-2/festive-2026-2027-demo/", "Official festive menu page, normal menu URL not verified", true],
+"Tambu":["https://d2e5ushqwiltxm.cloudfront.net/wp-content/uploads/sites/89/2023/04/25150757/Tambu-Menu-Full-April-2023.pdf", "Old official a la carte menu, Apr 2023, dated", true],
+"Lae Lay Grill":["http://www.laelaygrill.com/", "Official site, priced menu not verified", false],
+"Nong Joke":["http://www.nongjokekrabi.com/", "Official site, priced menu not verified", false],
+"Kapi Sator":["https://www.kapisator.com/menu/", "Official menu", true],
+"FishHouse":["https://www.kimptonkitalaysamui.com/wp-content/uploads/2026/02/FishHouse_Lunch-Menu_250226_A4.pdf", "Official lunch menu", true],
+"Saffron":["https://www.taste.saffronbanyantree.com/saffron-samui-menu-new", "Official menu", true],
+"KOH Thai Kitchen":["https://www.fourseasons.com/kohsamui/dining/menus/koh-dinner/", "Official dinner menu", true],
+"Jahn":["https://www.hilton.com/en/hotels/usmksci-conrad-koh-samui/dining/jahn/", "Official menu page", true],
+"Dining on the Rocks":["https://dev.sixsenses.com/en/hotels-resorts/asia-the-pacific/thailand/samui/experiences/private-dining/", "Official private dining page", true],
+"Dr Frogs Bar and Grill":["https://www.drfrogs.com/all-day-dining", "Official all day menu", true],
+"Sala Ayutthaya Eatery and Bar":["https://www.salahospitality.com/ayutthaya/wp-content/uploads/sites/2/2026/01/2026-01-21-say-CNY-A4-menu.pdf", "Official dated set menu PDF", true]
 };
 
 var expanded = {};
@@ -555,7 +825,96 @@ var GEO = {
 "Le Du":[13.7250197,100.52931975,"Mon-Wed 18:00-23:00; Thu-Sat 12:00-14:00,18:00-23:00","Lunch opening conflicts between sources. Check before going for lunch."],
 "etcha":[13.749888,100.534898,"Tue-Sat 18:00-22:00"],
 "NAWA":[13.723278,100.583873,"Mon+Thu-Sun 17:45-22:30"],
-"Signature":[13.750549,100.531853,"Tue-Sun 18:00-23:30"]
+"Signature":[13.750549,100.531853,"Tue-Sun 18:00-23:30"],
+"Dan Khao Man Gai (San Sai)":[18.82182321, 99.03336692, "daily 07:30-14:00", "Place record hours. Other sources say 06:30 or 07:30 start, closed Saturday, or one irregular closed day a month."],
+"Suki Changphuak":[18.79588966, 98.98535617, "daily 17:30-00:00", "Place record hours. One guide says 17:00 to midnight."],
+"Khao Soi Islam":[18.7865378, 99.00202771, "daily 07:30-17:00", "Place record and Time Out hours. Some sources say closed Friday, so check on a Friday."],
+"Khao Soi Mae Sai":[18.79958017, 98.97524861, "Mon-Sat 08:00-16:00", "Michelin, Wongnai and place record agree, apart from the closure note in the caveat."],
+"Han Thueng Chiang Mai":[18.78899869, 98.95477984, "daily 10:00-16:00,17:00-21:30", "Place record hours. One local guide says dinner to 21:30, another summary says 09:30 start."],
+"Huen Muan Jai":[18.79952853, 98.97567794, "Sun-Tue 11:00-15:00,17:00-21:00; Thu-Sat 11:00-15:00,17:00-21:00", "Place record hours with an afternoon break. Michelin based summaries say continuous 11:00 to 21:00 except a Saturday break, so mid afternoon is disputed."],
+"Adirak Pizza":[18.7751478, 98.94759084, "daily 11:00-22:30", "Place record hours. Tripadvisor listing hours say dinner only and closed Tue and Wed, so check before a lunch trip."],
+"Parc Thai Eatery":[18.76880559, 98.98103431, "daily 11:00-23:00", "Menu page and place record agree."],
+"Ekachan":[18.7833742, 99.00367093, "Mon-Fri 11:00-15:00,17:00-22:00; Sat 11:00-14:30,16:30-22:00; Sun 11:00-15:00,17:00-22:00", "Place record hours. Other listings say 11:00 to 14:30 and 17:00 to 21:30 daily."],
+"Maadae Slow Fish Kitchen":[18.78800095, 99.0008743, "Sun-Tue 11:00-22:00; Thu-Sat 11:00-22:00", "Place record hours, closed Wed. The price source says Tue to Sun 17:00 to 22:00, so lunch and the closed day conflict."],
+"Palette at 137 Pillars House":[18.79196193, 99.00428776, "daily 10:30-23:00", "Official dining page hours for Palette. Koktail lists 12:00 to 22:30."],
+"Blackitch Artisan Kitchen":[18.79807144, 98.96955645, "Sun-Tue 11:30-14:00,17:00-22:00; Thu-Sat 11:30-14:00,17:00-22:00", "Place record hours, closed Wed. Koktail text on opening days conflicts and looks stale."],
+"Cuisine de Garden":[18.71702815, 98.93587402, "Mon-Thu 18:00-22:00; Fri-Sun 12:00-14:30,18:00-22:00", "Official reservation notes and place record agree. Last lunch seating 12:30, last dinner seating 19:30."],
+"Friend's Table":[18.70340325, 98.90918786, "Tue-Sun 18:30-22:30", "Place record hours. Dinner service starts 19:00, arrive for 18:30."],
+"Redbox":[18.80159568, 98.96983606, "Sun-Mon 11:30-14:00,17:30-22:00; Wed-Sat 11:30-14:00,17:30-22:00", "Place record hours, closed Tue. Koktail price band of 5,000 to 9,999 THB conflicts with the current menu price and looks stale."],
+"PRU":[8.03847816, 98.27672358, "Tue-Thu 17:30-22:30; Fri-Sat 12:00-15:00,17:30-22:30", "Lunch seatings 12:30 and 13:00 per official site. Place records show lunch 12:00 to 15:00."],
+"Jaras":[7.96218764, 98.28446266, "daily 12:00-21:30", "Tasting dinner reported 18:00 to 22:00 in one Dec 2026 source, which conflicts with the 21:30 close. Confirm."],
+"Omemo":[7.89811563, 98.35073828, "Tue-Sat 18:00-23:00", "Closed Sun and Mon."],
+"hom":[7.96254504, 98.28532599, "Tue-Sat 18:30-23:00", "Fixed seatings. Closing time varies by source, 23:00 to midnight."],
+"Royd":[7.88640522, 98.38601269, "Thu-Mon 17:00-23:00; Sat-Sun 12:00-14:00", "Dinner seatings 17:00 and 20:15. Lunch seatings 12:00 and 12:30."],
+"Raya":[7.88591244, 98.39093645, "daily 10:30-22:00", "Some sources say 10:00 opening. Last orders about 21:30."],
+"Acqua":[7.91658748, 98.29101924, "daily 17:30-23:00", "Monday opening conflicts between Koktail and place records."],
+"Jampa":[8.03940103, 98.31746008, "Thu-Mon 12:00-22:00", "Closed Tue and Wed."],
+"Tambu":[7.88122778, 98.27814577, "daily 18:00-23:00; Sat-Sun 12:00-14:30", "Monday opening conflicts between sources."],
+"Go Benz":[7.88480642, 98.38255199, "Tue-Sun 17:00-01:30", "Opening time conflicts. Arrive early, dishes sell out."],
+"One Chun":[7.88575095, 98.39067272, "daily 10:00-22:00", "Tue closes 21:00 per place records. Wongnai hours differ."],
+"Tu Kab Khao":[7.88369677, 98.38796189, "daily 11:00-21:00", "Kitchen may close earlier, about 20:30."],
+"Phuketique Coffee Bar":[7.88329263, 98.38714787, "Wed-Mon 11:00-22:00", "Closed Tue."],
+"Nam Yoi":[7.9007309, 98.40316668, "Mon-Fri 10:30-14:15,16:30-19:15", "Weekend opening and monthly closure conflict. Confirm before going."],
+"RuenMai":[8.08796008, 98.88233715, "daily 10:30-15:00,17:00-21:00", "Afternoon break daily."],
+"Lae Lay Grill":[8.03844081, 98.82148261, "Mon-Tue 11:00-22:00; Thu-Sun 11:00-22:00", "Wednesday closed per place records and Restaurant Guru, daily per other listings."],
+"Kotung":[8.09804115, 98.89987312, "daily 11:00-22:00", "No major conflict found."],
+"Nong Joke":[8.05038179, 98.91642836, "daily 11:00-14:00,16:00-21:00", "Afternoon break daily."],
+"Khaothong Hill":[8.17277904, 98.75257494, "daily 11:00-20:00", "Monday start time and shuttle fee conflict."],
+"Krua Thara":[8.04703248, 98.80016109, "Thu-Tue 11:30-20:30", "Wednesday closure and closing time conflict."],
+"Baan Suan Lung Khai":[null, null, "Tue-Sun 11:00-14:00,16:30-19:00", "Hours from a local guide checked 31 Oct 2026, confirm when booking."],
+"Jun Hom":[9.579568, 99.956065, "daily 12:00-20:00", "One guide gives 12:00-20:00 daily, another gives 11:00-20:00. Confirm on the day."],
+"Kapi Sator":[9.535362, 100.043524, "daily 10:00-22:00", "Original branch hours from the official site. Central Samui branch listed daily 10:30-01:00."],
+"Bang Por Seafood (Takho)":[9.5781, 99.942742, "daily 10:00-22:00", "Hours from Michelin and Tripadvisor listings reported 2026."],
+"Phensiri Thai Restaurant":[9.511687, 100.055005, "daily 12:00-22:00", "Hours checked 14 Dec 2026 in the source guide."],
+"Sabienglae":[9.453158, 100.036483, "daily 10:00-22:00", "One source gives 11:00-22:00. Confirm on the day."],
+"Long Dtai":[9.5738, 100.0879, "Thu-Tue 18:00-23:00", "Dinner only."],
+"FishHouse":[9.574244, 100.079938, "daily 12:00-22:00", "Set lunch 12:00-16:00 per the set lunch PDF. Closing time from an older official menu, unverified for 2027."],
+"Saffron":[null, null, "daily 18:00-23:00", "Dinner only, hours from a Dec 2026 guide read."],
+"KOH Thai Kitchen":[null, null, "daily 18:00-22:00", "Dinner start 18:00 reported. Tam Rab Thai Tue 19:00-22:00."],
+"Tree Tops Signature Dining":[9.541985, 100.074386, "daily 18:00-20:00,21:00-23:00", "Seatings from the Mar 2025 release. Confirm current seatings."],
+"Jahn":[9.421251, 99.929833, "daily 17:00-23:00", "Dinner only, official hours."],
+"Dining on the Rocks":[9.593234, 100.068885, "daily 17:30-22:30", "Hours from a local guide, last orders 21:00 reported. Another guide gives 18:00-22:30."],
+"Dr Frogs Bar and Grill":[9.499441, 100.059412, "daily 07:00-23:30", "Hours from a Sunday roast guide. Confirm late closing."],
+"Pa Lek Boat Noodles":[14.355379, 100.569121, "Mon+Tue+Thu+Sat+Sun 08:30-17:00; Fri 09:00-17:00", "Michelin hours in source; Wongnai lists 09:00-17:00 |"],
+"U-Khao":[14.295361, 100.566668, "", "Hours not verified in source used |"],
+"Ruan Thai Kung Pao":[14.200495, 100.513155, "daily 10:00-17:30", "Hours from secondary source in search result; verify |"],
+"Sala Ayutthaya Eatery and Bar":[14.341549, 100.557943, "", "Hours not verified in source used |"],
+"Baan Pomphet":[14.346938, 100.576002, "daily 10:30-20:00", "Hours shown on menu in review post |"],
+"Lung Shall Kitchen":[12.919952, 100.941512, "Mon+Tue+Wed+Fri+Sat+Sun 10:30-14:00", "Michelin summary via local guide |"],
+"Pladids":[12.93127, 100.966341, "", "Sittings from source; open days not verified |"],
+"Somphop Khao Tom Pla":[13.369496, 100.986969, "daily 15:00-23:00", "Hours from Siam Picks summary in search; verify |"],
+"Krua Laew Tae R-Rom":[12.947251, 100.903328, "", "Hours not verified in source used |"],
+"Khao Lam Mae Khai Toon Klao":[null, null, "Mon+Fri 08:30-17:00; Sat+Sun 08:00-17:00", "Wongnai review conflicts on closed days |"],
+"La Voi Pattaya":[12.879141, 100.891801, "Tue-Fri 09:00-17:30; Sat+Sun 09:00-16:30", "Local guide hours |"],
+"The Glass House Pattaya":[12.848854, 100.901671, "daily 11:00-24:00", "Source hours |"],
+"Chaolay Seafood Hua Hin":[12.572681, 99.959803, "daily 10:00-21:30", "Menu listing hours in search result |"],
+"Baan Itsara Restaurant":[12.582329, 99.955618, "", "Hours not verified in source used |"],
+"Koti Restaurant":[12.571522, 99.956751, "", "Hours not verified in source used |"],
+"Chiffon Cafe Hua Hin":[12.579212, 99.954688, "daily 07:30-16:30", "Venue post hours |"],
+"Ao Takiab Seafood":[12.510959, 99.977522, "", "Hours not verified in source used |"],
+"Aroy At Hua Hin":[12.535773, 99.960002, "", "Hours not verified in source used |"],
+"Baan Heng":[16.434138, 102.835824, "daily 06:00-13:00", "Some sources say to 14:30 |"],
+"Here Joi Beef Noodle":[16.458561, 102.84444, "", "Hours not verified in source used |"],
+"Praprai":[16.460944, 102.785681, "Tue-Sun 10:30-22:00", "Wongnai lists shorter selected days |"],
+"Prasit Pochana":[16.434283, 102.833388, "Tue+Wed+Thu+Fri+Sat+Sun 09:30-14:00", "Local guide hours |"],
+"Leng Yentafo":[16.434921, 102.836013, "daily 07:30-24:00", "Older sources list later closing |"],
+"Mekin Farm":[null, null, "Mon+Tue+Thu+Fri+Sat+Sun 09:00-17:30", "Start time varies by source |"],
+"Kao.Piak.Sen":[null, null, "daily 06:00-18:00", "Check closing days |"],
+"Khao Soi Thai Yai":[17.399867, 102.773525, "", "Hours not verified in source used |"],
+"Pad Thai Bua Dang":[null, null, "daily 11:30-21:00", "Local guide hours |"],
+"Peng Duck Noodles":[17.404369, 102.767185, "", "Hours not verified in source used |"],
+"VT Nam Nueng Mak Khaeng":[17.413788, 102.776987, "daily 05:30-21:00", "Local guide hours |"],
+"Kai Yang Saeng Thai":[null, null, "daily 08:30-19:00", "Sources differ by 30 to 60 minutes |"],
+"Laab Somphit":[14.979236, 102.087542, "daily 07:00-16:00", "Local guide hours |"],
+"Nub Phocana":[14.974959, 102.109131, "Mon-Sat 09:30-15:00", "Start time varies by source |"],
+"Pa Pleung Mhee Kratok":[14.728043, 102.158614, "", "Hours not verified in source used |"],
+"Sow Jeck":[14.986144, 102.097582, "", "Hours not verified in source used |"],
+"Krua Suwimol":[14.959331, 102.056125, "daily 16:00-23:00", "Local guide hours |"],
+"Hok Kee Lao":[8.849257, 98.346088, "", "Hours not verified in source used |"],
+"Krachang Khao Lak":[8.563559, 98.227024, "Mon+Wed+Thu+Fri+Sat+Sun 12:00-21:00", "Wongnai may list 20:00 close |"],
+"Roe Dang":[8.6049, 98.258155, "Mon+Tue+Wed+Fri+Sat+Sun 11:00-14:00,17:00-20:00", "Local guide hours; verify |"],
+"Tonfon Bistro":[8.477511, 98.622063, "Mon+Wed+Thu+Fri+Sat+Sun 10:00-20:00", "Michelin hours in source |"],
+"Mun":[8.593152, 98.256574, "", "Hours not verified in source used |"]
 };
 var DAY_IDX = {Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
 function parseHours(spec){
@@ -618,15 +977,16 @@ function fmtDist(m){
 /*GEO-END*/
 
 DATA.sort(function(a,b){ return a[4]-b[4]; });
-DATA.forEach(function(r,i){ r.rank=i+1; r.id=r[0].toLowerCase().replace(/[^a-z0-9]+/g,"-"); var ex=EXTRA[r[0]]||[]; r.cuisine=ex[0]||""; r.score=ex[1]; r.reviews=ex[2]; r.mapsQ=ex[3]||(r[0]+" Bangkok"); r.scoreUnv=!!ex[4];
+DATA.forEach(function(r,i){ r.rank=i+1; r.id=r[0].toLowerCase().replace(/[^a-z0-9]+/g,"-"); var ex=EXTRA[r[0]]||[]; r.cuisine=ex[0]||""; r.score=ex[1]; r.reviews=ex[2]; r.city=r[12]||"Bangkok"; r.mapsQ=ex[3]||(r[0]+" "+r.city); r.scoreUnv=!!ex[4];
   var g=GEO[r[0]]||[]; r.lat=g[0]; r.lng=g[1]; r.hours=g[2]?parseHours(g[2]):null; r.hoursNote=g[3]||""; r.maybeClosed=!!g[4];
   r.ig=IG[r[0]]||""; var mn=MENU[r[0]]||null; r.menuUrl=mn?mn[0]:""; r.menuLabel=mn?mn[1]:""; r.menuPriced=mn?!!mn[2]:false; r.menuNote=mn?(mn[3]||""):""; });
 
 function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function fmt(n){return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,",");}
 function matches(r,q,now){
+  if(activeFilter!=="shortlist" && selectedCity!=="all" && r.city!==selectedCity) return false;
   if(r[4]>maxPrice) return false;
-  if(q && (r[0]+" "+r[2]+" "+r.cuisine+" "+CAT_LABEL[r[1]]+" "+(r.ig||"")).toLowerCase().indexOf(q)===-1) return false;
+  if(q && (r[0]+" "+r[2]+" "+r.cuisine+" "+CAT_LABEL[r[1]]+" "+(r.ig||"")+" "+r.city).toLowerCase().indexOf(q)===-1) return false;
   if(openNowOn && (r.maybeClosed || !r.hours || !openState(r.hours,now).open)) return false;
   if(nearOn && userPos && (r.dist==null || r.dist>radius)) return false;
   switch(activeFilter){
@@ -644,6 +1004,7 @@ function matches(r,q,now){
 function renderChips(){
   document.getElementById("chips").innerHTML = FILTERS.map(function(f){
     var label = f[1];
+    if(f[0]==="all") label="All "+DATA.filter(function(r){return selectedCity==="all"||r.city===selectedCity;}).length;
     if(f[0]==="shortlist"){ var n=Object.keys(shortlist).length; label="Shortlist"+(n?" ("+n+")":""); }
     return '<button type="button" class="chip" data-filter="'+f[0]+'" aria-pressed="'+(activeFilter===f[0])+'">'+esc(label)+"</button>";
   }).join("");
@@ -670,7 +1031,7 @@ function render(){
   document.getElementById("nearInfo").textContent =
     (nearOn && userPos && userPos.acc) ? "GPS ±"+Math.round(userPos.acc)+"m" : "";
   var status=document.getElementById("nearStatus");
-  status.hidden = !nearError; status.textContent = nearError;
+  status.hidden = !(nearError||nearCityMsg); status.textContent = nearError || nearCityMsg;
   var q = document.getElementById("search").value.trim().toLowerCase();
   var rows = DATA.filter(function(r){return matches(r,q,now);});
   rows.sort(function(a,b){
@@ -686,14 +1047,14 @@ function render(){
     }
   });
   var label = FILTERS.filter(function(f){return f[0]===activeFilter;})[0][1];
-  var bits=[];
+  var bits=[selectedCity==="all"?"All Thailand":esc(selectedCity)];
   if(maxPrice<5000) bits.push("max \u0e3f"+fmt(maxPrice));
   if(activeFilter!=="all" || (!nearOn && !openNowOn)) bits.push(esc(label));
   if(nearOn) bits.push("within "+(radius<1000?radius+"m":(radius/1000)+"km"));
   if(openNowOn) bits.push("open now");
   if(!nearOn && !openNowOn) bits.push(SORT_LABEL[sortMode].toLowerCase());
   document.getElementById("count").innerHTML =
-    "<strong>"+rows.length+"</strong> places · "+bits.join(" · ");
+    "<strong>"+rows.length+"</strong> "+(rows.length===1?"place":"places")+" · "+bits.join(" · ");
   var list = document.getElementById("list");
   if(!rows.length){
     var msg, wider="";
@@ -702,21 +1063,21 @@ function render(){
       DATA.forEach(function(r){ if(r.dist!=null && (!nearest || r.dist<nearest.dist)) nearest=r; });
       msg="Nothing on this list within "+(radius<1000?radius+"m":(radius/1000)+"km")+
         (openNowOn?" that is open now":"")+"."+
-        (nearest?" Nearest is "+esc(nearest[0])+", "+fmtDist(nearest.dist)+" away.":"");
+        (nearest?" Nearest on the list is "+esc(nearest[0])+" in "+esc(nearest.city)+", "+fmtDist(nearest.dist)+" away.":"");
       wider='<div class="wider">'+[1000,2000,5000].filter(function(x){return x>radius;})
         .map(function(x){return '<button type="button" data-radius="'+x+'">Try '+(x/1000)+'km</button>';}).join("")+
-        '<button type="button" id="resetBtn">Show all 69</button></div>';
+        '<button type="button" id="resetBtn">Show Bangkok list</button></div>';
     } else if(openNowOn){
-      msg="Nothing matching is open now in Bangkok ("+now.label+").";
-      wider='<div class="wider"><button type="button" id="resetBtn">Show all 69</button></div>';
+      msg="Nothing matching is open now ("+now.label+" Thailand time).";
+      wider='<div class="wider"><button type="button" id="resetBtn">Show Bangkok list</button></div>';
     } else {
       msg="No places match. "+
         (activeFilter==="shortlist" ? "Tap \"☆ Save\" on a card first." : "Try a different search or filter.");
-      wider='<div class="wider"><button type="button" id="resetBtn">Show all 69</button></div>';
+      wider='<div class="wider"><button type="button" id="resetBtn">Show Bangkok list</button></div>';
     }
     list.innerHTML = '<div class="empty"><p style="margin:0">'+msg+"</p>"+wider+"</div>";
     document.getElementById("resetBtn").addEventListener("click",function(){
-      activeFilter="all"; openNowOn=false; nearOn=false; nearError=""; maxPrice=5000;
+      activeFilter="all"; openNowOn=false; nearOn=false; nearError=""; nearCityMsg=""; maxPrice=5000; selectedCity="Bangkok"; document.getElementById("city").value="Bangkok";
       if(sortMode==="nearest"){ sortMode="price-asc"; document.getElementById("sort").value=sortMode; }
       document.getElementById("search").value=""; render();
     });
@@ -727,6 +1088,7 @@ function render(){
     var open = !!expanded[r.id];
     var star = r.scoreUnv ? "*" : "";
     var meta = '<span class="pill '+r[1]+'">'+CAT_LABEL[r[1]]+"</span>";
+    if(selectedCity==="all" || r.city!==selectedCity) meta += '<span class="pill city">'+esc(r.city)+"</span>";
     if(r.maybeClosed) meta += '<span class="pill closing">Check if open</span>';
     else if(r.state && r.state.open){
       var toClose = r.state.closes - now.mins; if(toClose<0) toClose+=1440;
@@ -745,7 +1107,7 @@ function render(){
     if(r[3] && !mealDup) meta += "<span>"+MEAL_LABEL[r[3]]+"</span>";
     if(r[8]) meta += "<span>"+esc(r[8])+"</span>";
     if(r[9].indexOf("pick")>-1) meta += '<span class="pill picktag">Top pick</span>';
-    if(r[10] || r.scoreUnv || r.hoursNote) meta += '<span class="pill warn">Note</span>';
+    if(r[10] || r.scoreUnv || r.hoursNote || !r.hours) meta += '<span class="pill warn">Note</span>';
     var net = r[6] ? "<p><strong>With ++:</strong> about \u0e3f"+fmt(Math.round(r[4]*1.177/10)*10)+
       " (price shown is before service and VAT)</p>" : "";
     var caveat = r[10] ? '<p class="caveat"><strong>Note:</strong> '+esc(r[10])+"</p>" : "";
@@ -754,23 +1116,23 @@ function render(){
     var todayHours = "";
     if(r.hours){
       var ivs = r.hours[now.day];
-      todayHours = "<p><strong>Hours today (Bangkok):</strong> "+
+      todayHours = "<p><strong>Hours today (Thailand):</strong> "+
         (ivs.length ? ivs.map(function(iv){
             return (iv[0]===0 && iv[1]>=1440) ? "open 24 hours"
               : fmtTime(iv[0])+" to "+fmtTime(iv[1]);
           }).join(", ")
         : "closed")+"</p>";
-    }
+    } else todayHours = "<p><strong>Hours:</strong> not found. Check before going, and Open now leaves this place out.</p>";
     var maps = "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(r.mapsQ);
     var igUrl = r.ig ? "https://www.instagram.com/"+r.ig+"/" : "";
     var igBtn = r.ig ? '<a class="act" href="'+igUrl+'" target="_blank" rel="noopener" aria-label="Instagram for '+esc(r[0])+' (@'+esc(r.ig)+')">Instagram</a>' : "";
     var igLine = r.ig ? '<p><strong>Instagram:</strong> <a href="'+igUrl+'" target="_blank" rel="noopener">@'+esc(r.ig)+"</a>"+
-      (r[0]==="Took Lae Dee" ? " (parent Foodland Supermarket account)" : "")+"</p>" : "";
+      (r[0]==="Took Lae Dee" ? " (parent Foodland Supermarket account)" : "")+"</p>" : "<p><strong>Instagram:</strong> no official account found (not found).</p>";
     var menuBtn = r.menuUrl ? '<a class="act" href="'+esc(r.menuUrl)+'" target="_blank" rel="noopener" aria-label="Menu for '+esc(r[0])+', '+esc(r.menuLabel)+'">Menu'+(r.menuPriced?" \u0e3f":"")+"</a>" : "";
     var menuLine = r.menuUrl
       ? '<p><strong>Menu:</strong> <a href="'+esc(r.menuUrl)+'" target="_blank" rel="noopener">'+esc(r.menuLabel)+"</a>"+
         (r.menuNote ? ". "+esc(r.menuNote) : "")+"</p>"
-      : "<p><strong>Menu:</strong> no menu link found.</p>";
+      : "<p><strong>Menu:</strong> no menu link found (not found).</p>";
     return '<article class="card '+r[1]+'" id="card-'+r.id+'">'+
       '<div class="card-top"><div class="rank" aria-hidden="true">'+(i+1)+"</div>"+
       "<div><h3>"+esc(r[0])+'</h3><div class="cuisine">'+esc(r.cuisine)+"</div></div>"+
@@ -800,6 +1162,11 @@ function locate(){
     locating=false;
     userPos={lat:pos.coords.latitude,lng:pos.coords.longitude,acc:pos.coords.accuracy};
     nearOn=true; nearError="";
+    var bestCity=null,bestDist=1e12;
+    Object.keys(CITY_CENTRES).forEach(function(c){ var d=haversine(userPos.lat,userPos.lng,CITY_CENTRES[c][0],CITY_CENTRES[c][1]); if(d<bestDist){bestDist=d;bestCity=c;} });
+    if(bestCity && bestDist<=100000){ selectedCity=bestCity; document.getElementById("city").value=bestCity;
+      nearCityMsg="Showing "+bestCity+" places, the nearest city on this list to you ("+fmtDist(bestDist)+" to the city centre). Places without checked coordinates are left out of Near me.";
+    } else nearCityMsg="You are more than 100km from every city on this list. Nearest city is "+bestCity+", "+fmtDist(bestDist)+" away. Pick a city above to browse it.";
     sortMode="nearest"; document.getElementById("sort").value="nearest";
     render();
   },function(err){
@@ -813,7 +1180,7 @@ function locate(){
 document.getElementById("nearBtn").addEventListener("click",function(){
   if(locating) return;
   if(nearOn){
-    nearOn=false; nearError="";
+    nearOn=false; nearError=""; nearCityMsg="";
     if(sortMode==="nearest"){ sortMode="price-asc"; document.getElementById("sort").value=sortMode; }
     render();
   } else if(userPos){
@@ -835,6 +1202,7 @@ document.addEventListener("click",function(e){
   var sl = e.target.closest("[data-shortlist]");
   if(sl){ var id=sl.getAttribute("data-shortlist"); if(shortlist[id]) delete shortlist[id]; else shortlist[id]=true; render(); return; }
 });
+document.getElementById("city").addEventListener("change",function(e){ selectedCity=e.target.value; nearCityMsg=""; render(); window.scrollTo(0,0); });
 document.getElementById("search").addEventListener("input",render);
 document.getElementById("sort").addEventListener("change",function(e){ sortMode=e.target.value; render(); });
 var logicModal=document.getElementById("logicModal");

@@ -1,13 +1,13 @@
-# Bangkok Eating Under ฿5,000
+# Thailand Eating Under ฿5,000
 
-69 Bangkok restaurants with lunch or dinner under 5,000 baht, with a maximum price selector per person, food only, checked 28 December 2026.
+159 restaurants across Thailand with lunch or dinner under 5,000 baht per person, food only, with a city selector and a maximum price selector. Bangkok checked 28 December 2026, other cities 29 December 2026.
 
-- 34 Michelin starred
-- 23 from other guides: Asia's 50 Best, BK Magazine Top Tables, Tatler, Koktail, La Liste, OAD
-- 12 everyday places: LINE MAN Wongnai, GrabThumbsUp, Time Out Bangkok
+- Bangkok 69, Chiang Mai 15, Phuket 14, Koh Samui 14, Pattaya 7, Krabi 6, Ayutthaya 6, Hua Hin 6, Khon Kaen 6, Korat 6, Udon Thani 5, Khao Lak 5
+- Michelin starred, other guides and everyday places in every city, guide named on each card: Michelin Guide Thailand 2027, Asia's 50 Best, BK Magazine, Tatler, Koktail, La Liste, OAD, LINE MAN Wongnai Users' Choice, GrabThumbsUp, Time Out and local city guides
+- Chiang Mai's only Michelin star and other over-cap places are left off and named in the page footer
 
-Each card shows cuisine, indicative price, Google score, opening hours, and links to Google Maps, Instagram and a menu with prices where found. Filters cover guide type, lunch and dinner, price band, weekend and daily. Sort by price, name, guide type or Google score. Near me shows places within 500m, 1km, 2km or 5km. Open now uses Bangkok time.
+Each card shows cuisine, indicative price, Google score where found, opening hours where found, and links to Google Maps, Instagram and a menu with prices where found. Missing Instagram, menu, score or hours are marked not found, never invented. Filters cover city, guide type, lunch and dinner, price, weekend and daily. Sort by price, name, guide type or Google score. Near me picks the nearest listed city and shows places within 500m, 1km, 2km or 5km. Open now uses Thailand time.
 
 Prices are indicative, before drinks. ++ adds about 17.7% for service and VAT. Confirm prices, hours and booking before going, as menus and hours change.
 
-Single static page: `index.html`. No build step.
+Single static page: `index.html`. No build step. The repo and URL keep the old Bangkok name so existing links keep working.
