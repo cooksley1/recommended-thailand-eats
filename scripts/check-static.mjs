@@ -105,6 +105,18 @@ if (!index.includes('class="share-icon" data-share-card=')) fail("share icon top
 if (!index.includes('title="Share \'+esc(r[0])+\'"')) fail("share icon tooltip missing");
 if (!index.includes("share-icon share-blocked")) fail("over-cap share blocked icon state missing");
 if (index.includes('class="act" data-share-card')) fail("old Share text button still in card actions");
+// Glen's exact universal share icon: three hollow circles joined by
+// two diagonal connectors. The box-and-arrow glyph is not a substitute.
+for (const needle of ['<circle cx="6" cy="12" r="3"/>',
+  '<circle cx="18" cy="5" r="3"/>', '<circle cx="18" cy="19" r="3"/>',
+  '<path d="m8.6 10.5 6.8-4"/>', '<path d="m8.6 13.5 6.8 4"/>']) {
+  if (!index.includes(needle)) fail(`universal share icon geometry missing: ${needle}`);
+}
+if (index.includes('<path d="M12 3v12"/>') ||
+    index.includes('<path d="m7 8 5-5 5 5"/>') ||
+    index.includes('<path d="M5 13v7')) {
+  fail("box-and-arrow share glyph still present");
+}
 if (!index.includes(".act{display:inline-flex;align-items:center;justify-content:center;min-width:0")) fail("card action buttons not centred in grid cells");
 
 // 30 Dec 2026 duplicate prevention, theme toggle, forced update.
@@ -159,7 +171,7 @@ else {
 }
 // 30 Dec 2026: Foursquare Open Source Places Thailand index.
 for (const needle of ["loadFsqShard", "fsqSearchResults", "Foursquare Thailand place index",
-  "places/NOTICE.txt", "fixed-card-actions-19"]) {
+  "places/NOTICE.txt", "universal-share-icon-20"]) {
   if (!index.includes(needle)) fail(`index.html missing Foursquare index feature: ${needle}`);
 }
 for (const file of ["places/NOTICE.txt", "places/o.json", "places/t.json", "places/s.json",

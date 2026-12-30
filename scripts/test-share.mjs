@@ -120,15 +120,30 @@ for (const needle of [
   ".actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:38px",
   "No menu link found for", "No Instagram link found for", "act-spacer",
   ".field[hidden]",
-  "fixed-card-actions-19",
+  "universal-share-icon-20",
 ]) {
   check(`wiring present: ${needle}`, index.includes(needle));
 }
 check("old user-only share button is gone",
   !index.includes("data-share-place"));
+/* Glen's universal share icon: three hollow circles joined by two
+   diagonal connectors, not the box-and-arrow upload glyph. */
+for (const needle of [
+  '<circle cx="6" cy="12" r="3"/>',
+  '<circle cx="18" cy="5" r="3"/>',
+  '<circle cx="18" cy="19" r="3"/>',
+  '<path d="m8.6 10.5 6.8-4"/>',
+  '<path d="m8.6 13.5 6.8 4"/>',
+]) {
+  check(`universal share icon geometry: ${needle}`, index.includes(needle));
+}
+check("box-and-arrow share glyph is gone",
+  !index.includes('<path d="M12 3v12"/>') &&
+  !index.includes('<path d="m7 8 5-5 5 5"/>') &&
+  !index.includes('<path d="M5 13v7'));
 check("page and worker versions match",
-  index.includes('APP_VERSION="2026-12-30-fixed-card-actions-19"') &&
-  sw.includes('VERSION = "2026-12-30-fixed-card-actions-19"'));
+  index.includes('APP_VERSION="2026-12-30-universal-share-icon-20"') &&
+  sw.includes('VERSION = "2026-12-30-universal-share-icon-20"'));
 
 /* Fixed card action grid: no count-based reflow rules remain. */
 check("no auto-fit card action reflow", !/\.actions[^{]*\{[^}]*auto-fit/.test(index));

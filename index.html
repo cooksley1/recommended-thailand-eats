@@ -115,7 +115,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .share-icon{flex:0 0 36px;width:36px;height:36px;min-height:36px;border-radius:50%;display:grid;place-items:center;
   border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 78%,transparent);color:var(--ink);
   cursor:pointer;padding:0;position:relative}
-.share-icon svg{width:18px;height:18px;display:block}
+.share-icon svg{width:20px;height:20px;display:block}
 .share-icon:disabled{color:var(--muted);border-style:dashed;cursor:not-allowed;opacity:.72}
 .share-icon.share-blocked::after{content:"";position:absolute;left:6px;right:6px;top:50%;height:2px;
   background:currentColor;border-radius:2px;transform:rotate(-45deg)}
@@ -2041,7 +2041,7 @@ function render(){
         ? "<p><strong>Opening hours:</strong> "+esc(r.userRec.hoursText)+". Check before going.</p>"
         : "<p><strong>Hours:</strong> not added. Check before going, and Open now leaves this place out.</p>";
     }
-    var shareSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 13v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg>';
+    var shareSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4"/><path d="m8.6 13.5 6.8 4"/></svg>';
     var shareBtn = (r.userRec && isOverCap(r.userRec))
       ? '<button type="button" class="share-icon share-blocked" disabled aria-label="Share unavailable for '+esc(r[0])+' while typical spend is over 5,000 baht" title="Share blocked: typical spend is over 5,000 baht, so this place stays private">'+shareSvg+'</button>'
       : '<button type="button" class="share-icon" data-share-card="'+r.id+'" aria-label="Share '+esc(r[0])+'" title="Share '+esc(r[0])+'">'+shareSvg+'</button>';
@@ -4940,7 +4940,7 @@ refreshInstallButton();
 /* Theme: system by default, visible toggle cycles System, Light,
    Dark and persists the choice on this device only. */
 var THEME_KEY="thailandEating.theme.v1";
-var APP_VERSION="2026-12-30-fixed-card-actions-19";
+var APP_VERSION="2026-12-30-universal-share-icon-20";
 function storedTheme(){
   var value=storageGet(THEME_KEY,"system");
   return ["system","light","dark"].indexOf(value)>-1?value:"system";
