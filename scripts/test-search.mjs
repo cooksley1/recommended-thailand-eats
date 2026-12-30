@@ -36,6 +36,7 @@ check("enrichment block present", !!enrichBlock);
 const sandbox = {
   console, Promise, URL, URLSearchParams, AbortController, setTimeout, clearTimeout,
   fetch: () => Promise.reject(new Error("offline in test")),
+  document: { baseURI: "https://cooksley1.github.io/bangkok-eating-under-3500/" },
   DATA: [], GEO: {},
   CITY_CENTRES: { Bangkok: [13.7563, 100.5018], "Chiang Mai": [18.7883, 98.9853] },
   cleanText: (v, max) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, max || 200),
@@ -257,10 +258,33 @@ const mkRanked=sandbox.rankPlaceResults(
   sandbox.fsqSearchResults(fsqRows("m"),"MK Restaurant Bangkok","Bangkok"),
   "MK Restaurant Bangkok","Bangkok");
 check("MK total exceeds shown rows honestly", mkRanked[0]._totalStrong>mkRanked[0]._shownStrong);
+/* Regression, 30 Dec 2026 live pre-fix: MK heading said 39 branches,
+   only 2 rows under it were shown, summary said 24. Name variants
+   split one branch family into several groups and sorting interleaved
+   them. Shown rows, heading shown-of-total and summary must agree. */
+check("MK variants one branch group, counts agree",
+  mkRanked.length===24 && mkRanked.every(r=>r._branchGroup==="mk") &&
+  mkRanked[0]._branchShownCount===24 &&
+  mkRanked[0]._branchCount<mkRanked[0]._totalStrong &&
+  mkRanked[0]._branchCount+ (mkRanked[0]._totalStrong-mkRanked[0]._branchCount)===mkRanked[0]._totalStrong &&
+  mkRanked[0]._shownStrong===24);
+const sushiroRanked=sandbox.rankPlaceResults(
+  sandbox.fsqSearchResults(fsqRows("s"),"Sushiro Bangkok","Bangkok"),
+  "Sushiro Bangkok","Bangkok");
+check("Sushiro Thai-suffix variants one branch group",
+  sushiroRanked.length===24 && sushiroRanked.every(r=>r._branchGroup==="susiro") &&
+  sushiroRanked[0]._branchShownCount===24 &&
+  sushiroRanked[0]._branchCount===sushiroRanked[0]._totalStrong);
+check("branch group key strips generic and venue tails",
+  sandbox.branchGroupKey({name:"MK Restaurants @Lotus"})==="mk" &&
+  sandbox.branchGroupKey({name:"After You Dessert Cafe"})==="after yo" &&
+  sandbox.branchGroupKey({name:"MK Gold"})==="mk gold");
 for (const needle of ["Provisional Foursquare results", "showing \"+shownInGroup+\" of",
   "strong matches found, showing", "searchHelpModal", "searchHelpBtn",
   "handleShortGoogleLink", "Open it", "No exact match. Create the card",
-  "places/\"+key+\".json?v=", "if(!failures.length){"]) {
+  "fsqShardUrl(key,step>0)", "clearPlaceSearchResults()",
+  "linkRunId!==placeSearchRunId", "other strong match", "cache:step>0?\"reload\":\"no-cache\"",
+  "if(!failures.length){"]) {
   check(`label/count/help wiring: ${needle}`, index.includes(needle));
 }
 check("long search hint moved to help popup",
@@ -306,6 +330,44 @@ check("full Maps query link drops address tail",
   tmdQuery && tmdQuery.name==="TMD: Todd Meat D");
 check("full Maps TMD enriches", sandbox.inferRecDetails(tmdFull).cuisine==="Steakhouse");
 
+
+/* Shard loading: versioned URL first, plain URL retry with cache
+   reload, and one search cancelling must not poison the shared shard
+   download for the next search. Live pre-fix the Foursquare source
+   did not answer while Pages was still deploying the shards. */
+{
+  const urls=[];
+  sandbox.fetch=async(url,opts)=>{
+    urls.push([url,opts.cache]);
+    if(urls.length===1) return {ok:false,status:404,json:async()=>({})};
+    return {ok:true,status:200,json:async()=>[["Retry Place",13.75,100.5]]};
+  };
+  const rows=await sandbox.loadFsqShard("q");
+  check("shard plain-url retry after versioned 404",
+    rows[0][0]==="Retry Place" &&
+    urls[0][0]==="https://cooksley1.github.io/bangkok-eating-under-3500/places/q.json?v=2025-02-06" &&
+    urls[0][1]==="no-cache" &&
+    urls[1][0]==="https://cooksley1.github.io/bangkok-eating-under-3500/places/q.json" &&
+    urls[1][1]==="reload");
+}
+{
+  let release;
+  sandbox.fetch=()=>new Promise(resolve=>{
+    release=()=>resolve({ok:true,status:200,json:async()=>[["Shared Place",13.75,100.5]]});
+  });
+  const controller=new AbortController();
+  const cancelled=sandbox.loadFsqShard("x",controller.signal)
+    .then(()=>false,error=>error.name==="AbortError");
+  const next=sandbox.loadFsqShard("x");
+  controller.abort();
+  check("cancelled search does not poison shared shard", await cancelled===true);
+  release();
+  check("next search reuses shared shard download", (await next)[0][0]==="Shared Place");
+}
+check("shard timeout wiring", index.includes("controller.abort(); },12000)"));
+check("stale results cleared on link paste",
+  (index.match(/clearPlaceSearchResults\(\)/g)||[]).length>=4 &&
+  index.includes('document.getElementById("placeResults").innerHTML=""'));
 
 if (failures) process.exit(1);
 console.log("search tests: Toritaro seed and close-match separation, Kazan branches, broad Thai/Japanese/English sample, Ginza variants, dedupe, gasearch link, Foursquare index and enrichment pass");

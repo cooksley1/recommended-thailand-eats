@@ -3656,33 +3656,73 @@ function fsqSearchResults(rows,query,city){
       out.push(rec);
     }
   });
+  function scoreTier(score){
+    return score>=1.9?3:(score>=1.6?2:(score>=1.28?1:0));
+  }
   return out.sort(function(a,b){
-    if(b._fsqScore!==a._fsqScore) return b._fsqScore-a._fsqScore;
+    /* Exact names before partial names, then nearest branches first
+       inside each tier. Raw score order put far exact branches ahead
+       of near name variants and split the branch count. */
+    var tier=scoreTier(b._fsqScore)-scoreTier(a._fsqScore);
+    if(tier) return tier;
     if(a._fsqDistance!==b._fsqDistance) return a._fsqDistance-b._fsqDistance;
+    if(b._fsqScore!==a._fsqScore) return b._fsqScore-a._fsqScore;
     return String(b._fsqRefreshed||"").localeCompare(String(a._fsqRefreshed||""));
   }).slice(0,60);
 }
 var fsqShardCache={};
+function fsqShardUrl(key,plain){
+  var path="places/"+key+".json"+(plain?"":"?v="+encodeURIComponent(FSQ_INDEX_RELEASE));
+  try{ return new URL(path,document.baseURI).href; }catch(e){ return path; }
+}
 function loadFsqShard(key,signal){
   if(!fsqShardCache[key]){
-    var url="places/"+key+".json?v="+encodeURIComponent(FSQ_INDEX_RELEASE);
-    var attempt=function(left){
-      return fetch(url,{signal:signal,cache:"no-cache"})
-        .then(function(response){
-          if(!response.ok) throw new Error("place index "+response.status);
-          return response.json();
-        }).catch(function(error){
-          if(left>0 && !(signal&&signal.aborted)){
-            return new Promise(function(resolve){ setTimeout(resolve,450); })
-              .then(function(){ return attempt(left-1); });
-          }
-          throw error;
-        });
+    var attempt=function(step){
+      var controller=typeof AbortController!=="undefined"?new AbortController():null;
+      var timer=controller?setTimeout(function(){ controller.abort(); },12000):null;
+      return fetch(fsqShardUrl(key,step>0),{
+        signal:controller?controller.signal:undefined,
+        cache:step>0?"reload":"no-cache"
+      }).then(function(response){
+        if(timer) clearTimeout(timer);
+        if(!response.ok) throw new Error("place index "+response.status);
+        return response.json();
+      }).then(function(rows){
+        if(!Array.isArray(rows)) throw new Error("place index was not a list");
+        return rows;
+      }).catch(function(error){
+        if(timer) clearTimeout(timer);
+        if(step<1){
+          return new Promise(function(resolve){ setTimeout(resolve,450); })
+            .then(function(){ return attempt(step+1); });
+        }
+        throw error;
+      });
     };
-    fsqShardCache[key]=attempt(1)
+    /* The shared download is not tied to one search's abort signal.
+       Cancelling that search must not poison the shard for the next
+       search, and a hung Pages response times out instead of leaving
+       the Foursquare source silent forever. */
+    fsqShardCache[key]=attempt(0)
       .catch(function(error){ delete fsqShardCache[key]; throw error; });
   }
-  return fsqShardCache[key];
+  var shared=fsqShardCache[key];
+  if(!signal) return shared;
+  if(signal.aborted){
+    var aborted=new Error("aborted"); aborted.name="AbortError";
+    return Promise.reject(aborted);
+  }
+  return new Promise(function(resolve,reject){
+    var onAbort=function(){
+      var error=new Error("aborted"); error.name="AbortError"; reject(error);
+    };
+    signal.addEventListener("abort",onAbort,{once:true});
+    shared.then(function(rows){
+      signal.removeEventListener("abort",onAbort); resolve(rows);
+    },function(error){
+      signal.removeEventListener("abort",onAbort); reject(error);
+    });
+  });
 }
 
 function guideSearchResults(query,city){
@@ -3768,8 +3808,16 @@ function mergePlaceResults(recs){
   return out;
 }
 function branchGroupKey(rec){
-  var name=searchFold(rec.name)
-    .replace(/\b(ramen|restaurant|cafe|bangkok|thailand)\b/g," ")
+  /* One branch family, one heading. Source name variants such as
+     "MK", "MK Restaurant", "MK Restaurants" and "MK (Thai)" split
+     the count before, so a heading could say 39 branches while only
+     two rows under it were shown and the summary said 24. Generic
+     words, venue tails after @ and Thai-script suffixes are dropped
+     when a Latin name remains. Sub-brands such as MK Gold stay apart. */
+  var raw=String(rec.name||"").split("@")[0];
+  var name=searchFold(raw)
+    .replace(/\b(restaurants?|cafe|dessert|desert|ramen|bangkok|thailand|branch)\b/g," ")
+    .replace(/[\u0e00-\u0e7f]+/g," ")
     .replace(/\s+/g," ").trim();
   return name || searchCompact(rec.name);
 }
@@ -3788,26 +3836,67 @@ function rankPlaceResults(recs,query,city){
       (city && city!=="all" && rec.city===city?0.35:0)+
       (/Checked/.test(rec._searchSource||"")?0.12:0);
     rec._branchGroup=branchGroupKey(rec);
+    if(nameScore>=1.28){
+      /* Foursquare names often carry the venue in the name itself,
+         such as "MK (Thai) MBK Center". For a strong match, group by
+         the searched branch family when every distinctive query word
+         is in the name, unless a sub-brand word such as Gold or Live
+         makes it a different family. */
+      var queryBase=searchBaseName(query,city||"all").base;
+      var queryGroup=branchGroupKey({name:queryBase});
+      var queryToks=searchTokens(queryBase).filter(function(t){
+        return t!=="dessert" && t!=="desert";
+      });
+      var nameToks=rec._branchGroup.split(" ").filter(Boolean);
+      var nameCompact=nameToks.join("");
+      var subBrand=["gold","live","buffet","express","premium","signature"]
+        .some(function(t){ return nameToks.indexOf(t)>-1 && queryToks.indexOf(t)<0; });
+      var queryCompact=queryToks.join("");
+      var queryInName=queryToks.length && (queryToks.every(function(t){
+        return nameToks.indexOf(t)>-1;
+      }) || nameCompact===queryCompact ||
+        (queryCompact.length>=5 && nameCompact.indexOf(queryCompact)===0));
+      if(queryGroup && queryInName && !subBrand) rec._branchGroup=queryGroup;
+    }
   });
-  var groupCounts={}, groupBest={};
+  var groupCounts={}, groupBest={}, groupNearest={}, groupBestName={};
   merged.forEach(function(rec){
     if(rec._nameScore<1.28) return;
     groupCounts[rec._branchGroup]=(groupCounts[rec._branchGroup]||0)+1;
     groupBest[rec._branchGroup]=Math.max(groupBest[rec._branchGroup]||0,rec._searchScore);
+    groupBestName[rec._branchGroup]=Math.max(groupBestName[rec._branchGroup]||0,rec._nameScore);
+    var dist=rec._distance==null?1e12:rec._distance;
+    if(groupNearest[rec._branchGroup]==null || dist<groupNearest[rec._branchGroup])
+      groupNearest[rec._branchGroup]=dist;
   });
   merged.forEach(function(rec){
     rec._branchCount=groupCounts[rec._branchGroup]||1;
     rec._groupScore=groupBest[rec._branchGroup]||rec._searchScore;
+    rec._groupBestName=groupBestName[rec._branchGroup]||rec._nameScore;
+    rec._groupNearest=groupNearest[rec._branchGroup]==null?
+      (rec._distance==null?1e12:rec._distance):groupNearest[rec._branchGroup];
   });
   var totalStrong=merged.filter(function(rec){ return rec._nameScore>=1.28; }).length;
   var shown=merged.filter(function(rec){ return rec._nameScore>=0.72; })
     .sort(function(a,b){
       var aStrong=a._nameScore>=1.28, bStrong=b._nameScore>=1.28;
       if(aStrong!==bStrong) return aStrong?-1:1;
-      if(aStrong && a._branchGroup!==b._branchGroup && b._groupScore!==a._groupScore)
-        return b._groupScore-a._groupScore;
-      if(aStrong && a._branchGroup===b._branchGroup)
-        return (a._distance==null?1e12:a._distance)-(b._distance==null?1e12:b._distance);
+      if(aStrong && a._branchGroup!==b._branchGroup){
+        /* Whole groups in one order, so the 24 shown rows, the branch
+           heading shown-of-total and the summary count agree. */
+        if(b._groupBestName!==a._groupBestName)
+          return b._groupBestName-a._groupBestName;
+        if(a._groupNearest!==b._groupNearest)
+          return a._groupNearest-b._groupNearest;
+        if(b._groupScore!==a._groupScore) return b._groupScore-a._groupScore;
+        return a._branchGroup<b._branchGroup?-1:1;
+      }
+      if(aStrong && a._branchGroup===b._branchGroup){
+        var byDistance=(a._distance==null?1e12:a._distance)-
+          (b._distance==null?1e12:b._distance);
+        if(byDistance) return byDistance;
+        return b._nameScore-a._nameScore;
+      }
       return b._searchScore-a._searchScore;
     }).slice(0,24);
   var shownStrong=shown.filter(function(rec){ return rec._nameScore>=1.28; }).length;
@@ -3874,6 +3963,18 @@ function hideSearchProgress(){
   var panel=document.getElementById("placeSearchProgress");
   if(panel) panel.hidden=true;
 }
+function clearPlaceSearchResults(){
+  /* A pasted link replaces the previous search. Its results, pending
+     typed-search timer and in-flight sources must not linger or land
+     after the link handling and look like results for the link. */
+  clearTimeout(placeSearchTimer);
+  placeSearchTimer=null;
+  placeSearchRunId++;
+  if(placeSearchAbort) placeSearchAbort.abort();
+  hideSearchProgress();
+  document.getElementById("placeResults").innerHTML="";
+  return placeSearchRunId;
+}
 function createCardFromSearch(query){
   var parts=searchBaseName(query,selectedCity);
   var name=parts.base.replace(/\b[a-z]/g,function(c){ return c.toUpperCase(); });
@@ -3910,11 +4011,26 @@ function renderPlaceResults(recs,opts){
         "No exact match. Check close matches carefully, or create the card.";
     }else{
       var totalStrong=recs.length&&recs[0]._totalStrong?recs[0]._totalStrong:strong.length;
-      var countText=totalStrong>strong.length?
-        totalStrong+" strong matches found, showing "+strong.length+
-          ". Add an area or venue to narrow the branch list.":
-        strong.length+" strong match"+(strong.length===1?"":"es")+" found."+
+      var firstStrong=strong[0]||{};
+      var branchShown=firstStrong._branchShownCount||strong.length;
+      var branchTotal=firstStrong._branchCount||strong.length;
+      var otherStrong=Math.max(0,totalStrong-branchTotal);
+      var countText;
+      if(branchTotal>branchShown){
+        /* Heading and summary use the same shown count. Any strong
+           matches outside this branch family are named separately,
+           so 24 shown, 34 branches and 39 strong matches reconcile. */
+        countText="Showing "+branchShown+" of "+branchTotal+" branches found."+
+          (otherStrong?" "+otherStrong+" other strong match"+
+            (otherStrong===1?"":"es")+" found.":"")+
+          " Add an area or venue to narrow the branch list.";
+      }else if(totalStrong>strong.length){
+        countText=totalStrong+" strong matches found, showing "+strong.length+
+          ". Add an area or venue to narrow the branch list.";
+      }else{
+        countText=strong.length+" strong match"+(strong.length===1?"":"es")+" found."+
           (strong.length>1?" Branches or strong matches are grouped below.":"");
+      }
       document.getElementById("placeSearchStatus").textContent=
         countText+" Pick the branch and its card is created straight away."+
         (opts.failures&&opts.failures.length?" One source did not answer: "+opts.failures.join(", ")+".":"");
@@ -4342,6 +4458,7 @@ function handleShortGoogleLink(google){
      lawful fetch attempt only succeeds if Google ever allows it.
      Google content is never scraped. Fallback: keep the short link on
      the card, offer to open it, and ask for the full link or the name. */
+  var linkRunId=clearPlaceSearchResults();
   selectedSearchPlace={name:"",city:google.city,sourceUrl:google.sourceUrl,
     enrichmentNote:"Google Maps short link supplied by the user; destination could not be read in the browser because Google blocks cross-origin redirect reading, so name and details were entered or searched by the user"};
   document.getElementById("placeCity").value=google.city;
@@ -4349,6 +4466,9 @@ function handleShortGoogleLink(google){
   var status=document.getElementById("placeSearchStatus");
   status.textContent="Opening that short Google link to read its destination...";
   var finish=function(){
+    if(linkRunId!==placeSearchRunId) return;
+    var typed=document.getElementById("placeSearch").value.trim();
+    if(typed && typed!==google.sourceUrl) return;
     status.innerHTML="That short Google link hides its destination from this page. "+
       '<a href="'+esc(google.sourceUrl)+'" target="_blank" rel="noopener">Open it</a>'+
       ", copy the full browser link, then paste that here. Or type the restaurant name above and search. The short link is kept for your card.";
@@ -4362,6 +4482,7 @@ function handleShortGoogleLink(google){
       var finalUrl=response&&response.url?response.url:"";
       var parsed=finalUrl&&finalUrl!==google.sourceUrl?
         parseGoogleMapsLink(finalUrl,selectedCity):null;
+      if(linkRunId!==placeSearchRunId) return;
       if(parsed && !parsed.short && !parsed.cidOnly){
         document.getElementById("placeImport").value=finalUrl;
         usePlaceImport(finalUrl);
@@ -4385,6 +4506,7 @@ function usePlaceImport(text){
        name or coordinates this page can read without Google's paid
        Places API, and scraping Google is not used. Keep the link on
        the card and ask for the one thing only the user can see. */
+    clearPlaceSearchResults();
     selectedSearchPlace={name:"",city:google.city,sourceUrl:google.sourceUrl,
       enrichmentNote:"Google Maps cid link supplied by the user; name and details entered by the user because a cid-only link cannot be resolved without Google Places"};
     document.getElementById("placeCity").value=google.city;
@@ -4407,9 +4529,12 @@ function usePlaceImport(text){
         "Google link read as "+filled.name+". Searching OpenStreetMap for the match to create the full card. You can also check the filled form below and save it.";
       searchPlaces();
     };
+    clearPlaceSearchResults();
     if(guardDuplicate(google,{},function(differentId){ declaredDifferentRowIds.push(differentId); fillGoogle(); })) fillGoogle();
     return;
   }
+  clearPlaceSearchResults();
+  document.getElementById("placeSearchStatus").textContent="";
   setFormError("That link or code could not be read. Paste a full Google Maps or Google search place link, a Thailand Eating share link, or an RTE1 share code (old TE1 codes still work).");
 }
 document.getElementById("placeImportBtn").addEventListener("click",function(){
@@ -4661,7 +4786,7 @@ refreshInstallButton();
 /* Theme: system by default, visible toggle cycles System, Light,
    Dark and persists the choice on this device only. */
 var THEME_KEY="thailandEating.theme.v1";
-var APP_VERSION="2026-12-30-tmd-initialism-15";
+var APP_VERSION="2026-12-30-fsq-counts-stale-16";
 function storedTheme(){
   var value=storageGet(THEME_KEY,"system");
   return ["system","light","dark"].indexOf(value)>-1?value:"system";

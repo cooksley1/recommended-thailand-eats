@@ -5,7 +5,7 @@
    are stale-while-revalidate. Cross-origin search, fonts, photos and
    map requests are left alone, so no user recommendation or search
    query is cached here. */
-const VERSION = "2026-12-30-tmd-initialism-15";
+const VERSION = "2026-12-30-fsq-counts-stale-16";
 const CACHE = "thailand-eating-" + VERSION;
 const SHELL = [
   "./",
@@ -72,14 +72,18 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  const placeShard = /\/places\/[a-z0-9]\.json$/.test(url.pathname);
   const shellPath = SHELL.some((path) => new URL(path, self.registration.scope).pathname === url.pathname) ||
-    /\/places\/[a-z0-9]\.json$/.test(url.pathname);
+    placeShard;
   if (!shellPath) return;
   const networkFirst = /\.(html|webmanifest)$/.test(url.pathname) || url.pathname.endsWith("/");
   event.respondWith(
     caches.open(CACHE).then(async (cache) => {
-      const cached = await cache.match(request);
-      const network = fetch(request, { cache: "reload" })
+      /* Shard URLs carry the index release as a query. Match ignoring
+         the query so a cached shard still answers if Pages or the CDN
+         is slow, while the network copy refreshes it in background. */
+      const cached = await cache.match(request, { ignoreSearch: placeShard });
+      const network = fetch(request, { cache: placeShard ? "no-cache" : "reload" })
         .then((response) => {
           if (response && response.ok) cache.put(request, response.clone());
           return response;

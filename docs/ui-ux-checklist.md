@@ -5,6 +5,10 @@ commits without it.
 
 ## This change
 
+- Date: 2026-12-30 Foursquare shard answer, MK counts and stale link results
+- Commit scope: Live pre-fix Foursquare index source did not answer while Pages deployed, MK heading said 39 branches with only 2 rows under it while the summary said 24, and stale results stayed after a short Google link. Fix: shard URL built from the page base, 12 second timeout, plain-URL retry with cache reload, shared shard download independent of one search cancelling, service worker shard cache matching ignoring the release query; branch group key strips generic words, venue tails and Thai suffixes so MK, MK Restaurant, MK Restaurants and Thai-suffix variants are one family, groups sort whole with nearest branches first inside exactness tiers, heading shown-of-total and summary counts agree; pasting a short, cid-only, full or unreadable Google link clears previous results, pending typed-search timer and in-flight search, and a late short-link answer cannot overwrite a newer search. Page and worker version fsq-counts-stale-16.
+- Evidence: scripts/test-search.mjs real-shard MK and Sushiro one-group count agreement, branch key, shard retry and shared-download abort tests, stale-clear wiring, run inside the gate; live Pages version and shard checks after push, parent 412px step-through owed.
+
 - Date: 2026-12-30 Foursquare provisional label, branch counts, short Google links and search help popup
 - Commit scope: TMD: Todd Meat D short link was not found. Foursquare has Todd Meat D at 80 Phra Athit Road without the acronym and no OpenStreetMap match was indexed. General colon-initialism aliases now match acronym, expanded name and acronym-plus-name in scoring, variants and the Foursquare prefilter; checked TMD seed and enrichment fill steakhouse, dinner, estimated ฿900, phone and hours; known short link resolves to the seed; full Maps place/query links preserve the colon name, read coordinates and drop an address tail. Page and worker version tmd-initialism-15.
 - Evidence: search regression tests for all TMD forms, real Foursquare shard, enrichment and full/short Maps links; gate, then parent live 412px step-through.
