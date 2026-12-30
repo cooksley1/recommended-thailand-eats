@@ -5,6 +5,10 @@ commits without it.
 
 ## This change
 
+- Date: 2026-12-30 share import, auto-created cards, photo and update fixes
+- Commit scope: generated share links and codes unified as #rte1= and RTE1., old #rec= and TE1 imports still accepted, prefix case-insensitive with payload case preserved; picking a search match auto-creates the full My places card, enriches every available field from Photon, Overpass/OpenStreetMap tags and any matching checked-list card, and lists exact missing optional fields in the banner and card Details with Update optional details prompt; over-฿5,000 places stay private in My places with Share blocked and shared imports hidden until edited to ฿5,000 or less; native remove confirm replaced with in-app alertdialog; Save accessible label now says Saved places; faded card photos restored stronger with explicit stacking, lazy load and error fallback; service worker registers immediately with updateViaCache none, update check on load and tab return, navigation revalidates.
+- Evidence: gate on exact changed files, local logic retest for RTE1/TE1 case variants, over-cap share/import block and remove dialog, then live Pages retest recorded by parent.
+
 - Date: 2026-12-30 user recommendations, PWA and Logo 3 header
 - Commit scope: compact header with Recommended Thailand Eats, Thailand Eating Under ฿5,000 subtitle and chosen Logo 3 noodle bowl; Add your place search through Photon/OpenStreetMap, Google Maps link paste and manual add; optional why-go comment, price, cuisine, meal, website, Instagram, photo and hours; My places and Shared recommendations filters; local storage only; share link and TE1 code import; edit and remove; Save to home screen with Android install prompt, iOS Safari instructions, manifest, Logo 3 icons and favicon, service worker offline shell and update reload banner.
 - Evidence: gate, local 412px checks where available, then live Pages 412px light and dark step-through recorded by parent after push. Browser-only install prompt and true device width remain parent checks.

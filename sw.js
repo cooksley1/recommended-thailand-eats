@@ -5,7 +5,7 @@
    are stale-while-revalidate. Cross-origin search, fonts, photos and
    map requests are left alone, so no user recommendation or search
    query is cached here. */
-const VERSION = "2026-12-30-user-places-2";
+const VERSION = "2026-12-30-rte1-auto-card-3";
 const CACHE = "thailand-eating-" + VERSION;
 const SHELL = [
   "./",
@@ -48,7 +48,7 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: "no-cache" })
         .then((response) => {
           if (response && response.ok) {
             const copy = response.clone();
@@ -74,7 +74,7 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     caches.open(CACHE).then(async (cache) => {
       const cached = await cache.match(request);
-      const network = fetch(request)
+      const network = fetch(request, { cache: "no-cache" })
         .then((response) => {
           if (response && response.ok) cache.put(request, response.clone());
           return response;

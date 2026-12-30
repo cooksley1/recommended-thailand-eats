@@ -49,7 +49,7 @@ for (const needle of [
   "Recommended Thailand Eats", "Thailand Eating Under ฿5,000", "icon.svg", "manifest.webmanifest",
   "Add your place", "My places", "Shared recommendations",
   "Tell people why they should go here", "Save to home screen",
-  "photon.komoot.io", "TE1.", "serviceWorker"
+  "photon.komoot.io", "RTE1.", "#rte1=", "serviceWorker", "overpass-api.de", "Optional details not added", "Share blocked"
 ]) {
   if (!index.includes(needle)) fail(`index.html missing user/PWA feature: ${needle}`);
 }
@@ -78,3 +78,15 @@ if (failures.length) {
   process.exit(1);
 }
 console.log("static page checks: index.html and legal.html parse, operator detail, legal link, focus ring, gold token and control labels present");
+
+// 30 Dec 2026 regressions: share prefix, native confirm, label, photos, SW lag, over-cap.
+if (index.includes("window.confirm")) fail("native confirm still used for remove");
+if (index.includes("to shortlist")) fail("Save accessible label still says shortlist");
+if (!index.includes("from Saved places") || !index.includes("to Saved places")) fail("Saved places accessible label missing");
+if (!/rte1\|rec/.test(index) || !/rte1\|te1/.test(index)) fail("legacy share prefixes not accepted");
+if (!index.includes('updateViaCache:"none"')) fail("service worker update can lag behind HTTP cache");
+if (!index.includes(".card-bg{position:absolute") || !index.includes("opacity:.42")) fail("faded card photo layer weakened");
+if (!index.includes('loading="lazy"') || !index.includes('onerror="this.remove()"')) fail("card photo lazy/fallback missing");
+const imgCount=(index.match(/"https:\/\//g)||[]).length;
+if (imgCount<150) fail("card photo/source URL count dropped");
+if (!index.includes("isOverCap") || !index.includes("private only")) fail("over-cap private-only rule missing");
