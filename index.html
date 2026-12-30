@@ -402,7 +402,7 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
         <input id="placeSearch" type="search" autocomplete="off" placeholder="Restaurant name and area" aria-describedby="placeSearchHint">
         <button type="button" class="primary-btn" id="placeSearchBtn">Search</button>
       </div>
-      <span class="hint" id="placeSearchHint">Search checks the checked list and checked branches first, then Photon, Nominatim and Overpass in OpenStreetMap. It tries split, joined and transliteration spellings and groups branches, so branch searches can take a little while. BKK is read as Bangkok. A Google Maps or gasearch link pasted here is read as a link. Picking a match creates your card straight away and fills every detail it can find from OpenStreetMap, same-name branches, the venue, Wikidata and Wikimedia Commons, then clearly labelled estimates from the name. No Google API key or account is needed. No Google data is scraped. If no exact match is in open data, create the card from your search or add it manually below.</span>
+      <span class="hint" id="placeSearchHint">Search checks the checked list and checked branches first, then Photon, Nominatim and Overpass in OpenStreetMap. It tries split, joined and transliteration spellings and groups branches, so branch searches can take a little while. BKK is read as Bangkok. A Google Maps or gasearch link pasted here is read as a link. A cid-only Google link keeps the link and asks for the name, because it contains no readable name or address. Picking a match creates your card straight away and fills every detail it can find from OpenStreetMap, same-name branches, the venue, Wikidata and Wikimedia Commons, then clearly labelled estimates from the name. No Google API key or account is needed. No Google data is scraped. If no exact match is in open data, create the card from your search or add it manually below.</span>
     </div>
     <p class="form-note" id="placeSearchStatus" role="status"></p>
     <div id="placeSearchProgress" class="search-progress" hidden>
@@ -528,7 +528,7 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
         <div class="field">
           <label for="placeImport">Paste a Google Maps link, share link or share code</label>
           <textarea id="placeImport" placeholder="Paste the full Google or share link, or code, here"></textarea>
-          <span class="hint">Paste a full Google Maps or Google search place link, including a gasearch link. The name is read on this device, the form is filled, and OpenStreetMap search runs so you can pick the match. Short maps.app.goo.gl links cannot be read by this page. A Recommended Thailand Eats share link imports straight into Shared recommendations.</span>
+          <span class="hint">Paste a full Google Maps or Google search place link, including a gasearch link. The name is read on this device, the form is filled, and OpenStreetMap search runs so you can pick the match. A cid-only link has no readable name, so the link is kept and you type the name. Short maps.app.goo.gl links cannot be read by this page. A Recommended Thailand Eats share link imports straight into Shared recommendations.</span>
         </div>
       </div>
       <div class="modal-actions">
@@ -3479,7 +3479,18 @@ var SEARCH_SEEDS=[
    description:"Osaka-style tonkotsu and volcano ramen served in a hot stone bowl.",
    features:"Chamchuri Square branch",sourceUrl:"https://www.sunpark.ne.jp/en/shop/tonkotsu-kazan/",
    branchLabel:"Chamchuri Square",
-   enrichmentNote:"checked branch seed, 30 Dec 2026: official Tonkotsu Kazan shop list; this branch was missing from OpenStreetMap"}
+   enrichmentNote:"checked branch seed, 30 Dec 2026: official Tonkotsu Kazan shop list; this branch was missing from OpenStreetMap"}  ,
+  {name:"OXBO Bangkok",aliases:["OXBO","Oxbo Bangkok"],city:"Bangkok",
+   cuisine:"Steakhouse and grill",meal:"dinner",price:2500,priceEstimated:true,
+   address:"3rd floor, Millennium Hilton Bangkok, 123 Charoen Nakhon Road, Khlong Ton Sai, Khlong San, Bangkok 10600",
+   lat:13.7286821,lng:100.5109677,phone:"+66 2 442 2080",instagram:"oxbo.bangkok",
+   website:"https://www.hilton.com/en/hotels/bkkhitw-millennium-hilton-bangkok/dining/oxbo-bangkok/",
+   hoursText:"Daily 5:00pm to 11:00pm",hoursSpec:"daily 17:00-23:00",
+   description:"Open-fire steakhouse and grill on the third floor of Millennium Hilton Bangkok, with Chao Phraya River views, local ingredients and a large gin selection. Google listing shown by the user on 30 Dec 2026 priced it at ฿2,000+; typical spend is estimated at ฿2,500 before drinks.",
+   features:"Riverside window tables, open kitchen, gin bar, private dining, parking, reservations",
+   sourceUrl:"https://maps.google.com/?cid=13906489018607414634",
+   branchLabel:"Millennium Hilton Bangkok",
+   enrichmentNote:"checked seed, 30 Dec 2026: OXBO is not in OpenStreetMap; address, hours and phone from the official Hilton dining page, pin is the Millennium Hilton building from OpenStreetMap way 342556929, spend estimated from the ฿2,000+ Google price band shown by the user"}
 ];
 function seedSearchResults(query,city){
   return SEARCH_SEEDS.filter(function(seed){
@@ -3638,7 +3649,10 @@ function hideSearchProgress(){
 function createCardFromSearch(query){
   var parts=searchBaseName(query,selectedCity);
   var name=parts.base.replace(/\b[a-z]/g,function(c){ return c.toUpperCase(); });
+  var pendingCidUrl=selectedSearchPlace && /[?&]cid=\d+/.test(selectedSearchPlace.sourceUrl||"")?
+    selectedSearchPlace.sourceUrl:"";
   var rec=normalizeRec({name:name,city:selectedCity==="all"?"Bangkok":selectedCity,
+    sourceUrl:pendingCidUrl,
     lat:placeSearchCentreOverride?placeSearchCentreOverride[0]:null,
     lng:placeSearchCentreOverride?placeSearchCentreOverride[1]:null,
     enrichmentNote:"created from the search name because no exact open-data match was found; check the address and details before sharing"},"mine");
@@ -4029,6 +4043,17 @@ function parseGoogleMapsLink(text,fallbackCity){
     var ll=(u.searchParams.get("ll")||u.searchParams.get("center")||"").match(/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/);
     var coordMatch=dataMatch||atMatch||ll;
     if(coordMatch){ lat=Number(coordMatch[1]); lng=Number(coordMatch[2]); }
+    var cid=(u.searchParams.get("cid")||"").replace(/\D/g,"");
+    if(!name && cid && typeof SEARCH_SEEDS!=="undefined"){
+      var seed=null;
+      SEARCH_SEEDS.forEach(function(item){
+        var m=String(item.sourceUrl||"").match(/[?&]cid=(\d+)/);
+        if(m && m[1]===cid) seed=item;
+      });
+      if(seed) return normalizeRec(Object.assign({},seed,{sourceUrl:raw}),"mine");
+    }
+    if(!name && cid) return {cidOnly:true,cid:cid,sourceUrl:raw,
+      city:(fallbackCity&&fallbackCity!=="all"?fallbackCity:"Bangkok")};
     if(!name && validCoord(lat,lng)) name="Google Maps place";
     if(!name) return null;
     return normalizeRec({
@@ -4049,6 +4074,22 @@ function usePlaceImport(text){
   var google=parseGoogleMapsLink(text,selectedCity);
   if(google && google.short){
     setFormError("That is a short Google Maps link. Open it, copy the full browser link, then paste that here.");
+    return;
+  }
+  if(google && google.cidOnly){
+    /* A cid-only Google link is an opaque place ID. It carries no
+       name or coordinates this page can read without Google's paid
+       Places API, and scraping Google is not used. Keep the link on
+       the card and ask for the one thing only the user can see. */
+    selectedSearchPlace={name:"",city:google.city,sourceUrl:google.sourceUrl,
+      enrichmentNote:"Google Maps cid link supplied by the user; name and details entered by the user because a cid-only link cannot be resolved without Google Places"};
+    document.getElementById("placeCity").value=google.city;
+    setFormError("");
+    document.getElementById("placeSearchStatus").textContent=
+      "That Google link contains only a place ID, with no name or address this page can read. The link is kept for your card. Type the restaurant name above and search, or fill the form below and save.";
+    document.getElementById("placeSearch").value="";
+    document.getElementById("placeName").value="";
+    document.getElementById("placeSearch").focus();
     return;
   }
   if(google){
@@ -4302,7 +4343,7 @@ refreshInstallButton();
 /* Theme: system by default, visible toggle cycles System, Light,
    Dark and persists the choice on this device only. */
 var THEME_KEY="thailandEating.theme.v1";
-var APP_VERSION="2026-12-30-search-recall-11";
+var APP_VERSION="2026-12-30-oxbo-cid-12";
 function storedTheme(){
   var value=storageGet(THEME_KEY,"system");
   return ["system","light","dark"].indexOf(value)>-1?value:"system";

@@ -203,5 +203,18 @@ for (const needle of ["placeSearchVariants(query,selectedCity)", "nominatim.open
   "connection problem, not a missing restaurant", "gasearch|search"]) {
   check(`search wiring present: ${needle}`, index.includes(needle));
 }
+
+/* OXBO regression, 30 Dec 2026: random Google place absent from open
+   search, and Glen's link was cid-only with no readable name/coords. */
+const oxboSeed=sandbox.seedSearchResults("OXBO Bangkok","Bangkok");
+check("OXBO checked seed exact",oxboSeed.length===1&&/Millennium Hilton/.test(oxboSeed[0].address)&&oxboSeed[0].price===2500&&oxboSeed[0].priceEstimated===true);
+const oxboCid=sandbox.parseGoogleMapsLink("https://maps.google.com/?cid=13906489018607414634&hl=en&gl=au&entry=ac","Bangkok");
+check("known cid resolves to OXBO card",oxboCid&&oxboCid.name==="OXBO Bangkok"&&/Charoen Nakhon/.test(oxboCid.address)&&oxboCid.hoursSpec==="daily 17:00-23:00");
+const unknownCid=sandbox.parseGoogleMapsLink("https://maps.google.com/?cid=123456789&hl=en","Bangkok");
+check("unknown cid kept for name entry",unknownCid&&unknownCid.cidOnly===true&&unknownCid.cid==="123456789"&&/cid=123456789/.test(unknownCid.sourceUrl));
+for (const needle of ["google.cidOnly","pendingCidUrl","place ID, with no name or address"]) {
+  check(`cid fallback wiring: ${needle}`, index.includes(needle));
+}
+
 if (failures) process.exit(1);
 console.log("search tests: Toritaro seed and close-match separation, Kazan branches, broad Thai/Japanese/English sample, Ginza variants, dedupe, gasearch link and enrichment pass");
