@@ -106,6 +106,12 @@ else {
   process.stdout.write(t.stdout || "");
   if (t.status !== 0) fail(`duplicate/theme tests failed: ${(t.stderr || "").trim()}`);
 }
+if (!existsSync("scripts/test-enrichment.mjs")) fail("scripts/test-enrichment.mjs missing");
+else {
+  const t = spawnSync("node", ["scripts/test-enrichment.mjs"], { encoding: "utf8" });
+  process.stdout.write(t.stdout || "");
+  if (t.status !== 0) fail(`enrichment tests failed: ${(t.stderr || "").trim()}`);
+}
 if (failures.length) {
   for (const f of failures) console.error(`FAIL: ${f}`);
   process.exit(1);

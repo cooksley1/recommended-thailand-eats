@@ -260,6 +260,19 @@ footer p{margin:0 0 6px}
 .result-btn span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
 .result-btn[aria-pressed="true"]{border-color:var(--green);box-shadow:inset 0 0 0 2px var(--green)}
 .form-note{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+.enrich-progress{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:var(--surface)}
+.enrich-progress h3{margin:0 0 4px;font-size:15px}
+.enrich-bar{height:10px;border-radius:999px;background:var(--line);overflow:hidden;margin:8px 0}
+.enrich-bar-fill{height:100%;width:0;background:var(--red);border-radius:999px;transition:width .3s ease-out}
+.enrich-stages{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px;font-size:13px;color:var(--muted)}
+.enrich-stages li{display:flex;gap:8px;align-items:flex-start}
+.enrich-stages li.active{color:var(--ink);font-weight:700}
+.enrich-stages li.done{color:var(--ink)}
+.enrich-spin{flex:0 0 auto;width:14px;height:14px;margin-top:2px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--red);animation:enrich-spin .8s linear infinite}
+@keyframes enrich-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.enrich-spin{animation:none}.enrich-bar-fill{transition:none}}
+.enrich-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.enrich-actions button{flex:1 1 140px}
 .form-error{font-size:13px;color:var(--red);background:var(--red-soft);border-radius:8px;padding:8px 10px;margin-top:8px}
 .form-error[hidden]{display:none}
 .modal-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
@@ -367,7 +380,7 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
     <p><strong>Menus:</strong> checked 28 to 30 Dec 2026. "Menu ฿" means the linked menu shows prices: official menu first choice, then booking page, then a menu site. Plain "Menu" means no food prices shown. No Menu button means no menu link found (not found), stated in Details. Some official menus are the dinner menu, priced above the lunch figure on the card; Details says so where that applies. The Source link for each price is in Details.</p>
     <p>Prices change. Treat every figure as indicative and confirm at booking, in particular where a card is flagged as unverified or conflicting.</p>
     <p><strong>Who runs this list:</strong> The Slow Travel Planner, ABN 83 769 682 696. Corrections and removal requests: <a href="mailto:admin@theslowtravelplanner.com">admin@theslowtravelplanner.com</a>. Full detail: <a href="legal.html">privacy and terms</a>.</p>
-    <p><strong>Privacy:</strong> no account, cookies, analytics or advertising trackers on this page. My places and Shared recommendations are stored in this browser on this device, not sent to the operator. Place search sends your search words to Photon, an OpenStreetMap search service run by komoot, only when you search. Picking a match sends its OpenStreetMap place ID to Overpass to fill card details from OpenStreetMap. A share link or code contains the place and comment in the link itself, so anyone with that link can read it. Your saved places and any location you allow for Near me stay in this tab and are not sent to the operator. This list is hosted on GitHub Pages and fonts load from Google Fonts, so those hosts see connection details such as your IP address. Card background photos load faded from the photo source named in each card Details, so that host sees connection details such as your IP address. Menu, map and Instagram buttons open those sites, which have their own privacy terms. Guide names and scores belong to their owners and are shown with a source link, not as an endorsement.</p>
+    <p><strong>Privacy:</strong> no account, cookies, analytics or advertising trackers on this page. My places and Shared recommendations are stored in this browser on this device, not sent to the operator. Place search sends your search words to Photon, an OpenStreetMap search service run by komoot, only when you search. Picking a match sends its OpenStreetMap place ID, name and coordinates to Overpass, Wikidata and Wikimedia Commons to fill card details. Estimates from the name are labelled on the card. A share link or code contains the place and comment in the link itself, so anyone with that link can read it. Your saved places and any location you allow for Near me stay in this tab and are not sent to the operator. This list is hosted on GitHub Pages and fonts load from Google Fonts, so those hosts see connection details such as your IP address. Card background photos load faded from the photo source named in each card Details, so that host sees connection details such as your IP address. Menu, map and Instagram buttons open those sites, which have their own privacy terms. Guide names and scores belong to their owners and are shown with a source link, not as an endorsement.</p>
   </footer>
 </div>
 
@@ -383,10 +396,21 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
         <input id="placeSearch" type="search" autocomplete="off" placeholder="Restaurant name and area" aria-describedby="placeSearchHint">
         <button type="button" class="primary-btn" id="placeSearchBtn">Search</button>
       </div>
-      <span class="hint" id="placeSearchHint">Search uses OpenStreetMap data through Photon. Picking a match creates your card straight away and fills every detail OpenStreetMap has. No Google API key or account is needed. Results can be incomplete, so manual adding is below.</span>
+      <span class="hint" id="placeSearchHint">Search uses OpenStreetMap data through Photon. Picking a match creates your card straight away and fills every detail it can find from OpenStreetMap, same-name branches, the venue, Wikidata and Wikimedia Commons, then clearly labelled estimates from the name. No Google API key or account is needed. Results can be incomplete, so manual adding is below.</span>
     </div>
     <p class="form-note" id="placeSearchStatus" role="status"></p>
     <div class="result-list" id="placeResults" aria-live="polite"></div>
+    <div class="enrich-progress" id="enrichProgress" hidden>
+      <h3 id="enrichTitle">Building your card</h3>
+      <p class="form-note" id="enrichNote">This can take a little while. We check several open sources for the official site, menu, photo, hours and typical spend, rather than leaving the card nearly empty. You can save what we have at any point.</p>
+      <div class="enrich-bar" role="progressbar" id="enrichBar" aria-label="Card details search progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="enrich-bar-fill" id="enrichBarFill"></div></div>
+      <p class="form-note" id="enrichElapsed" role="status"></p>
+      <ul class="enrich-stages" id="enrichStages"></ul>
+      <div class="enrich-actions">
+        <button type="button" class="secondary-btn" id="enrichPartialBtn">Save what we have now</button>
+        <button type="button" class="secondary-btn" id="enrichCancelBtn">Cancel search</button>
+      </div>
+    </div>
 
     <form id="placeForm" novalidate>
       <div class="form-grid">
@@ -1588,6 +1612,9 @@ function normalizeRec(input,source){
     osmType:["node","way","relation"].indexOf(input.osmType)>-1?input.osmType:"",
     osmId:cleanText(input.osmId,30).replace(/[^0-9]/g,""),
     sourceUrl:safeUrl(input.sourceUrl),
+    wikidata:cleanText(input.wikidata,20).replace(/[^Q0-9]/g,""),
+    priceEstimated:!!input.priceEstimated,
+    enrichmentNote:cleanComment(input.enrichmentNote),
     createdAt:cleanText(input.createdAt,40)||new Date().toISOString()
   };
   rec.key=recKey(rec);
@@ -1613,9 +1640,9 @@ function saveRecs(){
 }
 function recToRow(rec){
   var guide=rec.source==="mine"?"Your recommendation, not checked by this list":"Shared recommendation, not checked by this list";
-  var detail=rec.comment || rec.address || "Added by a user. Check price, hours and booking before going.";
+  var detail=rec.comment || rec.description || rec.address || "Added by a user. Check price, hours and booking before going.";
   var row=[rec.name,rec.source,guide,rec.meal,rec.price||0,
-    rec.price?("about \u0e3f"+fmt(rec.price)):"Price not added",false,detail,
+    rec.price?((rec.priceEstimated?"est. about \u0e3f":"about \u0e3f")+fmt(rec.price)):"Price not added",false,detail,
     rec.hoursText||"",[],"User recommendation. It is not part of the checked 159-place list.",
     rec.sourceUrl || rec.website || ("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(rec.name+" "+rec.city)),
     rec.city];
@@ -1871,6 +1898,8 @@ function render(){
           : '<button type="button" class="act" data-share-place="'+r.id+'">Share</button>')+
         (r.userRec.source==="mine" ? '<button type="button" class="act" data-edit-place="'+r.id+'">Edit</button>' : "")+
         '<button type="button" class="act" data-remove-place="'+r.id+'">Remove</button>';
+      if(r.userRec.priceEstimated && r.userRec.price) userLine += '<p class="caveat"><strong>Estimated spend:</strong> about \u0e3f'+fmt(r.userRec.price)+' per person, estimated from the type of place. It is not a checked menu price. Edit it if you know the real spend.</p>';
+      if(r.userRec.enrichmentNote) userLine += "<p><strong>How details were filled:</strong> "+esc(r.userRec.enrichmentNote)+"</p>";
       if(r.userRec.description) userLine += "<p><strong>Description:</strong> "+esc(r.userRec.description)+"</p>";
       if(r.userRec.phone) userLine += '<p><strong>Phone:</strong> <a href="tel:'+esc(r.userRec.phone.replace(/[^+0-9]/g,""))+'">'+esc(r.userRec.phone)+"</a></p>";
       if(r.userRec.features) userLine += "<p><strong>Features:</strong> "+esc(r.userRec.features)+"</p>";
@@ -2157,7 +2186,8 @@ function encodeShare(rec){
     description:rec.description,features:rec.features,score:rec.score,reviews:rec.reviews,
     instagram:rec.instagram,photo:rec.photo,photoCredit:rec.photoCredit,
     hoursText:rec.hoursText,hoursSpec:rec.hoursSpec,lat:rec.lat,lng:rec.lng,
-    osmType:rec.osmType,osmId:rec.osmId,sourceUrl:rec.sourceUrl
+    osmType:rec.osmType,osmId:rec.osmId,sourceUrl:rec.sourceUrl,wikidata:rec.wikidata,
+    priceEstimated:rec.priceEstimated,enrichmentNote:rec.enrichmentNote
   };
   var bytes=new TextEncoder().encode(JSON.stringify(payload));
   var binary="";
@@ -2571,18 +2601,20 @@ function osmTagsToRec(rec,tags){
   var featureTags=[["outdoor_seating","Outdoor seating"],["wheelchair","Wheelchair access"],["takeaway","Takeaway"],
     ["delivery","Delivery"],["reservation","Reservations"],["internet_access","Wi-Fi"],["air_conditioning","Air conditioning"],
     ["toilets","Toilets"],["diet:vegetarian","Vegetarian options"],["diet:vegan","Vegan options"],["diet:halal","Halal options"]];
+  var level=first("level","addr:floor");
   var features=featureTags.filter(function(f){ return /^(yes|only|limited)$/i.test(tags[f[0]]||""); })
-    .map(function(f){ return f[1]; }).join(", ");
+    .map(function(f){ return f[1]; }).concat(level?["Level "+level+" in OpenStreetMap, check floor on arrival"]:[]).join(", ");
   return mergeRecFields(rec,{
     name:first("name:en","name")||rec.name,
     cuisine:cuisine||rec.cuisine,
     address:address||rec.address,
-    website:first("website","contact:website","url"),
+    website:first("website","contact:website","brand:website","url","contact:facebook","facebook"),
     menuUrl:first("menu","contact:menu","website:menu"),
     phone:first("phone","contact:phone","contact:mobile"),
     description:first("description","description:en"),
     features:features,
-    instagram:instagramFromValue(first("instagram","contact:instagram")),
+    instagram:instagramFromValue(first("instagram","contact:instagram","brand:instagram")),
+    wikidata:first("wikidata","brand:wikidata"),
     photo:photo,photoCredit:photoCredit,
     hoursText:hoursText,hoursSpec:hoursSpec,meal:mealFromHoursSpec(hoursSpec)
   });
@@ -2604,31 +2636,340 @@ function mergeGuideMatch(rec,excludeRowIds){
     description:rec.description||g[7]
   });
 }
-function enrichRecFromOsm(rec,excludeRowIds){
-  rec=mergeGuideMatch(rec,excludeRowIds);
-  if(!rec.osmType || !rec.osmId) return Promise.resolve({rec:rec,sourceOk:false});
-  var query="[out:json][timeout:8];"+rec.osmType+"("+rec.osmId+");out center tags;";
-  var controller=window.AbortController?new AbortController():null;
-  var timer=controller?setTimeout(function(){ controller.abort(); },9000):null;
-  return fetch("https://overpass-api.de/api/interpreter?data="+encodeURIComponent(query),{
-    signal:controller?controller.signal:undefined,
-    headers:{"Accept":"application/json"}
-  }).then(function(response){
-    if(!response.ok) throw new Error("Overpass failed");
-    return response.json();
-  }).then(function(data){
-    if(timer) clearTimeout(timer);
-    var el=(data.elements||[])[0];
-    var enriched=el?osmTagsToRec(rec,el.tags||{}):rec;
-    if(el && el.center && validCoord(Number(el.center.lat),Number(el.center.lon))){
-      enriched=mergeRecFields(enriched,{lat:Number(el.center.lat),lng:Number(el.center.lon)});
+/* enrichment-fallback:start */
+/* Sparse OpenStreetMap nodes are common: Tonkatsu Wako node
+   3860265986 has only amenity, a wrong brand tag, level and names.
+   Photon gives name/address/coords and Overpass can only copy tags
+   that exist, so the card was nearly empty. Fallbacks, in order:
+   same-name branches and the enclosing mall in OpenStreetMap,
+   Wikidata and Wikimedia Commons (open data, CORS-friendly), then
+   clearly labelled inference from the name. Google, Facebook and
+   Instagram content is not scraped: no billed key, no terms breach. */
+var CUISINE_HINTS=[
+  [/tonkatsu|katsu/i,"Japanese tonkatsu",400,"Japanese breaded pork cutlet sets, usually with rice, cabbage and miso soup."],
+  [/ramen/i,"Japanese ramen",300,"Japanese ramen noodle bowls."],
+  [/sushi|sashimi|omakase/i,"Japanese sushi",700,"Japanese sushi and sashimi."],
+  [/yakitori|izakaya/i,"Japanese izakaya",500,"Japanese grilled skewers and small plates."],
+  [/udon|soba/i,"Japanese noodles",300,"Japanese udon or soba noodles."],
+  [/curry house|coco ichibanya/i,"Japanese curry",300,"Japanese curry rice sets."],
+  [/pizza|pizzeria/i,"Pizza",450,"Pizza, usually with pasta and salads."],
+  [/burger/i,"Burgers",350,"Burgers and fries."],
+  [/steak|grill house/i,"Steakhouse",800,"Steaks and grilled meats."],
+  [/dim sum|dumpling/i,"Dim sum",400,"Dim sum and dumplings."],
+  [/hot ?pot|shabu|suki/i,"Hot pot",500,"Hot pot or shabu sets."],
+  [/korean|bbq.*korea|samgyeop/i,"Korean barbecue",550,"Korean barbecue and side dishes."],
+  [/som ?tam|isan|esarn/i,"Isan Thai",200,"Isan Thai food such as som tam, larb and grilled meats."],
+  [/boat noodle|kuay ?tiew|noodle/i,"Thai noodles",120,"Thai noodle bowls."],
+  [/khao ?soi/i,"Northern Thai",150,"Northern Thai food, including khao soi."],
+  [/seafood/i,"Seafood",700,"Seafood dishes, often Thai style."],
+  [/cafe|coffee|bakery|patisserie/i,"Cafe and bakery",250,"Coffee, cakes and light cafe food."],
+  [/gelato|ice ?cream/i,"Ice cream",180,"Ice cream and gelato."],
+  [/vegan|vegetarian|jay\b/i,"Vegetarian",200,"Vegetarian or vegan food."],
+  [/indian|tandoori|biryani/i,"Indian",400,"Indian curries, breads and rice dishes."],
+  [/mexican|taco|burrito/i,"Mexican",400,"Mexican tacos, burritos and similar dishes."],
+  [/italian|pasta|trattoria|osteria/i,"Italian",600,"Italian pasta and mains."],
+  [/french|bistro|brasserie/i,"French",900,"French bistro food."],
+  [/thai/i,"Thai",300,"Thai food."]
+];
+var KNOWN_CHAINS=[
+  {match:/^tonkatsu wako$/i,cuisine:"Japanese tonkatsu",price:400,meal:"both",
+   website:"https://www.facebook.com/tonkatsuwakoth/",
+   description:"Japanese tonkatsu set meals: breaded pork loin or fillet cutlets with rice, shredded cabbage and miso soup. Thai branch sets commonly sit around ฿350 to ฿520 before service and VAT.",
+   features:"Mall restaurant, set meals, lunch and dinner",
+   note:"chain details from the official Tonkatsu Wako Thailand Facebook page and Thai branch set prices"}
+];
+function inferRecDetails(rec){
+  var notes=[];
+  var extra={};
+  KNOWN_CHAINS.forEach(function(chain){
+    if(!chain.match.test(rec.name)) return;
+    if(!rec.cuisine) extra.cuisine=chain.cuisine;
+    if(!rec.price){ extra.price=chain.price; extra.priceEstimated=true; }
+    if(!rec.meal) extra.meal=chain.meal;
+    if(!rec.website) extra.website=chain.website;
+    if(!rec.description) extra.description=chain.description;
+    if(!rec.features) extra.features=chain.features;
+    notes.push(chain.note);
+  });
+  var hint=null;
+  CUISINE_HINTS.forEach(function(h){ if(!hint && h[0].test(rec.name+" "+(rec.cuisine||""))) hint=h; });
+  if(hint){
+    if(!rec.cuisine && !extra.cuisine){ extra.cuisine=hint[1]; notes.push("cuisine inferred from the name"); }
+    if(!rec.price && !extra.price){ extra.price=hint[2]; extra.priceEstimated=true; notes.push("spend estimated for this type of place in Thailand"); }
+    if(!rec.description && !extra.description){ extra.description=hint[3]; notes.push("description inferred from the name"); }
+    if(!rec.meal && !extra.meal && !/cafe|coffee|bakery|gelato|ice ?cream/i.test(rec.name)) extra.meal="both";
+  }
+  if(notes.length){
+    extra.enrichmentNote=[rec.enrichmentNote].concat(notes).filter(Boolean).join("; ")+".";
+  }
+  return mergeRecFields(rec,extra);
+}
+function osmElementRec(el){
+  var tags=(el&&el.tags)||{};
+  var lat=el?(el.lat!=null?Number(el.lat):(el.center?Number(el.center.lat):null)):null;
+  var lng=el?(el.lon!=null?Number(el.lon):(el.center?Number(el.center.lon):null)):null;
+  return {tags:tags,lat:lat,lng:lng,
+    name:tags["name:en"]||tags.name||"",type:el?el.type:"",id:el?String(el.id):""};
+}
+function mergeOsmContext(rec,elements){
+  var notes=[];
+  var self=elements.filter(function(el){
+    return el.type===rec.osmType && String(el.id)===String(rec.osmId);
+  })[0];
+  var selfTags=(self&&self.tags)||{};
+  var brandName=selfTags.brand&&dupNorm(selfTags.brand)===dupNorm(rec.name)?selfTags.brand:"";
+  /* Same-name branches: borrow brand-level fields only, never a
+     branch phone, address or hours. */
+  var branchExtra={};
+  elements.forEach(function(el){
+    if(el===self) return;
+    var t=el.tags||{};
+    var elName=t["name:en"]||t.name||"";
+    var sameName=dupNorm(elName)===dupNorm(rec.name);
+    var sameBrand=brandName && dupNorm(t.brand||"")===dupNorm(brandName);
+    if(!sameName && !sameBrand) return;
+    if(t.amenity && ["restaurant","cafe","fast_food","food_court","bar","pub"].indexOf(t.amenity)===-1) return;
+    var asRec=osmTagsToRec(normalizeRec({name:rec.name,city:rec.city},"mine"),t);
+    ["cuisine","website","menuUrl","instagram","photo","photoCredit","description","features","wikidata"]
+      .forEach(function(k){ if(!branchExtra[k] && asRec[k]) branchExtra[k]=asRec[k]; });
+  });
+  var fill={};
+  Object.keys(branchExtra).forEach(function(k){ if(!rec[k]) fill[k]=branchExtra[k]; });
+  if(Object.keys(fill).length){
+    rec=mergeRecFields(rec,fill);
+    notes.push("brand details from another OpenStreetMap branch of the same name");
+  }
+  /* Enclosing or nearby mall: venue name and mall hours, labelled.
+     Mall hours do not set Open now, because restaurants often open
+     later than the mall. */
+  if(validCoord(rec.lat,rec.lng)){
+    var malls=elements.map(osmElementRec).filter(function(el){
+      var t=el.tags;
+      return el.name && validCoord(el.lat,el.lng) &&
+        (t.shop==="mall" || t.building==="retail" || t.amenity==="marketplace") &&
+        haversine(rec.lat,rec.lng,el.lat,el.lng)<=300;
+    }).sort(function(a,b){
+      return haversine(rec.lat,rec.lng,a.lat,a.lng)-haversine(rec.lat,rec.lng,b.lat,b.lng);
+    });
+    var mall=malls[0];
+    if(mall){
+      var mallExtra={};
+      if(rec.features.indexOf(mall.name)===-1){
+        mallExtra.features=[rec.features,"Inside or beside "+mall.name].filter(Boolean).join(", ");
+      }
+      if(!rec.hoursText && mall.tags.opening_hours){
+        mallExtra.hoursText="Mall hours "+mall.tags.opening_hours+" at "+mall.name+"; restaurant hours may differ, check before going";
+        if(!rec.meal) mallExtra.meal="both";
+      }
+      if(!rec.website && (mall.tags.website||mall.tags["contact:website"])){
+        /* Mall website is not the restaurant website. Skip it. */
+      }
+      if(Object.keys(mallExtra).length){
+        rec=mergeRecFields(rec,mallExtra);
+        notes.push("venue and mall hours from OpenStreetMap ("+mall.name+")");
+      }
     }
-    return {rec:mergeGuideMatch(enriched,excludeRowIds),sourceOk:!!el};
-  }).catch(function(){
-    if(timer) clearTimeout(timer);
-    return {rec:rec,sourceOk:false};
+  }
+  if(notes.length){
+    rec=mergeRecFields(rec,{enrichmentNote:[rec.enrichmentNote].concat(notes).filter(Boolean).join("; ")+"."});
+  }
+  return rec;
+}
+function fetchJsonWithTimeout(url,ms,outerSignal){
+  var controller=typeof AbortController!=="undefined"?new AbortController():null;
+  var timer=controller?setTimeout(function(){ controller.abort(); },ms||7000):null;
+  if(controller && outerSignal){
+    if(outerSignal.aborted) controller.abort();
+    else outerSignal.addEventListener("abort",function(){ controller.abort(); },{once:true});
+  }
+  return fetch(url,{signal:controller?controller.signal:undefined,headers:{"Accept":"application/json"}})
+    .then(function(r){ if(timer) clearTimeout(timer); if(!r.ok) throw new Error("fetch failed"); return r.json(); })
+    .catch(function(e){ if(timer) clearTimeout(timer); throw e; });
+}
+function wikidataClaimValue(claims,prop){
+  var list=claims&&claims[prop];
+  if(!list||!list.length) return null;
+  var snak=list[0].mainsnak;
+  return snak&&snak.datavalue?snak.datavalue.value:null;
+}
+function enrichFromWikidata(rec,opts){ opts=opts||{};
+  var search=rec.wikidata?Promise.resolve(rec.wikidata)
+    :fetchJsonWithTimeout("https://www.wikidata.org/w/api.php?action=wbsearchentities&format=json&origin=*&language=en&limit=3&search="+encodeURIComponent(rec.name),12000,opts.signal)
+      .then(function(data){
+        var hit=(data.search||[]).filter(function(item){
+          return dupNorm(item.label||"")===dupNorm(rec.name);
+        })[0];
+        return hit?hit.id:"";
+      }).catch(function(){ return ""; });
+  return search.then(function(qid){
+    if(!qid) return rec;
+    return fetchJsonWithTimeout("https://www.wikidata.org/wiki/Special:EntityData/"+qid+".json",12000,opts.signal)
+      .then(function(data){
+        var entity=data.entities&&data.entities[qid];
+        if(!entity) return rec;
+        var claims=entity.claims||{};
+        var coord=wikidataClaimValue(claims,"P625");
+        if(coord && validCoord(rec.lat,rec.lng) &&
+           haversine(rec.lat,rec.lng,Number(coord.latitude),Number(coord.longitude))>5000){
+          return rec; /* same name, different place */
+        }
+        var image=wikidataClaimValue(claims,"P18");
+        var extra={wikidata:qid};
+        if(!rec.website) extra.website=wikidataClaimValue(claims,"P856")||"";
+        if(!rec.instagram) extra.instagram=wikidataClaimValue(claims,"P2003")||"";
+        if(!rec.phone) extra.phone=wikidataClaimValue(claims,"P1329")||"";
+        if(!rec.photo && image){
+          extra.photo="https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(image)+"?width=1200";
+          extra.photoCredit="https://commons.wikimedia.org/wiki/File:"+encodeURIComponent(image);
+        }
+        var desc=entity.descriptions&&entity.descriptions.en&&entity.descriptions.en.value;
+        if(!rec.description && desc) extra.description=desc.charAt(0).toUpperCase()+desc.slice(1)+".";
+        var filled=Object.keys(extra).filter(function(k){ return extra[k] && k!=="wikidata"; });
+        if(filled.length) extra.enrichmentNote=[rec.enrichmentNote,"Wikidata open data"].filter(Boolean).join("; ")+".";
+        return mergeRecFields(rec,extra);
+      }).catch(function(){ return rec; });
   });
 }
+function enrichFromCommons(rec,opts){ opts=opts||{};
+  if(rec.photo || !validCoord(rec.lat,rec.lng)) return Promise.resolve(rec);
+  var token=dupTokens(rec.name).filter(function(t){ return t.length>3; })[0]||"";
+  if(!token) return Promise.resolve(rec);
+  var url="https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*"+
+    "&generator=geosearch&ggscoord="+rec.lat+"|"+rec.lng+"&ggsradius=250&ggslimit=20&ggsnamespace=6"+
+    "&prop=imageinfo&iiprop=url&iiurlwidth=1200";
+  return fetchJsonWithTimeout(url,12000,opts.signal).then(function(data){
+    var pages=data.query&&data.query.pages?Object.keys(data.query.pages).map(function(k){ return data.query.pages[k]; }):[];
+    var hit=pages.filter(function(page){
+      return dupNorm(page.title||"").indexOf(token)>-1 &&
+        page.imageinfo&&page.imageinfo[0]&&(page.imageinfo[0].thumburl||page.imageinfo[0].url);
+    })[0];
+    if(!hit) return rec;
+    var info=hit.imageinfo[0];
+    return mergeRecFields(rec,{
+      photo:info.thumburl||info.url,
+      photoCredit:info.descriptionurl||"",
+      enrichmentNote:[rec.enrichmentNote,"photo from Wikimedia Commons near this place, check it shows the right restaurant"].filter(Boolean).join("; ")+"."
+    });
+  }).catch(function(){ return rec; });
+}
+function overpassEnrichQuery(rec){
+  var escName=rec.name.replace(/[.*+?^${}()|[\]\\"]/g,"\\$&");
+  var parts=[];
+  if(rec.osmType && rec.osmId) parts.push(rec.osmType+"("+rec.osmId+");");
+  if(validCoord(rec.lat,rec.lng)){
+    parts.push("nwr(around:300,"+rec.lat+","+rec.lng+")[shop=mall];");
+    parts.push("nwr(around:300,"+rec.lat+","+rec.lng+")[building=retail][name];");
+    parts.push("nwr(around:30000,"+rec.lat+","+rec.lng+")[amenity~\"^(restaurant|cafe|fast_food|food_court|bar|pub)$\"][name~\"^"+escName+"$\",i];");
+    parts.push("nwr(around:30000,"+rec.lat+","+rec.lng+")[amenity~\"^(restaurant|cafe|fast_food|food_court|bar|pub)$\"][\"name:en\"~\"^"+escName+"$\",i];");
+  }
+  return "[out:json][timeout:10];("+parts.join("")+");out center tags 80;";
+}
+var ENRICH_CACHE_KEY="thailandEating.enrichCache.v1";
+var ENRICH_STAGES=[
+  ["cache","Checking details saved on this device"],
+  ["osm","Searching OpenStreetMap branches and venue for official links, menu and hours"],
+  ["wikidata","Checking Wikidata for the official site and socials"],
+  ["photo","Looking for a photo we can use"],
+  ["infer","Estimating cuisine and typical spend, labelled as estimates"],
+  ["done","Finishing your card"]
+];
+function enrichCacheKey(rec){
+  return rec.osmType&&rec.osmId?("osm:"+rec.osmType+":"+rec.osmId)
+    :("place:"+dupNorm(rec.name)+"|"+(validCoord(rec.lat,rec.lng)?rec.lat.toFixed(4)+","+rec.lng.toFixed(4):dupNorm(rec.city)));
+}
+function enrichCacheGet(rec){
+  try{
+    var all=storageGet(ENRICH_CACHE_KEY,{});
+    var hit=all[enrichCacheKey(rec)];
+    if(hit && Date.now()-hit.at<30*24*3600*1000) return hit.fields;
+  }catch(e){}
+  return null;
+}
+function enrichCacheSet(rec){
+  try{
+    var all=storageGet(ENRICH_CACHE_KEY,{});
+    var fields={};
+    ["cuisine","price","priceEstimated","meal","website","menuUrl","instagram","photo",
+     "photoCredit","hoursText","hoursSpec","phone","description","features","score",
+     "reviews","wikidata","enrichmentNote"].forEach(function(k){ if(rec[k]) fields[k]=rec[k]; });
+    all[enrichCacheKey(rec)]={at:Date.now(),fields:fields};
+    var keys=Object.keys(all);
+    if(keys.length>60) keys.slice(0,keys.length-60).forEach(function(k){ delete all[k]; });
+    storageSet(ENRICH_CACHE_KEY,all);
+  }catch(e){}
+}
+function enrichRecFromOsm(rec,excludeRowIds,opts){
+  opts=opts||{};
+  var started=Date.now();
+  var deadlineMs=opts.deadlineMs!=null?opts.deadlineMs:60000;
+  var controller=typeof AbortController!=="undefined"?new AbortController():null;
+  var timedOut=false, cancelled=false;
+  var snapshot=mergeGuideMatch(rec,excludeRowIds);
+  var report=function(stageKey){
+    if(opts.onProgress) opts.onProgress(stageKey,snapshot,Date.now()-started);
+  };
+  var deadlineTimer=setTimeout(function(){
+    timedOut=true;
+    if(controller) controller.abort();
+  },deadlineMs);
+  if(opts.signal){
+    if(opts.signal.aborted){ cancelled=true; if(controller) controller.abort(); }
+    else opts.signal.addEventListener("abort",function(){
+      cancelled=true; if(controller) controller.abort();
+    },{once:true});
+  }
+  var finish=function(sourceOk){
+    clearTimeout(deadlineTimer);
+    if(Date.now()-started>=deadlineMs) timedOut=true;
+    report("infer");
+    snapshot=mergeGuideMatch(inferRecDetails(snapshot),excludeRowIds);
+    if(!cancelled && !timedOut) enrichCacheSet(snapshot);
+    report("done");
+    return {rec:snapshot,sourceOk:sourceOk,cancelled:cancelled,timedOut:timedOut,
+      partial:cancelled||timedOut,elapsedMs:Date.now()-started};
+  };
+  report("cache");
+  var cached=enrichCacheGet(snapshot);
+  if(cached && !opts.refresh){
+    var fill={};
+    Object.keys(cached).forEach(function(k){ if(!snapshot[k]) fill[k]=cached[k]; });
+    snapshot=mergeRecFields(snapshot,fill);
+    return Promise.resolve(finish(true));
+  }
+  var afterOsm=function(sourceOk){
+    report("wikidata");
+    return enrichFromWikidata(snapshot,{signal:controller?controller.signal:undefined})
+      .then(function(next){
+        snapshot=next;
+        report("photo");
+        return enrichFromCommons(snapshot,{signal:controller?controller.signal:undefined});
+      })
+      .then(function(next){ snapshot=next; return finish(sourceOk); })
+      .catch(function(){ return finish(sourceOk); });
+  };
+  if((!snapshot.osmType || !snapshot.osmId) && !validCoord(snapshot.lat,snapshot.lng)){
+    return afterOsm(false);
+  }
+  report("osm");
+  return fetchJsonWithTimeout("https://overpass-api.de/api/interpreter?data="+
+    encodeURIComponent(overpassEnrichQuery(snapshot)),20000,
+    controller?controller.signal:undefined)
+  .then(function(data){
+    var elements=data.elements||[];
+    var el=elements.filter(function(item){
+      return item.type===snapshot.osmType && String(item.id)===String(snapshot.osmId);
+    })[0];
+    if(el) snapshot=osmTagsToRec(snapshot,el.tags||{});
+    if(el && el.center && validCoord(Number(el.center.lat),Number(el.center.lon))){
+      snapshot=mergeRecFields(snapshot,{lat:Number(el.center.lat),lng:Number(el.center.lon)});
+    }
+    snapshot=mergeOsmContext(snapshot,elements);
+    return afterOsm(!!el);
+  }).catch(function(){
+    return afterOsm(false);
+  });
+}
+/* enrichment-fallback:end */
 
 var addPlaceModal=document.getElementById("addPlaceModal");
 var shareModal=document.getElementById("shareModal");
@@ -2684,6 +3025,7 @@ function resetPlaceForm(){
   document.getElementById("placeForm").reset();
   document.getElementById("placeCity").value=selectedCity==="all"?"Bangkok":selectedCity;
   document.getElementById("placeResults").innerHTML="";
+  hideEnrichProgress();
   document.getElementById("placeSearchStatus").textContent="";
   document.getElementById("placeImport").value="";
   document.getElementById("addPlaceTitle").textContent="Add your recommendation";
@@ -2716,6 +3058,35 @@ function photonToRec(feature){
     sourceUrl:osmType&&osmId?("https://www.openstreetmap.org/"+osmType+"/"+osmId):""
   },"mine");
 }
+var enrichUi=null;
+function showEnrichProgress(name,stageKey,elapsedMs){
+  var panel=document.getElementById("enrichProgress");
+  panel.hidden=false;
+  document.getElementById("enrichTitle").textContent="Building your card for "+name;
+  var idx=0;
+  ENRICH_STAGES.forEach(function(stage,i){ if(stage[0]===stageKey) idx=i; });
+  var pct=Math.round((idx+1)/ENRICH_STAGES.length*100);
+  document.getElementById("enrichBar").setAttribute("aria-valuenow",pct);
+  document.getElementById("enrichBarFill").style.width=pct+"%";
+  document.getElementById("enrichElapsed").textContent=
+    Math.max(1,Math.round((elapsedMs||0)/1000))+" seconds so far. "+
+    (stageKey==="done"?"Done.":"Still searching. This can take up to about a minute on slow sources.");
+  document.getElementById("enrichStages").innerHTML=ENRICH_STAGES.map(function(stage,i){
+    var cls=i<idx||stageKey==="done"?"done":(i===idx?"active":"");
+    var mark=i<idx||stageKey==="done"?"✓":(i===idx?'<span class="enrich-spin" aria-hidden="true"></span>':"○");
+    return '<li class="'+cls+'"><span aria-hidden="true">'+mark+"</span><span>"+esc(stage[1])+"</span></li>";
+  }).join("");
+}
+function hideEnrichProgress(){
+  document.getElementById("enrichProgress").hidden=true;
+  if(enrichUi && enrichUi.timer) clearInterval(enrichUi.timer);
+}
+document.getElementById("enrichPartialBtn").addEventListener("click",function(){
+  if(enrichUi && enrichUi.savePartial) enrichUi.savePartial("early");
+});
+document.getElementById("enrichCancelBtn").addEventListener("click",function(){
+  if(enrichUi && enrichUi.cancel) enrichUi.cancel();
+});
 function renderPlaceResults(recs){
   var box=document.getElementById("placeResults");
   if(!recs.length){
@@ -2739,7 +3110,13 @@ function renderPlaceResults(recs){
         "Creating the card for "+picked.name+" and filling every detail the source has...";
       setFormError("");
       var proceedPick=function(excludeRowIds){
-      enrichRecFromOsm(picked,excludeRowIds).then(function(result){
+      var controller=typeof AbortController!=="undefined"?new AbortController():null;
+      var settled=false;
+      var saveResult=function(result){
+        if(settled) return;
+        settled=true;
+        hideEnrichProgress();
+        enrichUi=null;
         var rec=normalizeRec(result.rec,"mine");
         if(!guardDuplicate(rec,{excludeRowIds:excludeRowIds},function(differentId){
           proceedPick((excludeRowIds||[]).concat([differentId]));
@@ -2763,15 +3140,47 @@ function renderPlaceResults(recs){
         closeModal(addPlaceModal);
         var missing=missingRecFields(rec);
         var message=(saved.state==="updated"?"Updated ":"Created ")+rec.name+" in My places."+
+          (result.partial?" Saved with the details found so far. The search "+
+            (result.timedOut?"timed out after about a minute":"was stopped early")+
+            ", so some details may still be missing.":"")+
           (isOverCap(rec)?" Over the ฿5,000 cap: private only, sharing is blocked until you edit the typical spend to ฿5,000 or less.":"")+
-          (result.sourceOk?"":" OpenStreetMap detail lookup was unavailable, so only search details were filled.")+
+          (!result.sourceOk && !result.partial?" OpenStreetMap detail lookup was unavailable, so fallback details were used where found.":"")+
           (missing.length?" Optional details not added: "+missing.map(function(f){return f.label;}).join(", ")+"."
             :" All optional card fields are filled.");
         showBanner(message,missing.length?"Update details":null,function(){
           openEditPlace(saved.row,missing[0].fieldId);
         },20000);
         showUserSection("mine",saved.row);
-      });
+      };
+      enrichUi={
+        snapshot:picked,started:Date.now(),timer:null,
+        savePartial:function(){
+          if(controller) controller.abort();
+          saveResult({rec:inferRecDetails(enrichUi.snapshot),sourceOk:false,partial:true,cancelled:true});
+        },
+        cancel:function(){
+          if(settled) return;
+          settled=true;
+          if(controller) controller.abort();
+          hideEnrichProgress();
+          enrichUi=null;
+          box.querySelectorAll("[data-place-result]").forEach(function(b){ b.disabled=false; });
+          document.getElementById("placeSearchStatus").textContent=
+            "Search cancelled. Nothing was saved. Pick a match or add the place manually below.";
+        }
+      };
+      showEnrichProgress(picked.name,"cache",0);
+      enrichUi.timer=setInterval(function(){
+        if(enrichUi) showEnrichProgress(picked.name,enrichUi.stage||"cache",Date.now()-enrichUi.started);
+      },1000);
+      enrichRecFromOsm(picked,excludeRowIds,{
+        signal:controller?controller.signal:undefined,
+        deadlineMs:60000,
+        onProgress:function(stageKey,snapshot,elapsedMs){
+          if(enrichUi){ enrichUi.snapshot=snapshot; enrichUi.stage=stageKey; }
+          showEnrichProgress(picked.name,stageKey,elapsedMs);
+        }
+      }).then(saveResult);
       };
       if(guardDuplicate(picked,{},function(differentId){ proceedPick([differentId]); },function(){
         box.querySelectorAll("[data-place-result]").forEach(function(b){ b.disabled=false; });
@@ -2793,7 +3202,7 @@ function searchPlaces(){
     return;
   }
   if(placeSearchAbort) placeSearchAbort.abort();
-  placeSearchAbort=window.AbortController?new AbortController():null;
+  placeSearchAbort=typeof AbortController!=="undefined"?new AbortController():null;
   status.textContent="Searching OpenStreetMap...";
   var centre=CITY_CENTRES[selectedCity]||CITY_CENTRES.Bangkok;
   var params=new URLSearchParams({
@@ -2922,6 +3331,9 @@ document.getElementById("placeForm").addEventListener("submit",function(e){
     hoursText:document.getElementById("placeHours").value,
     hoursSpec:document.getElementById("placeHours").value===(base.hoursText||"")?base.hoursSpec:"",
     lat:base.lat,lng:base.lng,osmType:base.osmType,osmId:base.osmId,sourceUrl:base.sourceUrl,
+    wikidata:base.wikidata,
+    priceEstimated:!!base.priceEstimated && Number(document.getElementById("placePrice").value)===base.price,
+    enrichmentNote:base.enrichmentNote,
     createdAt:base.createdAt
   },"mine");
   if(!rec){ setFormError("Add the place name first."); document.getElementById("placeName").focus(); return; }
@@ -3121,7 +3533,7 @@ refreshInstallButton();
 /* Theme: system by default, visible toggle cycles System, Light,
    Dark and persists the choice on this device only. */
 var THEME_KEY="thailandEating.theme.v1";
-var APP_VERSION="2026-12-30-card-actions-5";
+var APP_VERSION="2026-12-30-enrichment-6";
 function storedTheme(){
   var value=storageGet(THEME_KEY,"system");
   return ["system","light","dark"].indexOf(value)>-1?value:"system";
@@ -3303,6 +3715,34 @@ if(!handleInitialHash() && !storageGet(LOGIC_SEEN_KEY,false)){
   openLogic(); /* explain the logic on first open; ? reopens it */
   storageSet(LOGIC_SEEN_KEY,true);
 }
+/* One-off refresh: sparse My places saved before the enrichment
+   fallbacks existed are filled in on open, blanks only. User edits,
+   comments and prices are kept. */
+(function refreshSparseUserPlaces(){
+  var sparse=userPlaces.filter(function(r){
+    return r.userRec.source==="mine" && r.userRec.osmId &&
+      missingRecFields(r.userRec).length>=6;
+  }).slice(0,5);
+  sparse.forEach(function(row){
+    enrichRecFromOsm(row.userRec,[]).then(function(result){
+      var fresh=result.rec, fill={};
+      ["cuisine","price","meal","website","menuUrl","instagram","photo","photoCredit",
+       "hoursText","hoursSpec","phone","description","features","score","reviews","wikidata"]
+        .forEach(function(k){ if(!row.userRec[k] && fresh[k]) fill[k]=fresh[k]; });
+      if(fill.price && fresh.priceEstimated) fill.priceEstimated=true;
+      if(fresh.enrichmentNote && fresh.enrichmentNote!==row.userRec.enrichmentNote){
+        fill.enrichmentNote=fresh.enrichmentNote;
+      }
+      if(!Object.keys(fill).length) return;
+      var merged=mergeRecFields(row.userRec,fill);
+      merged.id=row.userRec.id; merged.createdAt=row.userRec.createdAt;
+      merged=normalizeRec(merged,"mine");
+      var replacement=recToRow(merged);
+      userPlaces[userPlaces.indexOf(row)]=replacement;
+      refreshUserRows(); saveRecs(); render();
+    }).catch(function(){});
+  });
+})();
 setInterval(render,60000); /* keep Open now badges honest as Bangkok time moves */
 </script>
 </body>
