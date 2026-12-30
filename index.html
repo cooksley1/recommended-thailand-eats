@@ -2283,10 +2283,32 @@ function dupTokens(value){
   var norm=dupNorm(value);
   return norm?norm.split(" ").filter(Boolean):[];
 }
+function searchInitialismAliases(value){
+  var toks=dupNorm(value).split(" ").filter(Boolean);
+  var out=[], seen={};
+  function add(v){ if(v && !seen[v]){ seen[v]=1; out.push(v); } }
+  add(toks.join(" "));
+  if(toks.length>=3){
+    var initials=toks.map(function(t){ return t[0]; }).join("");
+    add(initials+" "+toks.join(" "));
+    add(initials);
+    /* Colon initialism: "TMD: Todd Meat D" is also stored and
+       searched as "Todd Meat D" and as "TMD". The same rule covers
+       any acronym that is exactly the initials of the words after it. */
+    if(toks[0].length>=2 && toks[0].length<=6 &&
+       toks[0]===toks.slice(1,1+toks[0].length).map(function(t){ return t[0]; }).join("")){
+      add(toks.slice(1).join(" "));
+      add(toks[0]+" "+toks.slice(1).join(" "));
+      add(toks[0].split("").join(" ")+" "+toks.slice(1).join(" "));
+    }
+  }
+  return out;
+}
 function dupNameVariants(name){
   var base=dupNorm(name), out=[], seen={};
   function add(v){ v=(v||"").trim(); if(v && !seen[v]){ seen[v]=true; out.push(v); } }
   add(base);
+  searchInitialismAliases(base).forEach(add);
   var toks=base.split(" ").filter(Boolean);
   add(toks.filter(function(t){ return !DUP_GENERIC[t]; }).join(" "));
   add(toks.filter(function(t){ return t!=="the"; }).join(" "));
@@ -2745,6 +2767,17 @@ var KNOWN_CHAINS=[
    description:"Japanese tonkatsu set meals: breaded pork loin or fillet cutlets with rice, shredded cabbage and miso soup. Thai branch sets commonly sit around ฿350 to ฿520 before service and VAT.",
    features:"Mall restaurant, set meals, lunch and dinner",
    note:"chain details from the official Tonkatsu Wako Thailand Facebook page and Thai branch set prices"},
+  {match:/^(tmd:?\s*)?todd meat d$/i,city:"Bangkok",
+   cuisine:"Steakhouse",price:900,meal:"dinner",
+   website:"https://web.facebook.com/TMD-103836051428425/",
+   phone:"+66 81 959 1591",
+   address:"First floor, 80 Phra Athit Road, Chana Songkhram, Phra Nakhon, Bangkok 10200",
+   lat:13.76225,lng:100.49395,
+   hoursText:"Mon 7:00pm to 10:00pm, Tue to Thu 6:00pm to 10:00pm, Fri to Sun 6:00pm to 11:00pm",
+   hoursSpec:"Mon 19:00-22:00,Tue-Thu 18:00-22:00,Fri-Sun 18:00-23:00",
+   description:"Small steakhouse on Phra Athit Road near Khao San. Typical steak spend estimated at ฿900 from the ฿800 to ฿1,000 range shown by the user.",
+   features:"Dinner only, Phra Athit Road, near Khao San",
+   note:"checked TMD details, 30 Dec 2026: Foursquare has Todd Meat D at this address without the TMD prefix; hours and phone from the restaurant Facebook listing"},
   /* OSM node 4503888089 is only amenity=restaurant and name:en, at the
      old Erawan-side coordinates. Official Bangkok page checked
      30 Dec 2026 for address, hours and phone. Lunch Botan ฿3,500++
@@ -2787,7 +2820,7 @@ function inferRecDetails(rec){
        estimate and stale Erawan address. Estimated or generic
        values are replaced; a price the user typed (not estimated)
        and their comment are never overwritten. */
-    var genericCuisine=/^(japanese sushi|sushi|restaurant|user recommendation)$/i.test(rec.cuisine||"");
+    var genericCuisine=/^(japanese sushi|sushi|restaurant|butcher|user recommendation)$/i.test(rec.cuisine||"");
     if(!rec.cuisine || genericCuisine) extra.cuisine=chain.cuisine;
     if(!rec.price || rec.priceEstimated){ extra.price=chain.price; extra.priceEstimated=true; }
     if(!rec.meal) extra.meal=chain.meal;
@@ -3226,6 +3259,7 @@ function spellingSearchVariants(base){
     if(value && !seen[key]){ seen[key]=true; out.push(value); }
   }
   add(base);
+  searchInitialismAliases(base).forEach(add);
   var toks=base.split(" ").filter(Boolean);
   var split=toks.reduce(function(all,t){ return all.concat(splitSearchToken(dupNorm(t))); },[]);
   if(split.join(" ")!==dupNorm(base)) add(split.join(" "));
@@ -3286,11 +3320,19 @@ function searchEditRatio(a,b){
   return 1-(prev[b.length]/Math.max(a.length,b.length));
 }
 function searchNameScore(query,name,aliases){
-  var qCompact=searchCompact(searchBaseName(query,"all").base);
-  var qTokens=searchTokens(searchBaseName(query,"all").base);
-  if(!qCompact || !qTokens.length) return 0;
-  var names=[name].concat(aliases||[]).filter(Boolean);
+  var queryBase=searchBaseName(query,"all").base;
+  var queries=searchInitialismAliases(queryBase);
+  var names=[];
+  [name].concat(aliases||[]).filter(Boolean).forEach(function(candidate){
+    searchInitialismAliases(candidate).forEach(function(alias){
+      if(names.indexOf(alias)<0) names.push(alias);
+    });
+  });
   var best=0;
+  queries.forEach(function(queryAlias){
+  var qCompact=searchCompact(queryAlias);
+  var qTokens=searchTokens(queryAlias);
+  if(!qCompact || !qTokens.length) return;
   names.forEach(function(candidate){
     var nCompact=searchCompact(candidate);
     var nTokens=searchTokens(candidate,true);
@@ -3317,6 +3359,7 @@ function searchNameScore(query,name,aliases){
     });
     if(!distinctiveHit && qTokens.some(function(t){ return t.length>=4; })) score=Math.min(score,0.82);
     if(score>best) best=score;
+  });
   });
   return best;
 }
@@ -3508,7 +3551,19 @@ var SEARCH_SEEDS=[
    features:"Riverside window tables, open kitchen, gin bar, private dining, parking, reservations",
    sourceUrl:"https://maps.google.com/?cid=13906489018607414634",
    branchLabel:"Millennium Hilton Bangkok",
-   enrichmentNote:"checked seed, 30 Dec 2026: OXBO is not in OpenStreetMap; address, hours and phone from the official Hilton dining page, pin is the Millennium Hilton building from OpenStreetMap way 342556929, spend estimated from the ฿2,000+ Google price band shown by the user"}
+   enrichmentNote:"checked seed, 30 Dec 2026: OXBO is not in OpenStreetMap; address, hours and phone from the official Hilton dining page, pin is the Millennium Hilton building from OpenStreetMap way 342556929, spend estimated from the ฿2,000+ Google price band shown by the user"},
+  {name:"TMD: Todd Meat D",aliases:["TMD Todd Meat D","Todd Meat D","TMD"],city:"Bangkok",
+   cuisine:"Steakhouse",meal:"dinner",price:900,priceEstimated:true,
+   address:"First floor, 80 Phra Athit Road, Chana Songkhram, Phra Nakhon, Bangkok 10200",
+   lat:13.76225,lng:100.49395,phone:"+66 81 959 1591",
+   website:"https://web.facebook.com/TMD-103836051428425/",
+   hoursText:"Mon 7:00pm to 10:00pm, Tue to Thu 6:00pm to 10:00pm, Fri to Sun 6:00pm to 11:00pm",
+   hoursSpec:"Mon 19:00-22:00,Tue-Thu 18:00-22:00,Fri-Sun 18:00-23:00",
+   description:"Small steakhouse on Phra Athit Road near Khao San. Typical steak spend estimated at ฿900 from the ฿800 to ฿1,000 range shown by the user.",
+   features:"Dinner only, Phra Athit Road, near Khao San",
+   sourceUrl:"https://maps.app.goo.gl/8AN68MAAdDAgT4Tz9",
+   branchLabel:"Phra Athit Road",
+   enrichmentNote:"checked seed, 30 Dec 2026: Foursquare index has Todd Meat D at 80 Phra Athit Road without the TMD prefix, refreshed 2023-10; no OpenStreetMap match was indexed; hours and phone from the restaurant Facebook listing, spend estimated from the user range"}
 ];
 function seedSearchResults(query,city){
   return SEARCH_SEEDS.filter(function(seed){
@@ -3584,8 +3639,11 @@ function fsqSearchResults(rows,query,city){
     if(seen[key]) return; seen[key]=1;
     var compact=searchCompact(row[0]);
     /* Cheap prefilter before edit-distance scoring of a whole shard. */
+    var candidateInitials=dupNorm(row[0]).split(" ").filter(Boolean)
+      .map(function(t){ return t[0]; }).join("");
     var plausible=qToks.some(function(t){
-      return compact.indexOf(t)>-1 || compact.indexOf(t.slice(0,3))>-1;
+      return compact.indexOf(t)>-1 || compact.indexOf(t.slice(0,3))>-1 ||
+        candidateInitials===t || candidateInitials.indexOf(t)===0;
     });
     if(!plausible) return;
     if(centre && haversine(Number(row[1]),Number(row[2]),centre[0],centre[1])>70000) return;
@@ -4227,9 +4285,17 @@ function googlePlaceName(rawName){
 function parseGoogleMapsLink(text,fallbackCity){
   var raw=String(text||"").trim();
   if(!/(google\.[^/]+\/(maps|gasearch|search)|maps\.google\.|goo\.gl\/maps|maps\.app\.goo\.gl)/i.test(raw)) return null;
-  if(/maps\.app\.goo\.gl|goo\.gl\/maps/i.test(raw))
+  if(/maps\.app\.goo\.gl|goo\.gl\/maps/i.test(raw)){
+    if(typeof SEARCH_SEEDS!=="undefined"){
+      var knownShort=null;
+      SEARCH_SEEDS.forEach(function(item){
+        if(String(item.sourceUrl||"")===raw) knownShort=item;
+      });
+      if(knownShort) return normalizeRec(Object.assign({},knownShort,{sourceUrl:raw}),"mine");
+    }
     return {short:true,sourceUrl:raw,
       city:(fallbackCity&&fallbackCity!=="all"?fallbackCity:"Bangkok")};
+  }
   var name="", lat=null, lng=null;
   try{
     var u=new URL(raw);
@@ -4237,6 +4303,11 @@ function parseGoogleMapsLink(text,fallbackCity){
     if(placeMatch) name=decodeURIComponent(placeMatch[1]);
     name=name||u.searchParams.get("q")||u.searchParams.get("query")||
       u.searchParams.get("destination")||"";
+    /* Full Maps links often carry "Name, street address" in q/query.
+       Keep the place name, including a colon initialism, and drop the
+       address tail so search and enrichment match the restaurant. */
+    if(name.indexOf(",")>-1 && /\d|road|rd|street|soi|bangkok|thailand/i.test(name.slice(name.indexOf(",")+1)))
+      name=name.slice(0,name.indexOf(","));
     name=googlePlaceName(name);
     var dataMatch=raw.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/);
     var atMatch=raw.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
@@ -4590,7 +4661,7 @@ refreshInstallButton();
 /* Theme: system by default, visible toggle cycles System, Light,
    Dark and persists the choice on this device only. */
 var THEME_KEY="thailandEating.theme.v1";
-var APP_VERSION="2026-12-30-fsq-label-counts-14";
+var APP_VERSION="2026-12-30-tmd-initialism-15";
 function storedTheme(){
   var value=storageGet(THEME_KEY,"system");
   return ["system","light","dark"].indexOf(value)>-1?value:"system";

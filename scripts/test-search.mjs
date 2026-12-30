@@ -60,7 +60,7 @@ const sandbox = {
 vm.createContext(sandbox);
 for (const name of ["normalizeRec", "recKey", "missingRecFields", "mergeRecFields",
   "osmOpeningHoursToSpec", "mealFromHoursSpec", "instagramFromValue",
-  "osmTagsToRec", "guideMatchForRec", "mergeGuideMatch", "nearestListedCity"]) {
+  "osmTagsToRec", "searchInitialismAliases", "guideMatchForRec", "mergeGuideMatch", "nearestListedCity"]) {
   vm.runInContext(extractFunction(name), sandbox);
 }
 vm.runInContext(enrichBlock[1], sandbox);
@@ -128,8 +128,8 @@ const maps = sandbox.parseGoogleMapsLink(
   "Bangkok");
 check("maps place link reads name and coords",
   maps && maps.name === "Ginza Sushi Ichi BKK" && Math.abs(maps.lat - 13.744688) < 1e-9);
-const shortLink=sandbox.parseGoogleMapsLink("https://maps.app.goo.gl/8AN68MAAdDAgT4Tz9", "Bangkok");
-check("short maps link flagged and kept", shortLink.short === true && shortLink.sourceUrl.includes("8AN68MAAdDAgT4Tz9"));
+const shortLink=sandbox.parseGoogleMapsLink("https://maps.app.goo.gl/unknown123", "Bangkok");
+check("unknown short maps link flagged and kept", shortLink.short === true && shortLink.sourceUrl.includes("unknown123"));
 check("non-google link rejected", sandbox.parseGoogleMapsLink("https://example.com/gasearch?q=x", "Bangkok") === null);
 
 /* Regression: live Ginza card kept generic est. 700 and stale Erawan
@@ -267,6 +267,45 @@ check("long search hint moved to help popup",
   index.includes("Tap ? for sources and short-link help") &&
   index.includes("How place search works") &&
   index.includes('<span class="hint" id="placeSearchHint">Name and area, or paste a Google link.'));
+
+/* TMD regression, 30 Dec 2026: short link resolves to
+   "TMD: Todd Meat D", 80 Phra Athit Road. Foursquare has the place
+   as "Todd Meat D" (Butcher, refreshed 2023-10) without the acronym;
+   no OpenStreetMap match was indexed. Colon initialisms are general:
+   acronym, expanded name and acronym-plus-name must all match. */
+for (const query of ["TMD: Todd Meat D", "TMD Todd Meat D", "Todd Meat D", "TMD"]) {
+  const seed=sandbox.seedSearchResults(query,"Bangkok");
+  check(`TMD seed found: ${query}`, seed.length>=1 && seed[0].name==="TMD: Todd Meat D" &&
+    /80 Phra Athit/.test(seed[0].address) && seed[0].price===900 && seed[0].priceEstimated===true);
+  const fsq=sandbox.fsqSearchResults(fsqRows("t"),query,"Bangkok");
+  check(`fsq Todd Meat D found: ${query}`, fsq.some(r=>r.name==="Todd Meat D" && r._fsqScore>=1.28));
+}
+check("initialism aliases general", sandbox.searchInitialismAliases("ABC: Alpha Beta Cafe").includes("alpha beta cafe") &&
+  sandbox.searchNameScore("ABC Alpha Beta Cafe","Alpha Beta Cafe")>=1.9 &&
+  sandbox.searchNameScore("Alpha Beta Cafe","ABC: Alpha Beta Cafe")>=1.9);
+check("TMD variants include expanded name",
+  sandbox.placeSearchVariants("TMD: Todd Meat D","Bangkok").some(v=>/^Todd Meat D/i.test(v)));
+const tmdFsq=sandbox.fsqSearchResults(fsqRows("t"),"TMD: Todd Meat D","Bangkok")
+  .find(r=>r.name==="Todd Meat D");
+const tmdEnriched=sandbox.inferRecDetails(tmdFsq);
+check("TMD enrichment replaces Butcher and fills card",
+  tmdEnriched.cuisine==="Steakhouse" && tmdEnriched.price===900 &&
+  tmdEnriched.meal==="dinner" && /959 1591/.test(tmdEnriched.phone) &&
+  /Fri-Sun 18:00-23:00/.test(tmdEnriched.hoursSpec));
+const tmdShort=sandbox.parseGoogleMapsLink("https://maps.app.goo.gl/8AN68MAAdDAgT4Tz9","Bangkok");
+check("known TMD short link resolves to seed", tmdShort && tmdShort.name==="TMD: Todd Meat D" && !tmdShort.short);
+const tmdFull=sandbox.parseGoogleMapsLink(
+  "https://www.google.com/maps/place/TMD%3A+Todd+Meat+D/@13.76225,100.49395,17z/data=!3d13.76225!4d100.49395",
+  "Bangkok");
+check("full Maps place link reads colon name and coords",
+  tmdFull && tmdFull.name==="TMD: Todd Meat D" && Math.abs(tmdFull.lat-13.76225)<1e-9);
+const tmdQuery=sandbox.parseGoogleMapsLink(
+  "https://www.google.com/maps/search/?api=1&query=TMD%3A%20Todd%20Meat%20D%2C%2080%20Phra%20Athit%20Road%2C%20Bangkok",
+  "Bangkok");
+check("full Maps query link drops address tail",
+  tmdQuery && tmdQuery.name==="TMD: Todd Meat D");
+check("full Maps TMD enriches", sandbox.inferRecDetails(tmdFull).cuisine==="Steakhouse");
+
 
 if (failures) process.exit(1);
 console.log("search tests: Toritaro seed and close-match separation, Kazan branches, broad Thai/Japanese/English sample, Ginza variants, dedupe, gasearch link, Foursquare index and enrichment pass");
