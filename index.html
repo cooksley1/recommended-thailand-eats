@@ -54,13 +54,13 @@ button,input,select{min-height:40px;font:inherit}
 a{color:var(--red)}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 16px 48px}
-.controls{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0;margin-top:0;border-bottom:1px solid var(--line)}
-.toolbar{display:flex;flex-direction:row;gap:6px;min-width:0}
-.search{flex:1 1 54%;width:auto;min-width:0;height:38px;min-height:38px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:16px}
-.sort{display:flex;align-items:center;min-width:0;flex:1 1 46%}
-.sort select{flex:1 1 auto;min-width:0;width:100%;height:38px;min-height:38px;padding:7px 8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:16px}
-@media(min-width:640px){.sort{flex:0 0 240px}}
-.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.controls{position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 0;margin-top:0;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.toolbar{display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:8px;min-width:0}
+.search{width:100%;min-width:0;height:44px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-size:16px}
+.sort{display:block;min-width:0}
+.sort select{min-width:0;width:100%;height:44px;min-height:44px;padding:0 8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-size:14px;font-weight:650}
+@media(min-width:640px){.toolbar{grid-template-columns:minmax(0,1fr) 190px}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:0}
 .chip{max-width:100%;white-space:nowrap;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;
   padding:5px 7px;font-weight:600;font-size:11.5px;line-height:1.2;cursor:pointer;min-height:32px}
 .chip[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
@@ -150,40 +150,38 @@ a.act{color:var(--red)}
 .section-note{font-size:14px;color:var(--muted);margin:34px 0 0}
 footer{overflow-wrap:anywhere;margin-top:36px;border-top:1px solid var(--line);padding-top:16px;font-size:13.5px;color:var(--muted)}
 footer p{margin:0 0 6px}
-.price-row{display:flex;align-items:flex-start;gap:8px;margin-top:6px;min-width:0}
-.price-slider{flex:1 1 auto;min-width:0}
-.price-head{display:flex;align-items:baseline;gap:6px;min-width:0}
+.price-row{display:grid;grid-template-columns:minmax(0,1fr) 112px;align-items:center;gap:8px;margin-top:0;min-width:0}
+.price-slider{min-width:0}
+.price-head{display:flex;align-items:baseline;gap:6px;min-width:0;height:20px}
 .price-row .plabel{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
 .price-val{font-size:13px;font-weight:800;white-space:nowrap}
-.price-slider input[type="range"]{width:100%;min-width:0;height:32px;min-height:32px;margin:0;accent-color:var(--red);cursor:pointer}
-.price-ticks{display:flex;font-size:11px;font-weight:700;color:var(--muted);margin-top:-4px}
+.price-slider input[type="range"]{display:block;width:100%;min-width:0;height:28px;min-height:28px;margin:0;accent-color:var(--red);cursor:pointer}
+.price-ticks{display:flex;height:16px;align-items:flex-start;font-size:11px;font-weight:700;color:var(--muted);margin-top:-2px}
 .price-ticks span{flex:1 1 0;text-align:center;white-space:nowrap}
 .price-ticks span:first-child{text-align:left}
 .price-ticks span:last-child{text-align:right}
-.filter-btn{flex:0 1 auto;max-width:40%;overflow-wrap:anywhere;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;
-  padding:6px 10px;font-weight:800;font-size:12.5px;line-height:1.2;cursor:pointer;min-height:36px;margin-top:14px}
+.filter-btn{width:100%;min-width:0;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;
+  padding:0 8px;font-weight:800;font-size:13px;line-height:1.2;cursor:pointer;height:44px;min-height:44px;margin-top:0;white-space:nowrap}
 .filter-btn[aria-expanded="true"]{background:var(--red);border-color:var(--red);color:#fff}
 .filter-btn[aria-expanded="true"]{background:var(--btn-red);border-color:var(--btn-red)}
 .chips[hidden]{display:none}
-.city-row{display:flex;align-items:center;gap:6px;margin-top:6px;min-width:0}
-.city-main{display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0}
-.city-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto;min-width:0}
-.city-row select{flex:1 1 auto;min-width:0;width:100%;height:36px;min-height:36px;padding:6px 4px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:15px;font-weight:700}
-.city-row .toggle{padding:6px 8px;font-size:12.5px}
-.city-row .clabel{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.city-row{display:grid;grid-template-columns:minmax(0,1.45fr) repeat(2,minmax(0,1fr));align-items:stretch;gap:8px;margin-top:0;min-width:0}
+.city-main{display:contents}
+.city-actions{display:contents}
+.city-row select{min-width:0;width:100%;height:44px;min-height:44px;padding:0 8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-size:14px;font-weight:700}
+.city-row .toggle{width:100%;height:44px;min-height:44px;padding:0 6px;font-size:13px;border-radius:12px;text-align:center}
+.city-row .clabel{display:none}
 @media(max-width:640px){
-  .city-row .clabel{display:none}
   .city-row select{font-size:14px}
-  .city-actions{gap:5px}
-  .city-row .toggle{padding:6px 7px}
 }
-.count-row2{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;min-width:0}
-.count-line{flex:1 1 200px;min-width:0;font-size:12.5px;color:var(--muted);margin:0;overflow-wrap:anywhere}
-.count-row2 .daily-stamp{flex:0 0 auto;white-space:nowrap}
-.map-btn{flex:0 0 auto;border:1px solid var(--red);background:var(--surface);color:var(--red);border-radius:999px;
-  padding:5px 9px;font-weight:800;font-size:12px;line-height:1.2;cursor:pointer;min-height:32px;white-space:nowrap}
-.daily-stamp{font-size:11.5px;color:var(--muted);margin:2px 0 0}
-.modal .daily-stamp{font-size:12.5px;font-weight:700;color:var(--muted);margin:0 0 10px}
+.count-row2{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:4px 10px;margin-top:0;min-width:0}
+.actions-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
+.count-line{min-width:0;font-size:13px;line-height:1.35;color:var(--muted);margin:0;overflow-wrap:anywhere}
+.count-row2 .updated-stamp{white-space:nowrap;text-align:right}
+.map-btn{width:100%;border:1px solid var(--red);background:var(--surface);color:var(--red);border-radius:12px;
+  padding:0 10px;font-weight:800;font-size:13px;line-height:1.2;cursor:pointer;height:44px;min-height:44px;white-space:nowrap}
+.updated-stamp{font-size:12px;line-height:1.35;color:var(--muted);margin:0}
+.modal .updated-stamp{font-size:12.5px;font-weight:700;color:var(--muted);margin:0 0 10px}
 .count-line strong{color:var(--ink)}
 .pill.city{background:var(--gold-soft);color:var(--gold)}
 .help-btn{flex:0 0 auto;width:32px;height:32px;min-height:32px;border-radius:50%;border:1px solid var(--line);
@@ -245,7 +243,7 @@ footer p{margin:0 0 6px}
 .app-head-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
 .app-head-actions .help-btn{width:36px;height:36px;min-height:36px}
 @media(max-width:480px){.app-head{padding:10px 0 8px;gap:9px}.app-logo{width:42px;height:42px;border-radius:11px}.app-head h1{font-size:21px}}
-.add-btn{flex:0 0 auto;border-radius:999px;font-weight:800;font-size:12px;line-height:1.2;cursor:pointer;min-height:32px;padding:5px 9px;white-space:nowrap}
+.add-btn{width:100%;border-radius:12px;font-weight:800;font-size:13px;line-height:1.2;cursor:pointer;height:44px;min-height:44px;padding:0 10px;white-space:nowrap}
 .add-btn{border:1px solid var(--green);background:var(--green);color:#fff}
 .install-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-height:36px;padding:0;border-radius:999px;cursor:pointer;border:1px solid var(--gold);background:var(--gold-soft);color:var(--gold)}
 .install-btn svg{width:19px;height:19px;flex:0 0 auto}
@@ -327,16 +325,16 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
 
   <div class="controls" id="controls">
     <div class="toolbar">
-      <input class="search" id="search" type="search" placeholder="Search name, food, guide" aria-label="Search a restaurant name or guide">
+      <input class="search" id="search" type="search" placeholder="Search places" aria-label="Search a restaurant name or guide">
       <label class="sort" for="sort">
         <select id="sort" aria-label="Sort restaurants">
-          <option value="price-asc" selected>Cheapest first</option>
-          <option value="price-desc">Priciest first</option>
-          <option value="name-asc">Name A to Z</option>
-          <option value="name-desc">Name Z to A</option>
-          <option value="category">Guide, then price</option>
-          <option value="score-desc">Google score, highest first</option>
-          <option value="nearest">Nearest first</option>
+          <option value="price-asc" selected>Cheapest</option>
+          <option value="price-desc">Priciest</option>
+          <option value="name-asc">Name A–Z</option>
+          <option value="name-desc">Name Z–A</option>
+          <option value="category">Guide + price</option>
+          <option value="score-desc">Google score</option>
+          <option value="nearest">Nearest</option>
         </select>
       </label>
     </div>
@@ -370,12 +368,14 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
         <input type="range" id="priceRange" min="0" max="4" step="1" value="4" aria-label="Maximum price per person">
         <div class="price-ticks" aria-hidden="true"><span>฿500</span><span>฿1k</span><span>฿2k</span><span>฿4k</span><span>฿4k+</span></div>
       </div>
-      <button type="button" class="filter-btn" id="filterBtn" aria-expanded="false" aria-controls="chips">Filters: All places ▾</button>
+      <button type="button" class="filter-btn" id="filterBtn" aria-expanded="false" aria-controls="chips" aria-label="Filters: All places">Filters ▾</button>
     </div>
     <div class="chips" id="chips" role="group" aria-label="Filter options" hidden></div>
     <div class="count-row2">
       <p class="count-line" id="count" aria-live="polite"></p>
-      <p class="daily-stamp">Daily check 30 Dec 2026</p>
+      <p class="updated-stamp">Updated 30 Dec 2026</p>
+    </div>
+    <div class="actions-row">
       <button type="button" class="map-btn" id="mapBtn">View on map</button>
       <button type="button" class="add-btn" id="addPlaceBtn">+ Add your place</button>
     </div>
@@ -400,7 +400,7 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
     <p><strong>Other cities, checked over the cap and left off, 29 Dec 2026:</strong> Chiang Mai: Belen by Paulo Airaudo, the city only Michelin star, ฿5,500++. Phuket and Phang Nga: Aulis ฿7,500++, The Smokaccia Laboratory ฿5,500++, PRU dinner ฿7,500++ (lunch qualifies), Omemo tasting routes over cap (a la carte qualifies). Koh Samui has no Michelin starred place in 2027. Places dropped for no verified price are named in the research notes, not guessed onto the list.</p>
     <p><strong>Sources:</strong> Michelin Guide Thailand 2027, Asia's 50 Best, BK Magazine, Tatler, Koktail, La Liste, OAD, LINE MAN Wongnai Users' Choice, GrabThumbsUp, Time Out and local city guides, named on each card. Bangkok prices checked 28 Dec 2026, other cities 29 Dec 2026, each from the source link on its card. Michelin 2027 star labels audited 29 Dec 2026: Mia and Blue by Alain Ducasse are two stars, the seven new Bangkok one-stars are all on this list, and R-Haan is one star and over the cap.</p>
     <p><strong>Google scores:</strong> checked 28 to 30 Dec 2026 from web sources citing Google where found; review counts are approximate and scores move over time. * means unverified. No score on a card means not found.</p>
-    <p><strong>Near me and Open now:</strong> Near me uses your device location in this tab only, straight-line distance, and switches to the nearest listed city within 100km, saying which city results are from. Open now uses Thailand time, whatever timezone your phone is in. Opening hours are now found for all 159 places, checked 28 to 29 Dec 2026, with conflict notes in Details where sources disagree. Five places still have coordinates not found and stay out of Near me. View on map pins only the currently filtered places, counts and names any without checked coordinates, and never asks for location on its own. Daily check 30 Dec 2026: no new guide entry, permanent closure or new qualifying place found; 23 Bangkok places rechecked, with price corrections for Blue by Alain Ducasse, Liana, AKKEE and Haoma, and New Year notes on the cards flagged Note.</p>
+    <p><strong>Near me and Open now:</strong> Near me uses your device location in this tab only, straight-line distance, and switches to the nearest listed city within 100km, saying which city results are from. Open now uses Thailand time, whatever timezone your phone is in. Opening hours are now found for all 159 places, checked 28 to 29 Dec 2026, with conflict notes in Details where sources disagree. Five places still have coordinates not found and stay out of Near me. View on map pins only the currently filtered places, counts and names any without checked coordinates, and never asks for location on its own. Updated 30 Dec 2026: no new guide entry, permanent closure or new qualifying place found; 23 Bangkok places rechecked, with price corrections for Blue by Alain Ducasse, Liana, AKKEE and Haoma, and New Year notes on the cards flagged Note.</p>
     <p><strong>Instagram:</strong> official handles checked 28 to 29 Dec 2026 where found. No Instagram button means no official account found (not found), stated in Details. That includes Rung Rueang, Charoen Saeng Silom, Som Tam Jay So and Sushi Masato in Bangkok. Took Lae Dee links to its parent, Foodland Supermarket. Some Samui handles are the resort account, as no separate restaurant handle was found.</p>
     <p><strong>Menus:</strong> checked 28 to 30 Dec 2026. "Menu ฿" means the linked menu shows prices: official menu first choice, then booking page, then a menu site. Plain "Menu" means no food prices shown. No Menu button means no menu link found (not found), stated in Details. Some official menus are the dinner menu, priced above the lunch figure on the card; Details says so where that applies. The Source link for each price is in Details.</p>
     <p>Prices change. Treat every figure as indicative and confirm at booking, in particular where a card is flagged as unverified or conflicting.</p>
@@ -661,8 +661,8 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
   <div class="modal" id="logicDialog" role="dialog" aria-modal="true" aria-labelledby="logicTitle">
     <button type="button" class="close-x" id="logicClose" aria-label="Close">✕</button>
     <h2 id="logicTitle">How this list works</h2>
-    <p>159 places across Thailand where you can eat lunch or dinner for ฿5,000 per person or less, checked 28 to 29 Dec 2026, with a daily check on 30 Dec 2026. Pick your city at the top: Bangkok 69, Chiang Mai 15, Phuket 14, Koh Samui 14, Pattaya 7, Krabi 6, Ayutthaya 6, Hua Hin 6, Khon Kaen 6, Korat 6, Udon Thani 5, Khao Lak 5, or All Thailand. Tap the <strong>?</strong> button any time to read this again.</p>
-    <p class="daily-stamp">Daily check 30 Dec 2026</p>
+    <p>159 places across Thailand where you can eat lunch or dinner for ฿5,000 per person or less, checked 28 to 29 Dec 2026, updated 30 Dec 2026. Pick your city at the top: Bangkok 69, Chiang Mai 15, Phuket 14, Koh Samui 14, Pattaya 7, Krabi 6, Ayutthaya 6, Hua Hin 6, Khon Kaen 6, Korat 6, Udon Thani 5, Khao Lak 5, or All Thailand. Tap the <strong>?</strong> button any time to read this again.</p>
+    <p class="updated-stamp">Updated 30 Dec 2026</p>
     <h3>Who gets on the list</h3>
     <ul>
       <li><strong>Michelin starred:</strong> 37 starred places from the Michelin Guide Thailand 2027, 34 in Bangkok and 3 in Phuket. Chiang Mai has one star, Belen, and it is over the cap, so it is left off. Koh Samui and the other cities here have no starred places in 2027. Bib Gourmand and Selected places are labelled as such and sit under Other guides or Casual local.</li>
@@ -896,7 +896,7 @@ var selectedCity = "Bangkok";
 var CITY_CENTRES = {"Bangkok":[13.7563,100.5018],"Chiang Mai":[18.7883,98.9853],"Phuket":[7.8804,98.3923],"Koh Samui":[9.512,100.0136],"Krabi":[8.0863,98.9063],"Ayutthaya":[14.3692,100.5877],"Pattaya":[12.9236,100.8825],"Hua Hin":[12.5684,99.9577],"Khao Lak":[8.6426,98.2469],"Khon Kaen":[16.4322,102.8236],"Udon Thani":[17.4138,102.7872],"Korat":[14.9799,102.0978]};
 var nearCityMsg = "";
 var sortMode = "price-asc";
-var SORT_LABEL = {"price-asc":"Cheapest first","price-desc":"Priciest first","name-asc":"Name A to Z","name-desc":"Name Z to A","category":"Guide, then price","score-desc":"Google score, highest first","nearest":"Nearest first"};
+var SORT_LABEL = {"price-asc":"Cheapest","price-desc":"Priciest","name-asc":"Name A–Z","name-desc":"Name Z–A","category":"Guide + price","score-desc":"Google score","nearest":"Nearest"};
 /* Saved places persist on this device. Guide cards use their checked-list
    slug id, My places and Shared recommendations use their user- row id.
    Only ids are stored, never a second copy of the place. */
@@ -1895,9 +1895,12 @@ function render(){
   document.getElementById("priceVal").textContent = PRICE_LABELS[priceIdx];
   var activeLabels = FILTERS.filter(function(f){ return activeFilters.indexOf(f[0])>-1; })
     .map(function(f){ return f[1]; });
-  document.getElementById("filterBtn").textContent =
-    "Filters: "+(activeLabels.length ? activeLabels.join(" + ") : "All places")+
+  var filterBtn=document.getElementById("filterBtn");
+  filterBtn.textContent =
+    "Filters"+(activeLabels.length ? " ("+activeLabels.length+")" : "")+
     (document.getElementById("chips").hidden?" \u25be":" \u25b4");
+  filterBtn.setAttribute("aria-label",
+    "Filters: "+(activeLabels.length ? activeLabels.join(" + ") : "All places"));
   document.getElementById("nearInfo").textContent =
     (nearOn && userPos && userPos.acc) ? "GPS ±"+Math.round(userPos.acc)+"m" : "";
   var status=document.getElementById("nearStatus");
@@ -1919,10 +1922,9 @@ function render(){
   var label = FILTERS.filter(function(f){ return activeFilters.indexOf(f[0])>-1; }).map(function(f){ return f[1]; }).join(" + ") || "All places";
   var bits=[selectedCity==="all"?"All Thailand":esc(selectedCity)];
   if(maxPrice<5000) bits.push("up to \u0e3f"+fmt(maxPrice));
-  if(activeFilters.length || (!nearOn && !openNowOn)) bits.push(esc(label));
+  if(activeFilters.length) bits.push(esc(label));
   if(nearOn) bits.push("within "+(radius<1000?radius+"m":(radius/1000)+"km"));
   if(openNowOn) bits.push("open now");
-  if(!nearOn && !openNowOn) bits.push(SORT_LABEL[sortMode].toLowerCase());
   currentRows = rows.slice();
   document.getElementById("count").innerHTML =
     "<strong>"+rows.length+"</strong> place"+(rows.length===1?"":"s")+" · "+bits.join(" · ");
@@ -4943,7 +4945,7 @@ refreshInstallButton();
 /* Theme: system by default, visible toggle cycles System, Light,
    Dark and persists the choice on this device only. */
 var THEME_KEY="thailandEating.theme.v1";
-var APP_VERSION="2026-12-30-header-install-22";
+var APP_VERSION="2026-12-30-controls-grid-23";
 function storedTheme(){
   var value=storageGet(THEME_KEY,"system");
   return ["system","light","dark"].indexOf(value)>-1?value:"system";

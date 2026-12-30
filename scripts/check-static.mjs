@@ -210,7 +210,7 @@ else {
 }
 // 30 Dec 2026: Foursquare Open Source Places Thailand index.
 for (const needle of ["loadFsqShard", "fsqSearchResults", "Foursquare Thailand place index",
-  "places/NOTICE.txt", "header-install-22"]) {
+  "places/NOTICE.txt", "controls-grid-23"]) {
   if (!index.includes(needle)) fail(`index.html missing Foursquare index feature: ${needle}`);
 }
 for (const file of ["places/NOTICE.txt", "places/o.json", "places/t.json", "places/s.json",
@@ -244,6 +244,23 @@ else {
   const t = spawnSync("node", ["scripts/test-saved-places.mjs"], { encoding: "utf8" });
   process.stdout.write(t.stdout || "");
   if (t.status !== 0) fail(`saved places tests failed: ${(t.stderr || "").trim()}`);
+}
+// 30 Dec 2026: controls grid clean-up at 412px. Search/sort, city/Near/
+// Open, price/Filters and Map/Add share fixed grid columns and 44px
+// heights, labels are short, and the stamp reads Updated with the date.
+for (const needle of [
+  ".toolbar{display:grid;grid-template-columns:minmax(0,1fr) 132px",
+  ".city-row{display:grid;grid-template-columns:minmax(0,1.45fr) repeat(2,minmax(0,1fr))",
+  ".price-row{display:grid;grid-template-columns:minmax(0,1fr) 112px",
+  ".actions-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))",
+  'placeholder="Search places"', ">Cheapest</option>",
+  'class="updated-stamp">Updated 30 Dec 2026</p>',
+  'filterBtn.setAttribute("aria-label"'
+]) {
+  if (!index.includes(needle)) fail(`controls grid clean-up missing: ${needle}`);
+}
+if (index.includes("Daily check") || index.includes("daily-stamp")) {
+  fail("old Daily check stamp still present");
 }
 if (failures.length) {
   for (const f of failures) console.error(`FAIL: ${f}`);
