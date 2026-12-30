@@ -118,8 +118,8 @@ footer p{margin:0 0 6px}
 .price-val{font-size:13px;font-weight:800;white-space:nowrap}
 .price-slider input[type="range"]{width:100%;min-width:0;height:32px;min-height:32px;margin:0;accent-color:var(--red);cursor:pointer}
 .price-ticks{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--muted);margin-top:-4px}
-.filter-btn{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;
-  padding:6px 10px;font-weight:800;font-size:12.5px;line-height:1.2;cursor:pointer;min-height:36px;white-space:nowrap;margin-top:14px}
+.filter-btn{flex:0 1 auto;max-width:46%;overflow-wrap:anywhere;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;
+  padding:6px 10px;font-weight:800;font-size:12.5px;line-height:1.2;cursor:pointer;min-height:36px;margin-top:14px}
 .filter-btn[aria-expanded="true"]{background:var(--red);border-color:var(--red);color:#fff}
 @media (prefers-color-scheme:dark){.filter-btn[aria-expanded="true"]{background:#c92f36;border-color:#c92f36}}
 .chips[hidden]{display:none}
@@ -324,7 +324,7 @@ footer p{margin:0 0 6px}
     </ul>
     <h3>Finding a place</h3>
     <ul>
-      <li>Pick a city first, then search by name, food or guide, open Filters for Michelin starred, Other guides, Casual local, Lunch, Dinner, Open weekends, Open daily, Top picks or Saved places, and sort by price, name, guide or Google score. Saved places shows saved places from every city.</li>
+      <li>Pick a city first, then search by name, food or guide, open Filters and pick any combination: guide types combine (Michelin starred plus Casual local shows both), Lunch plus Dinner shows either, and Open weekends, Open daily, Top picks and Saved places each narrow the list further. All places clears the filters. and sort by price, name, guide or Google score. Saved places shows saved places from every city.</li>
       <li><strong>Google scores</strong> were checked 28 to 29 Dec 2026 where found and move over time. Review counts are approximate, * means unverified, and no score means not found.</li>
       <li><strong>Near me</strong> picks the nearest city on this list to you and shows its places within 500m by default, with 1km, 2km and 5km options. It tells you which city results are from. Distances are straight-line, 5 places still have coordinates not found and are left out of Near me, and your location stays in this tab.</li>
       <li><strong>Open now</strong> uses Thailand time, whatever timezone your phone is in, and handles lunch breaks and closed days. Opening hours are now found for all 159 places, with conflict notes in Details where sources disagree.</li>
@@ -510,7 +510,7 @@ var CAT_LABEL = {michelin:"Michelin starred", other:"Other guides", everyday:"Ca
 var PRICE_STOPS = [500,1000,2000,4000,5000];
 var PRICE_LABELS = ["Up to \u0e3f500","Up to \u0e3f1,000","Up to \u0e3f2,000","Up to \u0e3f4,000","\u0e3f4,000+"];
 var MEAL_LABEL = {lunch:"Lunch", dinner:"Dinner only", both:"Lunch and dinner"};
-var activeFilter = "all";
+var activeFilters = []; /* multi-select, empty means all places */
 var selectedCity = "Bangkok";
 var CITY_CENTRES = {"Bangkok":[13.7563,100.5018],"Chiang Mai":[18.7883,98.9853],"Phuket":[7.8804,98.3923],"Koh Samui":[9.512,100.0136],"Krabi":[8.0863,98.9063],"Ayutthaya":[14.3692,100.5877],"Pattaya":[12.9236,100.8825],"Hua Hin":[12.5684,99.9577],"Khao Lak":[8.6426,98.2469],"Khon Kaen":[16.4322,102.8236],"Udon Thani":[17.4138,102.7872],"Korat":[14.9799,102.0978]};
 var nearCityMsg = "";
@@ -1240,21 +1240,24 @@ function datedClosed(r,now){
   return d>=20261231 && d<=20270107;
 }
 function matches(r,q,now){
-  if(activeFilter!=="shortlist" && selectedCity!=="all" && r.city!==selectedCity) return false;
+  var savedOnly = activeFilters.indexOf("shortlist")>-1;
+  if(!savedOnly && selectedCity!=="all" && r.city!==selectedCity) return false;
   if(r[4]>maxPrice) return false;
   if(q && (r[0]+" "+r[2]+" "+r.cuisine+" "+CAT_LABEL[r[1]]+" "+(r.ig||"")+" "+r.city).toLowerCase().indexOf(q)===-1) return false;
   if(openNowOn && (r.maybeClosed || datedClosed(r,now) || !r.hours || !openState(r.hours,now).open)) return false;
   if(nearOn && userPos && (r.dist==null || r.dist>radius)) return false;
-  switch(activeFilter){
-    case "all": return true;
-    case "michelin": case "other": case "everyday": return r[1]===activeFilter;
-    case "lunch": return r[3]==="lunch" || r[3]==="both";
-    case "dinner": return r[3]==="dinner" || r[3]==="both";
-    case "weekend": return r[9].indexOf("weekend")>-1;
-    case "daily": return r[9].indexOf("daily")>-1;
-    case "pick": return r[9].indexOf("pick")>-1;
-    case "shortlist": return !!shortlist[r.id];
-  }
+  /* Combinations: guide types combine as OR, meals as OR, and each
+     extra requirement (weekends, daily, top picks, saved) must also
+     hold. Example: Michelin starred + Casual local + Lunch + Open
+     weekends = starred or casual, serving lunch, open weekends. */
+  var guides = activeFilters.filter(function(f){ return f==="michelin"||f==="other"||f==="everyday"; });
+  if(guides.length && guides.indexOf(r[1])===-1) return false;
+  var meals = activeFilters.filter(function(f){ return f==="lunch"||f==="dinner"; });
+  if(meals.length && !(r[3]==="both" || meals.indexOf(r[3])>-1)) return false;
+  if(activeFilters.indexOf("weekend")>-1 && r[9].indexOf("weekend")===-1) return false;
+  if(activeFilters.indexOf("daily")>-1 && r[9].indexOf("daily")===-1) return false;
+  if(activeFilters.indexOf("pick")>-1 && r[9].indexOf("pick")===-1) return false;
+  if(savedOnly && !shortlist[r.id]) return false;
   return true;
 }
 function renderChips(){
@@ -1262,7 +1265,7 @@ function renderChips(){
     var label = f[1];
     if(f[0]==="all") label="All places "+DATA.filter(function(r){return selectedCity==="all"||r.city===selectedCity;}).length;
     if(f[0]==="shortlist"){ var n=Object.keys(shortlist).length; label="Saved places"+(n?" ("+n+")":""); }
-    return '<button type="button" class="chip" data-filter="'+f[0]+'" aria-pressed="'+(activeFilter===f[0])+'">'+esc(label)+"</button>";
+    return '<button type="button" class="chip" data-filter="'+f[0]+'" aria-pressed="'+(f[0]==='all' ? activeFilters.length===0 : activeFilters.indexOf(f[0])>-1)+'">'+esc(label)+"</button>";
   }).join("");
 }
 function render(){
@@ -1288,9 +1291,11 @@ function render(){
   if(+priceRange.value!==priceIdx) priceRange.value=priceIdx;
   priceRange.setAttribute("aria-valuetext", PRICE_LABELS[priceIdx]+" per person");
   document.getElementById("priceVal").textContent = PRICE_LABELS[priceIdx];
-  var activeLabel = FILTERS.filter(function(f){return f[0]===activeFilter;})[0][1];
+  var activeLabels = FILTERS.filter(function(f){ return activeFilters.indexOf(f[0])>-1; })
+    .map(function(f){ return f[1]; });
   document.getElementById("filterBtn").textContent =
-    "Filters: "+activeLabel+(document.getElementById("chips").hidden?" \u25be":" \u25b4");
+    "Filters: "+(activeLabels.length ? activeLabels.join(" + ") : "All places")+
+    (document.getElementById("chips").hidden?" \u25be":" \u25b4");
   document.getElementById("nearInfo").textContent =
     (nearOn && userPos && userPos.acc) ? "GPS ±"+Math.round(userPos.acc)+"m" : "";
   var status=document.getElementById("nearStatus");
@@ -1309,10 +1314,10 @@ function render(){
       default: return a[4]-b[4] || a[0].localeCompare(b[0]);
     }
   });
-  var label = FILTERS.filter(function(f){return f[0]===activeFilter;})[0][1];
+  var label = FILTERS.filter(function(f){ return activeFilters.indexOf(f[0])>-1; }).map(function(f){ return f[1]; }).join(" + ") || "All places";
   var bits=[selectedCity==="all"?"All Thailand":esc(selectedCity)];
   if(maxPrice<5000) bits.push("up to \u0e3f"+fmt(maxPrice));
-  if(activeFilter!=="all" || (!nearOn && !openNowOn)) bits.push(esc(label));
+  if(activeFilters.length || (!nearOn && !openNowOn)) bits.push(esc(label));
   if(nearOn) bits.push("within "+(radius<1000?radius+"m":(radius/1000)+"km"));
   if(openNowOn) bits.push("open now");
   if(!nearOn && !openNowOn) bits.push(SORT_LABEL[sortMode].toLowerCase());
@@ -1336,12 +1341,12 @@ function render(){
       wider='<div class="wider"><button type="button" id="resetBtn">Show Bangkok list</button></div>';
     } else {
       msg="No places match. "+
-        (activeFilter==="shortlist" ? "Tap \"☆ Save\" on a card first." : "Try a different search or filter.");
+        (activeFilters.indexOf("shortlist")>-1 ? "Tap \"☆ Save\" on a card first." : "Try a different search or filter.");
       wider='<div class="wider"><button type="button" id="resetBtn">Show Bangkok list</button></div>';
     }
     list.innerHTML = '<div class="empty"><p style="margin:0">'+msg+"</p>"+wider+"</div>";
     document.getElementById("resetBtn").addEventListener("click",function(){
-      activeFilter="all"; openNowOn=false; nearOn=false; nearError=""; nearCityMsg=""; maxPrice=5000; selectedCity="Bangkok"; document.getElementById("city").value="Bangkok";
+      activeFilters=[]; openNowOn=false; nearOn=false; nearError=""; nearCityMsg=""; maxPrice=5000; selectedCity="Bangkok"; document.getElementById("city").value="Bangkok";
       if(sortMode==="nearest"){ sortMode="price-asc"; document.getElementById("sort").value=sortMode; }
       document.getElementById("search").value=""; render();
     });
@@ -1463,7 +1468,11 @@ document.addEventListener("click",function(e){
   var rad = e.target.closest("[data-radius]");
   if(rad){ radius=+rad.getAttribute("data-radius"); render(); return; }
   var chip = e.target.closest("[data-filter]");
-  if(chip){ activeFilter=chip.getAttribute("data-filter"); document.getElementById("chips").hidden=true; document.getElementById("filterBtn").setAttribute("aria-expanded","false"); render(); document.getElementById("filterBtn").focus({preventScroll:true}); return; }
+  if(chip){ var cf=chip.getAttribute("data-filter");
+    if(cf==="all") activeFilters=[];
+    else if(activeFilters.indexOf(cf)>-1) activeFilters=activeFilters.filter(function(f){ return f!==cf; });
+    else activeFilters.push(cf);
+    render(); return; }
   var dt = e.target.closest("[data-details]");
   if(dt){ var did=dt.getAttribute("data-details"); if(expanded[did]) delete expanded[did]; else expanded[did]=true; render(); return; }
   var sl = e.target.closest("[data-shortlist]");
@@ -1541,7 +1550,7 @@ function openMap(){
   mapScrollY=window.scrollY;
   var token=++mapToken;
   document.getElementById("mapTitle").textContent="Map: "+rows.length+" place"+(rows.length===1?"":"s")+
-    (activeFilter==="shortlist" ? " in your saved places"
+    (activeFilters.indexOf("shortlist")>-1 ? " in your saved places"
       : selectedCity==="all" ? " across Thailand" : " in "+selectedCity);
   var note="<strong>"+esc(document.getElementById("count").textContent)+".</strong> "+
     pinned.length+" of "+rows.length+" have checked coordinates.";

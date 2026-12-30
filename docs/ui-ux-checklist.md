@@ -5,6 +5,10 @@ commits without it.
 
 ## This change
 
+- Date: 2026-12-30 multi-select filters
+- Commit scope: Filters pills toggle multiple selections, menu stays open, All places clears. Logic: guide types OR, Lunch/Dinner OR, Open weekends/Open daily/Top picks/Saved places each must also hold. Count line and Filters button name the combination.
+- Evidence: gate, then live 412px light and dark combination step-through recorded by parent.
+
 - Date: 2026-12-30 price slider and plain filter names
 - Commit scope: stepped Max price per person slider 500, 1,000, 2,000, 4,000, 4,000+ (top stop keeps the 5,000 cap logic); Filters pill in the same row expands the filter pills and collapses on choice; names now All places, Michelin starred, Other guides, Casual local, Lunch, Dinner, Open weekends, Open daily, Top picks, Saved places. Filter logic and counts unchanged apart from the 3,500 stop becoming 4,000 as requested.
 - Evidence: gate, then live Pages 412px light and dark slider, Filters expand/collapse and card step-through recorded by parent after push.
