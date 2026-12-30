@@ -111,12 +111,18 @@ a.act{color:var(--red)}
 .section-note{font-size:14px;color:var(--muted);margin:34px 0 0}
 footer{overflow-wrap:anywhere;margin-top:36px;border-top:1px solid var(--line);padding-top:16px;font-size:13.5px;color:var(--muted)}
 footer p{margin:0 0 6px}
-.price-row{display:flex;align-items:center;gap:5px;margin-top:6px;min-width:0}
+.price-row{display:flex;align-items:flex-start;gap:8px;margin-top:6px;min-width:0}
+.price-slider{flex:1 1 auto;min-width:0}
+.price-head{display:flex;align-items:baseline;gap:6px;min-width:0}
 .price-row .plabel{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
-.pchip{flex:1 1 0;min-width:0;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;
-  padding:4px 2px;font-weight:700;font-size:12px;cursor:pointer;min-height:30px;white-space:nowrap}
-.pchip[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
-@media (prefers-color-scheme:dark){.pchip[aria-pressed="true"]{background:#c92f36;border-color:#c92f36}}
+.price-val{font-size:13px;font-weight:800;white-space:nowrap}
+.price-slider input[type="range"]{width:100%;min-width:0;height:32px;min-height:32px;margin:0;accent-color:var(--red);cursor:pointer}
+.price-ticks{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--muted);margin-top:-4px}
+.filter-btn{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;
+  padding:6px 10px;font-weight:800;font-size:12.5px;line-height:1.2;cursor:pointer;min-height:36px;white-space:nowrap;margin-top:14px}
+.filter-btn[aria-expanded="true"]{background:var(--red);border-color:var(--red);color:#fff}
+@media (prefers-color-scheme:dark){.filter-btn[aria-expanded="true"]{background:#c92f36;border-color:#c92f36}}
+.chips[hidden]{display:none}
 .city-row{display:flex;align-items:center;gap:6px;margin-top:6px;min-width:0}
 .city-main{display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0}
 .city-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto;min-width:0}
@@ -234,15 +240,15 @@ footer p{margin:0 0 6px}
       <button type="button" class="help-btn" id="helpBtn" aria-label="How this list works">?</button>
       </div>
     </div>
-    <div class="price-row" role="group" aria-label="Maximum price per person">
-      <span class="plabel">Max price</span>
-      <button type="button" class="pchip" data-maxprice="500" aria-pressed="false">฿500</button>
-      <button type="button" class="pchip" data-maxprice="1000" aria-pressed="false">฿1,000</button>
-      <button type="button" class="pchip" data-maxprice="2000" aria-pressed="false">฿2,000</button>
-      <button type="button" class="pchip" data-maxprice="3500" aria-pressed="false">฿3,500</button>
-      <button type="button" class="pchip" data-maxprice="5000" aria-pressed="true">฿5,000</button>
+    <div class="price-row">
+      <div class="price-slider">
+        <div class="price-head"><label class="plabel" for="priceRange">Max price per person</label><span class="price-val" id="priceVal">฿4,000+</span></div>
+        <input type="range" id="priceRange" min="0" max="4" step="1" value="4" aria-label="Maximum price per person">
+        <div class="price-ticks" aria-hidden="true"><span>฿500</span><span>฿1,000</span><span>฿2,000</span><span>฿4,000</span><span>฿4,000+</span></div>
+      </div>
+      <button type="button" class="filter-btn" id="filterBtn" aria-expanded="false" aria-controls="chips">Filters: All places ▾</button>
     </div>
-    <div class="chips" id="chips" role="group" aria-label="Filters"></div>
+    <div class="chips" id="chips" role="group" aria-label="Filter options" hidden></div>
     <div class="count-row2">
       <p class="count-line" id="count" aria-live="polite"></p>
       <p class="daily-stamp">Daily check 30 Dec 2026</p>
@@ -261,7 +267,7 @@ footer p{margin:0 0 6px}
 
   <main class="list" id="list" aria-label="Restaurant list"></main>
 
-  <p class="section-note"><strong>Shortlist:</strong> tap "☆ Save" on any card, then use the Shortlist filter to see just those places. The shortlist lives in this tab only and clears when you close it.</p>
+  <p class="section-note"><strong>Saved places:</strong> tap "☆ Save" on any card, then open Filters and choose Saved places to see just those places. Saved places live in this tab only and clears when you close it.</p>
 
   <footer>
     <p><strong>Checked over the cap and left off:</strong> the other Michelin starred places in Bangkok and nearby provinces, cheapest route checked 28 to 29 Dec 2026: Gaa ฿5,200++ festive lunch to 31 Dec, otherwise ฿6,200++; GOAT about ฿5,200++ (unverified); Wana Yook ฿5,500++; INDDEE ฿5,800++; Sushi Saito ฿5,800++; Sühring ฿5,800++ to ฿9,800++ (sources conflict); Baan Tepa ฿6,800++; Chef’s Table ฿6,800++; Nusara ฿6,990++; R-Haan ฿6,999++ (one star in the 2027 guide, down from two); Potong ฿7,800++; Mezzaluna ฿8,000++; Sorn ฿8,800++; Gaggan ฿16,000 net. Also left off: Chai Jia Chai ฿5,800++; Ore ฿6,290++ (status unverified); Gaggan at Louis Vuitton lunch ฿6,000++ in Oct 2024, current price unverified. Terroir is closed.</p>
@@ -273,7 +279,7 @@ footer p{margin:0 0 6px}
     <p><strong>Menus:</strong> checked 28 to 30 Dec 2026. "Menu ฿" means the linked menu shows prices: official menu first choice, then booking page, then a menu site. Plain "Menu" means no food prices shown. No Menu button means no menu link found (not found), stated in Details. Some official menus are the dinner menu, priced above the lunch figure on the card; Details says so where that applies. The Source link for each price is in Details.</p>
     <p>Prices change. Treat every figure as indicative and confirm at booking, in particular where a card is flagged as unverified or conflicting.</p>
     <p><strong>Who runs this list:</strong> The Slow Travel Planner, ABN 83 769 682 696. Corrections and removal requests: <a href="mailto:admin@theslowtravelplanner.com">admin@theslowtravelplanner.com</a>. Full detail: <a href="legal.html">privacy and terms</a>.</p>
-    <p><strong>Privacy:</strong> no account, form, cookies, analytics or advertising trackers on this page, and no web storage. Your shortlist and any location you allow for Near me stay in this tab and are not sent to the operator. This list is hosted on GitHub Pages and fonts load from Google Fonts, so those hosts see connection details such as your IP address. Card background photos load faded from the photo source named in each card Details, so that host sees connection details such as your IP address. Menu, map and Instagram buttons open those sites, which have their own privacy terms. Guide names and scores belong to their owners and are shown with a source link, not as an endorsement.</p>
+    <p><strong>Privacy:</strong> no account, form, cookies, analytics or advertising trackers on this page, and no web storage. Your saved places and any location you allow for Near me stay in this tab and are not sent to the operator. This list is hosted on GitHub Pages and fonts load from Google Fonts, so those hosts see connection details such as your IP address. Card background photos load faded from the photo source named in each card Details, so that host sees connection details such as your IP address. Menu, map and Instagram buttons open those sites, which have their own privacy terms. Guide names and scores belong to their owners and are shown with a source link, not as an endorsement.</p>
   </footer>
 </div>
 
@@ -304,26 +310,26 @@ footer p{margin:0 0 6px}
     <p class="daily-stamp">Daily check 30 Dec 2026</p>
     <h3>Who gets on the list</h3>
     <ul>
-      <li><strong>Michelin starred:</strong> 37 starred places from the Michelin Guide Thailand 2027, 34 in Bangkok and 3 in Phuket. Chiang Mai has one star, Belen, and it is over the cap, so it is left off. Koh Samui and the other cities here have no starred places in 2027. Bib Gourmand and Selected places are labelled as such and sit under Other guides or Everyday.</li>
+      <li><strong>Michelin starred:</strong> 37 starred places from the Michelin Guide Thailand 2027, 34 in Bangkok and 3 in Phuket. Chiang Mai has one star, Belen, and it is over the cap, so it is left off. Koh Samui and the other cities here have no starred places in 2027. Bib Gourmand and Selected places are labelled as such and sit under Other guides or Casual local.</li>
       <li><strong>Other guides:</strong> places from Asia's 50 Best, BK Magazine, Tatler, Koktail, La Liste, OAD and local city guides. The guide is named on every card. Not just Michelin: local guide options are in every city.</li>
-      <li><strong>Everyday:</strong> well-regarded everyday places from LINE MAN Wongnai Users' Choice, GrabThumbsUp, Time Out and local lists, in every city.</li>
+      <li><strong>Casual local:</strong> well-regarded casual local places from LINE MAN Wongnai Users' Choice, GrabThumbsUp, Time Out and local lists, in every city.</li>
     </ul>
     <p>A place only qualifies if its cheapest proper lunch or dinner route, such as a set menu or a typical a la carte meal, comes in at ฿5,000 or under. Starred places whose cheapest meal is over the cap are left off, and the footer names them.</p>
     <h3>Prices</h3>
     <ul>
       <li>Prices are per person, food only, before drinks.</li>
       <li><strong>++</strong> means add about 17.7% for service charge and VAT. A ฿5,000++ menu is about ฿5,885 on the bill. Details on each card shows the with-++ figure.</li>
-      <li>The <strong>Max price</strong> selector filters on the menu price before ++, using the cheapest qualifying route. So a place shown as "฿400 to ฿1,400" still appears at a ฿1,000 cap, because you can eat there for under ฿1,000.</li>
+      <li>The <strong>Max price per person</strong> slider (฿500, ฿1,000, ฿2,000, ฿4,000, ฿4,000+) filters on the menu price before ++, using the cheapest qualifying route. So a place shown as "฿400 to ฿1,400" still appears at a ฿1,000 cap, because you can eat there for under ฿1,000.</li>
       <li>Some linked menus are the dinner menu, priced above the lunch figure on the card. "Menu ฿" means the linked menu shows prices.</li>
     </ul>
     <h3>Finding a place</h3>
     <ul>
-      <li>Pick a city first, then search by name, food or guide, filter by guide type, lunch, dinner, weekend or daily, and sort by price, name, guide or Google score. Shortlist shows saved places from every city.</li>
+      <li>Pick a city first, then search by name, food or guide, open Filters for Michelin starred, Other guides, Casual local, Lunch, Dinner, Open weekends, Open daily, Top picks or Saved places, and sort by price, name, guide or Google score. Saved places shows saved places from every city.</li>
       <li><strong>Google scores</strong> were checked 28 to 29 Dec 2026 where found and move over time. Review counts are approximate, * means unverified, and no score means not found.</li>
       <li><strong>Near me</strong> picks the nearest city on this list to you and shows its places within 500m by default, with 1km, 2km and 5km options. It tells you which city results are from. Distances are straight-line, 5 places still have coordinates not found and are left out of Near me, and your location stays in this tab.</li>
       <li><strong>Open now</strong> uses Thailand time, whatever timezone your phone is in, and handles lunch breaks and closed days. Opening hours are now found for all 159 places, with conflict notes in Details where sources disagree.</li>
-      <li><strong>Shortlist:</strong> tap "☆ Save" on a card, then use the Shortlist filter. It lives in this tab only and clears when you close it.</li>
-      <li><strong>View on map</strong> pins only the places your current city, search, filters, max price, Open now, Near me radius or Shortlist already show. Places without checked coordinates are counted and named above the map, not pinned. Tap a pin for its name, price and city, then jump to its card. Your own position is pinned only when Near me is already on.</li>
+      <li><strong>Saved places:</strong> tap "☆ Save" on a card, then open Filters and choose Saved places. It lives in this tab only and clears when you close it.</li>
+      <li><strong>View on map</strong> pins only the places your current city, search, filters, max price, Open now, Near me radius or Saved places already show. Places without checked coordinates are counted and named above the map, not pinned. Tap a pin to open its card. Your own position is pinned only when Near me is already on.</li>
     </ul>
     <p>Prices and hours change, and festive menus can override normal prices. Treat every figure as indicative and confirm at booking, in particular where a card is flagged as unverified or conflicting. The Source link for each price is in Details.</p>
     <button type="button" class="got-it" id="logicGotIt">Got it, show me the food</button>
@@ -495,12 +501,14 @@ var DATA = [
 ];
 
 var FILTERS = [
- ["all","All"],["michelin","Michelin"],["other","Other"],["everyday","Everyday"],
+ ["all","All places"],["michelin","Michelin starred"],["other","Other guides"],["everyday","Casual local"],
  ["lunch","Lunch"],["dinner","Dinner"],
- ["weekend","Weekend"],["daily","Daily"],["pick","Top"],["shortlist","Shortlist"]
+ ["weekend","Open weekends"],["daily","Open daily"],["pick","Top picks"],["shortlist","Saved places"]
 ];
 var maxPrice = 5000;
-var CAT_LABEL = {michelin:"Michelin starred", other:"Other guides", everyday:"Everyday"};
+var CAT_LABEL = {michelin:"Michelin starred", other:"Other guides", everyday:"Casual local"};
+var PRICE_STOPS = [500,1000,2000,4000,5000];
+var PRICE_LABELS = ["Up to \u0e3f500","Up to \u0e3f1,000","Up to \u0e3f2,000","Up to \u0e3f4,000","\u0e3f4,000+"];
 var MEAL_LABEL = {lunch:"Lunch", dinner:"Dinner only", both:"Lunch and dinner"};
 var activeFilter = "all";
 var selectedCity = "Bangkok";
@@ -1252,8 +1260,8 @@ function matches(r,q,now){
 function renderChips(){
   document.getElementById("chips").innerHTML = FILTERS.map(function(f){
     var label = f[1];
-    if(f[0]==="all") label="All "+DATA.filter(function(r){return selectedCity==="all"||r.city===selectedCity;}).length;
-    if(f[0]==="shortlist"){ var n=Object.keys(shortlist).length; label="Shortlist"+(n?" ("+n+")":""); }
+    if(f[0]==="all") label="All places "+DATA.filter(function(r){return selectedCity==="all"||r.city===selectedCity;}).length;
+    if(f[0]==="shortlist"){ var n=Object.keys(shortlist).length; label="Saved places"+(n?" ("+n+")":""); }
     return '<button type="button" class="chip" data-filter="'+f[0]+'" aria-pressed="'+(activeFilter===f[0])+'">'+esc(label)+"</button>";
   }).join("");
 }
@@ -1275,9 +1283,14 @@ function render(){
   document.querySelectorAll("[data-radius]").forEach(function(b){
     b.setAttribute("aria-pressed", (+b.getAttribute("data-radius"))===radius);
   });
-  document.querySelectorAll("[data-maxprice]").forEach(function(b){
-    b.setAttribute("aria-pressed", (+b.getAttribute("data-maxprice"))===maxPrice);
-  });
+  var priceIdx = PRICE_STOPS.indexOf(maxPrice); if(priceIdx<0) priceIdx=PRICE_STOPS.length-1;
+  var priceRange=document.getElementById("priceRange");
+  if(+priceRange.value!==priceIdx) priceRange.value=priceIdx;
+  priceRange.setAttribute("aria-valuetext", PRICE_LABELS[priceIdx]+" per person");
+  document.getElementById("priceVal").textContent = PRICE_LABELS[priceIdx];
+  var activeLabel = FILTERS.filter(function(f){return f[0]===activeFilter;})[0][1];
+  document.getElementById("filterBtn").textContent =
+    "Filters: "+activeLabel+(document.getElementById("chips").hidden?" \u25be":" \u25b4");
   document.getElementById("nearInfo").textContent =
     (nearOn && userPos && userPos.acc) ? "GPS ±"+Math.round(userPos.acc)+"m" : "";
   var status=document.getElementById("nearStatus");
@@ -1298,7 +1311,7 @@ function render(){
   });
   var label = FILTERS.filter(function(f){return f[0]===activeFilter;})[0][1];
   var bits=[selectedCity==="all"?"All Thailand":esc(selectedCity)];
-  if(maxPrice<5000) bits.push("max \u0e3f"+fmt(maxPrice));
+  if(maxPrice<5000) bits.push("up to \u0e3f"+fmt(maxPrice));
   if(activeFilter!=="all" || (!nearOn && !openNowOn)) bits.push(esc(label));
   if(nearOn) bits.push("within "+(radius<1000?radius+"m":(radius/1000)+"km"));
   if(openNowOn) bits.push("open now");
@@ -1444,12 +1457,13 @@ document.getElementById("openBtn").addEventListener("click",function(){
   openNowOn=!openNowOn; render();
 });
 document.addEventListener("click",function(e){
-  var mp = e.target.closest("[data-maxprice]");
-  if(mp){ maxPrice=+mp.getAttribute("data-maxprice"); render(); return; }
+  var fb = e.target.closest("#filterBtn");
+  if(fb){ var chips=document.getElementById("chips"); chips.hidden=!chips.hidden;
+    fb.setAttribute("aria-expanded", String(!chips.hidden)); render(); return; }
   var rad = e.target.closest("[data-radius]");
   if(rad){ radius=+rad.getAttribute("data-radius"); render(); return; }
   var chip = e.target.closest("[data-filter]");
-  if(chip){ activeFilter=chip.getAttribute("data-filter"); render(); return; }
+  if(chip){ activeFilter=chip.getAttribute("data-filter"); document.getElementById("chips").hidden=true; document.getElementById("filterBtn").setAttribute("aria-expanded","false"); render(); document.getElementById("filterBtn").focus({preventScroll:true}); return; }
   var dt = e.target.closest("[data-details]");
   if(dt){ var did=dt.getAttribute("data-details"); if(expanded[did]) delete expanded[did]; else expanded[did]=true; render(); return; }
   var sl = e.target.closest("[data-shortlist]");
@@ -1458,6 +1472,7 @@ document.addEventListener("click",function(e){
 document.getElementById("city").addEventListener("change",function(e){ selectedCity=e.target.value; nearCityMsg=""; render(); window.scrollTo(0,0); });
 document.getElementById("search").addEventListener("input",render);
 document.getElementById("sort").addEventListener("change",function(e){ sortMode=e.target.value; render(); });
+document.getElementById("priceRange").addEventListener("input",function(e){ maxPrice=PRICE_STOPS[+e.target.value]; render(); });
 /* View on map: pins only the currently filtered rows. The Meta map runtime
    lives in assets/ and loads on first open, so a single-file export without
    the assets folder still works and shows the same filtered places as a
@@ -1526,7 +1541,7 @@ function openMap(){
   mapScrollY=window.scrollY;
   var token=++mapToken;
   document.getElementById("mapTitle").textContent="Map: "+rows.length+" place"+(rows.length===1?"":"s")+
-    (activeFilter==="shortlist" ? " on your shortlist"
+    (activeFilter==="shortlist" ? " in your saved places"
       : selectedCity==="all" ? " across Thailand" : " in "+selectedCity);
   var note="<strong>"+esc(document.getElementById("count").textContent)+".</strong> "+
     pinned.length+" of "+rows.length+" have checked coordinates.";

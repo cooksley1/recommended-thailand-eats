@@ -1,12 +1,12 @@
 # Thailand Eating Under ฿5,000
 
-159 restaurants across Thailand with lunch or dinner under 5,000 baht per person, food only, with a city selector and a maximum price selector. Bangkok checked 28 December 2026, other cities 29 December 2026, daily check 30 December 2026.
+159 restaurants across Thailand with lunch or dinner under 5,000 baht per person, food only, with a city selector, a stepped maximum price slider (฿500, ฿1,000, ฿2,000, ฿4,000, ฿4,000+) and an expandable Filters menu in the same row. Bangkok checked 28 December 2026, other cities 29 December 2026, daily check 30 December 2026.
 
 - Bangkok 69, Chiang Mai 15, Phuket 14, Koh Samui 14, Pattaya 7, Krabi 6, Ayutthaya 6, Hua Hin 6, Khon Kaen 6, Korat 6, Udon Thani 5, Khao Lak 5
 - Michelin starred, other guides and everyday places in every city, guide named on each card: Michelin Guide Thailand 2027, Asia's 50 Best, BK Magazine, Tatler, Koktail, La Liste, OAD, LINE MAN Wongnai Users' Choice, GrabThumbsUp, Time Out and local city guides
 - Chiang Mai's only Michelin star and other over-cap places are left off and named in the page footer
 
-Tapping a map pin opens that restaurant card with Details expanded. Each card has a faded background photo of the place where a plausible source was found (156 of 159, checked 30 Dec 2026), credit and removal route in Details, plain card where none was found or the photo fails to load. Each card shows cuisine, indicative price, Google score where found, opening hours where found, and links to Google Maps, Instagram and a menu with prices where found. Missing Instagram, menu, score or hours are marked not found, never invented. Filters cover city, guide type, lunch and dinner, price, weekend and daily. Sort by price, name, guide type or Google score. Near me picks the nearest listed city and shows places within 500m, 1km, 2km or 5km. Open now uses Thailand time.
+Tapping a map pin opens that restaurant card with Details expanded. Each card has a faded background photo of the place where a plausible source was found (156 of 159, checked 30 Dec 2026), credit and removal route in Details, plain card where none was found or the photo fails to load. Each card shows cuisine, indicative price, Google score where found, opening hours where found, and links to Google Maps, Instagram and a menu with prices where found. Missing Instagram, menu, score or hours are marked not found, never invented. Filters cover city, Michelin starred, Other guides, Casual local, Lunch, Dinner, Open weekends, Open daily, Top picks and Saved places. Sort by price, name, guide type or Google score. Near me picks the nearest listed city and shows places within 500m, 1km, 2km or 5km. Open now uses Thailand time.
 
 Prices are indicative, before drinks. ++ adds about 17.7% for service and VAT. Confirm prices, hours and booking before going, as menus and hours change.
 

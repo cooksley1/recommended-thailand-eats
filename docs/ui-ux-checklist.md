@@ -5,6 +5,10 @@ commits without it.
 
 ## This change
 
+- Date: 2026-12-30 price slider and plain filter names
+- Commit scope: stepped Max price per person slider 500, 1,000, 2,000, 4,000, 4,000+ (top stop keeps the 5,000 cap logic); Filters pill in the same row expands the filter pills and collapses on choice; names now All places, Michelin starred, Other guides, Casual local, Lunch, Dinner, Open weekends, Open daily, Top picks, Saved places. Filter logic and counts unchanged apart from the 3,500 stop becoming 4,000 as requested.
+- Evidence: gate, then live Pages 412px light and dark slider, Filters expand/collapse and card step-through recorded by parent after push.
+
 - Date: 2026-12-30 map pin opens card, faded background photo
 - Commit scope: pin tap closes map, expands and jumps to the restaurant card (fallback list same); card background photo faded under a surface gradient, lazy loaded, removed on error, credit and removal route in Details; footer and legal privacy updated for photo hosts. No new control groups.
 - Evidence: gate, then live Pages 412px light and dark pin/card step-through recorded by parent after push.
