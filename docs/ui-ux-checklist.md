@@ -114,3 +114,7 @@ Mark each pass, fail fixed, or unable to verify with interaction needed.
 ## Defects found and fixed this round
 
 Light gold pill text was 3.81:1 on the background and 3.52:1 on gold-soft. Token darkened to #856211, now 4.96:1 and 4.58:1. No focus-visible rule existed. Added a 3px outline. No operator, contact or correction route was shown. Added footer lines and legal page. No gate script existed. Installed the minimal gate above, with static checks for inline script parsing, operator detail, legal link, focus ring, gold token and control labels.
+
+- Date: 2026-12-30 remove per-card background photo credit comment
+- Commit scope: Details on guide, My places and Shared recommendation cards no longer show the "Background photo: photo source. Faded for readability. Removal requests" paragraph. Photo attribution and the removal route stay in the page footer and legal.html. Card source link, faded photo, fixed action row and share icon unchanged. No new control groups.
+- Evidence: gate with static guard against the per-card comment returning, then live 412px light and dark Details step-through recorded by parent after push.

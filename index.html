@@ -402,7 +402,7 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
     <p><strong>Menus:</strong> checked 28 to 30 Dec 2026. "Menu ฿" means the linked menu shows prices: official menu first choice, then booking page, then a menu site. Plain "Menu" means no food prices shown. No Menu button means no menu link found (not found), stated in Details. Some official menus are the dinner menu, priced above the lunch figure on the card; Details says so where that applies. The Source link for each price is in Details.</p>
     <p>Prices change. Treat every figure as indicative and confirm at booking, in particular where a card is flagged as unverified or conflicting.</p>
     <p><strong>Who runs this list:</strong> The Slow Travel Planner, ABN 83 769 682 696. Corrections and removal requests: <a href="mailto:admin@theslowtravelplanner.com">admin@theslowtravelplanner.com</a>. Full detail: <a href="legal.html">privacy and terms</a>.</p>
-    <p><strong>Privacy:</strong> no account, cookies, analytics or advertising trackers on this page. My places and Shared recommendations are stored in this browser on this device, not sent to the operator. Place search first checks a Foursquare Open Source Places index stored with this page on your device, then sends your search words to Photon, Nominatim and Overpass, all OpenStreetMap services, only when you search. Checked branch seeds are stored in the page. Place index data: Foursquare Labs, Apache License 2.0, see places/NOTICE.txt. Picking a match sends its OpenStreetMap place ID, name and coordinates to Overpass, Wikidata and Wikimedia Commons to fill card details. Estimates from the name are labelled on the card. A share link or code contains the place and comment in the link itself, so anyone with that link can read it. Your saved places are stored only in this browser on this device and are not sent to the operator. Any location you allow for Near me stays in this tab and is not sent to the operator. This list is hosted on GitHub Pages and fonts load from Google Fonts, so those hosts see connection details such as your IP address. Card background photos load faded from the photo source named in each card Details, so that host sees connection details such as your IP address. Menu, map and Instagram buttons open those sites, which have their own privacy terms. Guide names and scores belong to their owners and are shown with a source link, not as an endorsement.</p>
+    <p><strong>Privacy:</strong> no account, cookies, analytics or advertising trackers on this page. My places and Shared recommendations are stored in this browser on this device, not sent to the operator. Place search first checks a Foursquare Open Source Places index stored with this page on your device, then sends your search words to Photon, Nominatim and Overpass, all OpenStreetMap services, only when you search. Checked branch seeds are stored in the page. Place index data: Foursquare Labs, Apache License 2.0, see places/NOTICE.txt. Picking a match sends its OpenStreetMap place ID, name and coordinates to Overpass, Wikidata and Wikimedia Commons to fill card details. Estimates from the name are labelled on the card. A share link or code contains the place and comment in the link itself, so anyone with that link can read it. Your saved places are stored only in this browser on this device and are not sent to the operator. Any location you allow for Near me stays in this tab and is not sent to the operator. This list is hosted on GitHub Pages and fonts load from Google Fonts, so those hosts see connection details such as your IP address. Card background photos load faded from their photo hosts, so those hosts see connection details such as your IP address. Background photos belong to their owners and are shown faded for identification, not as an endorsement. Photo corrections and removal requests: admin@theslowtravelplanner.com. Menu, map and Instagram buttons open those sites, which have their own privacy terms. Guide names and scores belong to their owners and are shown with a source link, not as an endorsement.</p>
   </footer>
 </div>
 
@@ -2006,7 +2006,6 @@ function render(){
       ? '<p><strong>Menu:</strong> <a href="'+esc(r.menuUrl)+'" target="_blank" rel="noopener">'+esc(r.menuLabel)+"</a>"+
         (r.menuNote ? ". "+esc(r.menuNote) : "")+"</p>"
       : "<p><strong>Menu:</strong> no menu link found (not found).</p>";
-    var imgLine = r.img ? '<p><strong>Background photo:</strong> <a href="'+esc(r.imgCredit||r.img)+'" target="_blank" rel="noopener">photo source</a>. Faded for readability. Removal requests: admin@theslowtravelplanner.com.</p>' : "";
     var userLine="", userActions="";
     if(r.userRec){
       if(r.userRec.comment) userLine += '<p class="why-go"><strong>Why go:</strong> '+esc(r.userRec.comment)+"</p>";
@@ -2032,7 +2031,6 @@ function render(){
         ? '<p class="caveat"><strong>Optional details not added:</strong> '+esc(missing.map(function(f){return f.label;}).join(", "))+
           '.</p>'+(r.userRec.source==="mine" ? '<p><button type="button" class="act" data-edit-place="'+r.id+'">Update optional details</button></p>' : "")
         : "<p><strong>Optional details:</strong> all card fields are filled.</p>";
-      if(r.userRec.photo) imgLine='<p><strong>Background photo:</strong> '+(r.userRec.photoCredit?'<a href="'+esc(r.userRec.photoCredit)+'" target="_blank" rel="noopener">photo source</a>. ':'')+'Faded for readability. Removal requests: admin@theslowtravelplanner.com.</p>';
       igLine = r.ig ? '<p><strong>Instagram:</strong> <a href="'+igUrl+'" target="_blank" rel="noopener">@'+esc(r.ig)+"</a></p>"
         : "<p><strong>Instagram:</strong> not added.</p>";
       menuLine = (r.userRec.website?'<p><strong>Website:</strong> <a href="'+esc(r.userRec.website)+'" target="_blank" rel="noopener">'+esc(r.userRec.website)+"</a></p>":"<p><strong>Website:</strong> not added.</p>")+
@@ -2059,7 +2057,7 @@ function render(){
       '<button type="button" class="act" data-shortlist="'+r.id+'" aria-pressed="'+inShort+'" aria-label="'+
         (inShort?"Remove ":"Save ")+esc(r[0])+(inShort?" from Saved places":" to Saved places")+'">'+(inShort?"\u2605 Saved":"\u2606 Save")+"</button>"+userActions+"</div>"+
       '<div class="details"'+(open?"":" hidden")+">"+
-      "<p>"+esc(r.userRec && r.userRec.comment ? (r.userRec.address || "User recommendation.") : r[7])+"</p>"+userLine+menuLine+igLine+imgLine+todayHours+
+      "<p>"+esc(r.userRec && r.userRec.comment ? (r.userRec.address || "User recommendation.") : r[7])+"</p>"+userLine+menuLine+igLine+todayHours+
       "<p><strong>Guide:</strong> "+esc(r[2])+"</p>"+net+caveat+
       '<p class="src-full"><strong>Source:</strong> <a href="'+esc(r[11])+'" target="_blank" rel="noopener">'+esc(r[11])+"</a>"+
         (r.userRec && r.userRec.osmType ? " Place data: OpenStreetMap contributors." : "")+"</p>"+
@@ -4940,7 +4938,7 @@ refreshInstallButton();
 /* Theme: system by default, visible toggle cycles System, Light,
    Dark and persists the choice on this device only. */
 var THEME_KEY="thailandEating.theme.v1";
-var APP_VERSION="2026-12-30-universal-share-icon-20";
+var APP_VERSION="2026-12-30-no-photo-credit-line-21";
 function storedTheme(){
   var value=storageGet(THEME_KEY,"system");
   return ["system","light","dark"].indexOf(value)>-1?value:"system";

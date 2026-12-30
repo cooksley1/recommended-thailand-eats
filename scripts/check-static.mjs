@@ -83,6 +83,21 @@ if (!/rte1\|rec/.test(index) || !/rte1\|te1/.test(index)) fail("legacy share pre
 if (!index.includes('updateViaCache:"none"')) fail("service worker update can lag behind HTTP cache");
 if (!index.includes(".card-bg{position:absolute") || !index.includes("opacity:.8")) fail("faded card photo layer weakened");
 if (!index.includes('loading="lazy"') || !index.includes('onerror="this.remove()"')) fail("card photo lazy/fallback missing");
+// 30 Dec 2026: no background photo credit/removal comment on each
+// card. Attribution and the removal route stay in the footer/legal.
+if (index.includes("<strong>Background photo:</strong>") ||
+    index.includes("Faded for readability. Removal requests")) {
+  fail("per-card background photo credit/removal comment still present");
+}
+if (!index.includes("Background photos belong to their owners") ||
+    !index.includes("Photo corrections and removal requests: admin@theslowtravelplanner.com")) {
+  fail("footer photo attribution/removal route missing");
+}
+const legal = existsSync("legal.html") ? readFileSync("legal.html", "utf8") : "";
+if (!legal.includes("Photo corrections and removal requests go to the same email") ||
+    legal.includes("photo source named in each card Details")) {
+  fail("legal photo attribution/removal route missing or stale");
+}
 const imgCount=(index.match(/"https:\/\//g)||[]).length;
 if (imgCount<150) fail("card photo/source URL count dropped");
 if (!index.includes("isOverCap") || !index.includes("private only")) fail("over-cap private-only rule missing");
@@ -171,7 +186,7 @@ else {
 }
 // 30 Dec 2026: Foursquare Open Source Places Thailand index.
 for (const needle of ["loadFsqShard", "fsqSearchResults", "Foursquare Thailand place index",
-  "places/NOTICE.txt", "universal-share-icon-20"]) {
+  "places/NOTICE.txt", "no-photo-credit-line-21"]) {
   if (!index.includes(needle)) fail(`index.html missing Foursquare index feature: ${needle}`);
 }
 for (const file of ["places/NOTICE.txt", "places/o.json", "places/t.json", "places/s.json",
