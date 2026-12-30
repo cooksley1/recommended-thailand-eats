@@ -120,7 +120,7 @@ for (const needle of [
   ".actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:38px",
   "No menu link found for", "No Instagram link found for", "act-spacer",
   ".field[hidden]",
-  "no-photo-credit-line-21",
+  "header-install-22",
 ]) {
   check(`wiring present: ${needle}`, index.includes(needle));
 }
@@ -142,8 +142,8 @@ check("box-and-arrow share glyph is gone",
   !index.includes('<path d="m7 8 5-5 5 5"/>') &&
   !index.includes('<path d="M5 13v7'));
 check("page and worker versions match",
-  index.includes('APP_VERSION="2026-12-30-no-photo-credit-line-21"') &&
-  sw.includes('VERSION = "2026-12-30-no-photo-credit-line-21"'));
+  index.includes('APP_VERSION="2026-12-30-header-install-22"') &&
+  sw.includes('VERSION = "2026-12-30-header-install-22"'));
 
 /* Fixed card action grid: no count-based reflow rules remain. */
 check("no auto-fit card action reflow", !/\.actions[^{]*\{[^}]*auto-fit/.test(index));

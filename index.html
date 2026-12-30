@@ -242,11 +242,13 @@ footer p{margin:0 0 6px}
 .app-logo{width:46px;height:46px;flex:0 0 auto;border-radius:12px;box-shadow:var(--shadow)}
 .app-head-text{min-width:0;flex:1 1 auto}
 .app-head h1{font-family:Fraunces,Georgia,serif;font-size:23px;line-height:1.05;margin:0;overflow-wrap:anywhere}
-.app-head p{margin:3px 0 0;font-size:12.5px;color:var(--muted);line-height:1.25}
-@media(max-width:480px){.app-head{padding:10px 0 8px;gap:9px}.app-logo{width:42px;height:42px;border-radius:11px}.app-head h1{font-size:21px}.app-head p{font-size:12px}}
-.add-btn,.install-btn{flex:0 0 auto;border-radius:999px;font-weight:800;font-size:12px;line-height:1.2;cursor:pointer;min-height:32px;padding:5px 9px;white-space:nowrap}
+.app-head-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.app-head-actions .help-btn{width:36px;height:36px;min-height:36px}
+@media(max-width:480px){.app-head{padding:10px 0 8px;gap:9px}.app-logo{width:42px;height:42px;border-radius:11px}.app-head h1{font-size:21px}}
+.add-btn{flex:0 0 auto;border-radius:999px;font-weight:800;font-size:12px;line-height:1.2;cursor:pointer;min-height:32px;padding:5px 9px;white-space:nowrap}
 .add-btn{border:1px solid var(--green);background:var(--green);color:#fff}
-.install-btn{border:1px solid var(--gold);background:var(--gold-soft);color:var(--gold)}
+.install-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-height:36px;padding:0;border-radius:999px;cursor:pointer;border:1px solid var(--gold);background:var(--gold-soft);color:var(--gold)}
+.install-btn svg{width:19px;height:19px;flex:0 0 auto}
 .install-btn[hidden],.add-btn[hidden]{display:none}
 .status-banner{margin:8px 0 0;border:1px solid var(--line);background:var(--green-soft);color:var(--ink);border-radius:10px;padding:9px 11px;font-size:13px}
 .status-banner[hidden]{display:none}
@@ -315,9 +317,12 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
     <img class="app-logo" src="icon.svg" alt="" width="46" height="46">
     <div class="app-head-text">
       <h1>Recommended Thailand Eats</h1>
-      <p>Thailand Eating Under ฿5,000, plus your own recommendations.</p>
     </div>
-    <button type="button" class="theme-btn" id="themeBtn" aria-label="Theme: system. Tap to change">◐ System</button>
+    <div class="app-head-actions">
+      <button type="button" class="install-btn" id="installBtn" aria-label="Save to home screen" title="Save to home screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v11"/><path d="m7.5 10 4.5 4.5L16.5 10"/><path d="M5 17v2.5A1.5 1.5 0 0 0 6.5 21h11A1.5 1.5 0 0 0 19 19.5V17"/></svg></button>
+      <button type="button" class="help-btn" id="helpBtn" aria-label="How this list works" title="How this list works">?</button>
+      <button type="button" class="theme-btn" id="themeBtn" aria-label="Theme: system. Tap to change">◐ System</button>
+    </div>
   </header>
 
   <div class="controls" id="controls">
@@ -357,7 +362,6 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
       <div class="city-actions">
       <button type="button" class="toggle" id="nearBtn" aria-pressed="false" aria-label="Near me">◎ Near me</button>
       <button type="button" class="toggle" id="openBtn" aria-pressed="false" aria-label="Open now">Open now</button>
-      <button type="button" class="help-btn" id="helpBtn" aria-label="How this list works">?</button>
       </div>
     </div>
     <div class="price-row">
@@ -374,7 +378,6 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
       <p class="daily-stamp">Daily check 30 Dec 2026</p>
       <button type="button" class="map-btn" id="mapBtn">View on map</button>
       <button type="button" class="add-btn" id="addPlaceBtn">+ Add your place</button>
-      <button type="button" class="install-btn" id="installBtn">Save to home screen</button>
     </div>
     <div class="radius-row" id="radiusRow" hidden>
       <span>Within</span>
@@ -4881,7 +4884,9 @@ function isIos(){
 }
 function refreshInstallButton(){
   installBtn.hidden=isStandalone();
-  installBtn.textContent=deferredInstallPrompt?"Install app":"Save to home screen";
+  var label=deferredInstallPrompt?"Install app":"Save to home screen";
+  installBtn.setAttribute("aria-label",label);
+  installBtn.title=label;
 }
 window.addEventListener("beforeinstallprompt",function(e){
   e.preventDefault();
@@ -4938,7 +4943,7 @@ refreshInstallButton();
 /* Theme: system by default, visible toggle cycles System, Light,
    Dark and persists the choice on this device only. */
 var THEME_KEY="thailandEating.theme.v1";
-var APP_VERSION="2026-12-30-no-photo-credit-line-21";
+var APP_VERSION="2026-12-30-header-install-22";
 function storedTheme(){
   var value=storageGet(THEME_KEY,"system");
   return ["system","light","dark"].indexOf(value)>-1?value:"system";

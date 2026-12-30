@@ -94,7 +94,7 @@ for (const needle of [
   "placePriceTouched=true",
   "priceTyped:priceIsTyped",
   "priceTyped:!!rec.priceTyped",
-  "no-photo-credit-line-21",
+  "header-install-22",
 ]) {
   check(`wiring present: ${needle}`, index.includes(needle));
 }
@@ -105,8 +105,8 @@ check("legal no longer says saved places clear on tab close",
   !legal.includes("live in the open tab only") &&
   legal.includes("Saved places stores only the card ids"));
 check("page and worker versions match",
-  index.includes('APP_VERSION="2026-12-30-no-photo-credit-line-21"') &&
-  sw.includes('VERSION = "2026-12-30-no-photo-credit-line-21"'));
+  index.includes('APP_VERSION="2026-12-30-header-install-22"') &&
+  sw.includes('VERSION = "2026-12-30-header-install-22"'));
 
 if (failures) {
   console.error(`saved places tests: ${failures} failure(s)`);

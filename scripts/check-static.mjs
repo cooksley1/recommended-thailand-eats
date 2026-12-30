@@ -47,7 +47,7 @@ if (/\.count(-line)?\{[^}]*text-overflow:ellipsis/.test(index)) fail("count line
 if (!index.includes("<span>฿1k</span>")) fail("price tick labels not shortened");
 // 30 Dec 2026: user recommendations, sharing, PWA and Logo 3.
 for (const needle of [
-  "Recommended Thailand Eats", "Thailand Eating Under ฿5,000", "icon.svg", "manifest.webmanifest",
+  "Recommended Thailand Eats", "icon.svg", "manifest.webmanifest",
   "Add your place", "My places", "Shared recommendations",
   "Tell people why they should go here", "Save to home screen",
   "photon.komoot.io", "RTE1.", "#rte1=", "serviceWorker", "overpass-api.de", "Optional details not added", "Share blocked"
@@ -141,6 +141,30 @@ for (const needle of ["findDuplicate", "guardDuplicate", "duplicateModal",
   "version-check=", "Reload now"]) {
   if (!index.includes(needle)) fail(`index.html missing duplicate/theme/update feature: ${needle}`);
 }
+// 30 Dec 2026: compact header. No subtitle under the title, and the
+// install control is an icon immediately beside the theme toggle with
+// its full name in the accessible label and tooltip.
+if (index.includes("Thailand Eating Under ฿5,000, plus your own recommendations")) {
+  fail("header subtitle still present");
+}
+const headerHtml = index.slice(index.indexOf('<header class="app-head">'), index.indexOf("</header>"));
+if (!headerHtml.includes('class="app-head-actions"') ||
+    headerHtml.indexOf('id="installBtn"') < 0 ||
+    headerHtml.indexOf('id="installBtn"') > headerHtml.indexOf('id="themeBtn"')) {
+  fail("install icon is not beside the theme toggle in the header");
+}
+if (!headerHtml.includes('aria-label="Save to home screen" title="Save to home screen"') ||
+    !index.includes('installBtn.setAttribute("aria-label",label)') ||
+    !index.includes("installBtn.title=label")) {
+  fail("install icon accessible label/tooltip missing or not updated");
+}
+if ((index.match(/id="installBtn"/g) || []).length !== 1) fail("install button duplicated or missing");
+if (!headerHtml.includes('id="helpBtn"') ||
+    headerHtml.indexOf('id="helpBtn"') < headerHtml.indexOf('id="installBtn"') ||
+    headerHtml.indexOf('id="helpBtn"') > headerHtml.indexOf('id="themeBtn"')) {
+  fail("help button is not in the header install/theme row");
+}
+if ((index.match(/id="helpBtn"/g) || []).length !== 1) fail("help button duplicated or missing");
 if (!existsSync("scripts/test-duplicates.mjs")) fail("scripts/test-duplicates.mjs missing");
 else {
   const t = spawnSync("node", ["scripts/test-duplicates.mjs"], { encoding: "utf8" });
@@ -186,7 +210,7 @@ else {
 }
 // 30 Dec 2026: Foursquare Open Source Places Thailand index.
 for (const needle of ["loadFsqShard", "fsqSearchResults", "Foursquare Thailand place index",
-  "places/NOTICE.txt", "no-photo-credit-line-21"]) {
+  "places/NOTICE.txt", "header-install-22"]) {
   if (!index.includes(needle)) fail(`index.html missing Foursquare index feature: ${needle}`);
 }
 for (const file of ["places/NOTICE.txt", "places/o.json", "places/t.json", "places/s.json",
