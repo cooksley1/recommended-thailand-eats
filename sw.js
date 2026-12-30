@@ -5,7 +5,7 @@
    are stale-while-revalidate. Cross-origin search, fonts, photos and
    map requests are left alone, so no user recommendation or search
    query is cached here. */
-const VERSION = "2026-12-30-rte1-auto-card-3";
+const VERSION = "2026-12-30-duplicate-theme-4";
 const CACHE = "thailand-eating-" + VERSION;
 const SHELL = [
   "./",
@@ -21,6 +21,9 @@ self.addEventListener("install", (event) => {
     caches.open(CACHE)
       .then((cache) => cache.addAll(SHELL))
       .catch(() => undefined)
+      /* Activate straight away. The page decides whether reloading
+         is safe, and preserves its UI state first. */
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -48,7 +51,7 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request, { cache: "no-cache" })
+      fetch(request, { cache: "reload" })
         .then((response) => {
           if (response && response.ok) {
             const copy = response.clone();
@@ -71,16 +74,17 @@ self.addEventListener("fetch", (event) => {
 
   const shellPath = SHELL.some((path) => new URL(path, self.registration.scope).pathname === url.pathname);
   if (!shellPath) return;
+  const networkFirst = /\.(html|webmanifest)$/.test(url.pathname) || url.pathname.endsWith("/");
   event.respondWith(
     caches.open(CACHE).then(async (cache) => {
       const cached = await cache.match(request);
-      const network = fetch(request, { cache: "no-cache" })
+      const network = fetch(request, { cache: "reload" })
         .then((response) => {
           if (response && response.ok) cache.put(request, response.clone());
           return response;
         })
         .catch(() => cached);
-      return cached || network;
+      return networkFirst ? network : (cached || network);
     })
   );
 });

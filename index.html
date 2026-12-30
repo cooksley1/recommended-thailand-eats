@@ -7,7 +7,8 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1f4a3c">
+<meta name="theme-color" id="themeColor" content="#1f4a3c">
+<script>try{var rteTheme=localStorage.getItem("thailandEating.theme.v1");if(rteTheme==="light"||rteTheme==="dark")document.documentElement.dataset.theme=rteTheme;}catch(e){}</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Recommended Thailand Eats">
@@ -26,7 +27,7 @@
   --shadow:0 10px 28px rgba(27,35,51,.10);
 }
 @media (prefers-color-scheme:dark){
-  :root{
+  :root:not([data-theme="light"]){
     --bg:#10141f; --surface:#1a2030; --surface2:#232b40; --ink:#f1ecdf; --muted:#aab2c4;
     --line:#333d57; --red:#ff7a72; --red-soft:#3d2226; --gold:#e3bc55; --gold-soft:#38301c;
     --navy:#0c1322; --green:#6fd3a7; --green-soft:#1c352b; --amber:#f0c46a; --amber-soft:#3a2f18;
@@ -34,6 +35,16 @@
     --shadow:0 10px 28px rgba(0,0,0,.35);
   }
 }
+:root{--btn-red:#b4232a;--btn-green:#1e6b4f;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--btn-red:#c92f36;--btn-green:#1e7a57;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10141f; --surface:#1a2030; --surface2:#232b40; --ink:#f1ecdf; --muted:#aab2c4;
+  --line:#333d57; --red:#ff7a72; --red-soft:#3d2226; --gold:#e3bc55; --gold-soft:#38301c;
+  --navy:#0c1322; --green:#6fd3a7; --green-soft:#1c352b; --amber:#f0c46a; --amber-soft:#3a2f18;
+  --blue:#8db4f2; --blue-soft:#22334f; --btn-red:#c92f36; --btn-green:#1e7a57;
+  --shadow:0 10px 28px rgba(0,0,0,.35);color-scheme:dark;
+}
+:root[data-theme="light"]{color-scheme:light}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;max-width:100%;overflow-x:clip}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
@@ -53,20 +64,20 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .chip{max-width:100%;white-space:nowrap;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;
   padding:5px 7px;font-weight:600;font-size:11.5px;line-height:1.2;cursor:pointer;min-height:32px}
 .chip[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
-@media (prefers-color-scheme:dark){.chip[aria-pressed="true"]{background:#c92f36;border-color:#c92f36}}
+.chip[aria-pressed="true"]{background:var(--btn-red);border-color:var(--btn-red)}
 .count-row{display:flex;align-items:center;gap:6px;margin-top:6px;min-width:0}
 .count{flex:1 1 auto;min-width:0;font-size:12.5px;color:var(--muted);margin:0;overflow-wrap:anywhere}
 .count strong{color:var(--ink)}
 .toggle{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;
   padding:5px 10px;font-weight:700;font-size:12px;line-height:1.2;cursor:pointer;min-height:32px;white-space:nowrap}
 .toggle[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
-@media (prefers-color-scheme:dark){.toggle[aria-pressed="true"]{background:#1e7a57;border-color:#1e7a57}}
+.toggle[aria-pressed="true"]{background:var(--btn-green);border-color:var(--btn-green)}
 .radius-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px;font-size:12.5px;color:var(--muted)}
 .radius-row[hidden]{display:none}
 .rchip{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;
   padding:4px 9px;font-weight:700;font-size:12px;cursor:pointer;min-height:30px}
 .rchip[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
-@media (prefers-color-scheme:dark){.rchip[aria-pressed="true"]{background:#1e7a57;border-color:#1e7a57}}
+.rchip[aria-pressed="true"]{background:var(--btn-green);border-color:var(--btn-green)}
 .near-status{font-size:12.5px;color:var(--amber);background:var(--amber-soft);border-radius:8px;padding:6px 9px;margin:6px 0 0}
 .near-status[hidden]{display:none}
 .dist{font-size:12.5px;font-weight:800;color:var(--green);white-space:nowrap}
@@ -79,8 +90,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(min-width:860px){.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .card{position:relative;overflow:hidden;isolation:isolate;min-width:0;max-width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow);
   display:flex;flex-direction:column;gap:3px}
-.card-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.42;z-index:0;pointer-events:none}
-.card::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 66%,transparent),color-mix(in srgb,var(--surface) 86%,transparent));pointer-events:none} .card>*:not(.card-bg){position:relative;z-index:2} @media (prefers-color-scheme:dark){.card-bg{opacity:.5}.card::after{background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 62%,transparent),color-mix(in srgb,var(--surface) 84%,transparent))}}
+.card-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.8;z-index:0;pointer-events:none}
+.card::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 48%,transparent),color-mix(in srgb,var(--surface) 84%,transparent));pointer-events:none}
+.card>*:not(.card-bg){position:relative;z-index:2}
+.card .meta-line,.card .details .src-full{color:#39415a}
+.card .act{background:color-mix(in srgb,var(--surface) 78%,transparent)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .card-bg{opacity:.58}:root:not([data-theme="light"]) .card::after{background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 52%,transparent),color-mix(in srgb,var(--surface) 82%,transparent))}:root:not([data-theme="light"]) .card .meta-line,:root:not([data-theme="light"]) .card .details .src-full{color:#c3cad9}}
+:root[data-theme="dark"] .card-bg{opacity:.58}
+:root[data-theme="dark"] .card::after{background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 52%,transparent),color-mix(in srgb,var(--surface) 82%,transparent))}
+:root[data-theme="dark"] .card .meta-line,:root[data-theme="dark"] .card .details .src-full{color:#c3cad9}
 .card-top{display:flex;gap:8px;align-items:center;min-width:0}
 .card-top>div:nth-child(2){min-width:0;flex:1 1 auto}
 .rank{flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
@@ -130,7 +148,7 @@ footer p{margin:0 0 6px}
 .filter-btn{flex:0 1 auto;max-width:40%;overflow-wrap:anywhere;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;
   padding:6px 10px;font-weight:800;font-size:12.5px;line-height:1.2;cursor:pointer;min-height:36px;margin-top:14px}
 .filter-btn[aria-expanded="true"]{background:var(--red);border-color:var(--red);color:#fff}
-@media (prefers-color-scheme:dark){.filter-btn[aria-expanded="true"]{background:#c92f36;border-color:#c92f36}}
+.filter-btn[aria-expanded="true"]{background:var(--btn-red);border-color:var(--btn-red)}
 .chips[hidden]{display:none}
 .city-row{display:flex;align-items:center;gap:6px;margin-top:6px;min-width:0}
 .city-main{display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0}
@@ -171,7 +189,7 @@ footer p{margin:0 0 6px}
   background:var(--surface2);color:var(--ink);font-size:16px;font-weight:800;cursor:pointer;padding:0}
 .modal .got-it{width:100%;margin-top:12px;border:0;border-radius:999px;background:var(--red);color:#fff;
   font-weight:800;font-size:15px;padding:11px;cursor:pointer;min-height:44px}
-@media (prefers-color-scheme:dark){.modal .got-it{background:#c92f36}}
+.modal .got-it{background:var(--btn-red)}
 .card.flash{outline:3px solid var(--gold);outline-offset:2px}
 .map-back{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;justify-content:center}
 .map-back[hidden]{display:none}
@@ -192,7 +210,7 @@ footer p{margin:0 0 6px}
 .map-detail .md-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .map-detail .md-actions[hidden]{display:none}
 .md-jump{border:0;border-radius:999px;background:var(--red);color:#fff;font-weight:800;font-size:13px;padding:8px 14px;cursor:pointer;min-height:38px}
-@media (prefers-color-scheme:dark){.md-jump{background:#c92f36}}
+.md-jump{background:var(--btn-red)}
 .md-maps{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;color:var(--red);
   font-weight:700;font-size:13px;padding:7px 12px;min-height:38px;text-decoration:none}
 .map-fallback{flex:1 1 auto;min-height:0;overflow-y:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:6px}
@@ -234,7 +252,7 @@ footer p{margin:0 0 6px}
 .search-row input{flex:1 1 auto;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:9px 10px;font-size:16px}
 .primary-btn,.secondary-btn{border-radius:999px;font-weight:800;cursor:pointer;min-height:42px;padding:9px 14px}
 .primary-btn{border:0;background:var(--red);color:#fff}
-@media (prefers-color-scheme:dark){.primary-btn{background:#c92f36}}
+.primary-btn{background:var(--btn-red)}
 .secondary-btn{border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 .result-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .result-btn{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 11px;cursor:pointer;min-height:48px}
@@ -251,6 +269,9 @@ details.import-box{margin-top:14px;border-top:1px solid var(--line);padding-top:
 details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
 .install-steps{margin:8px 0;padding-left:22px}
 .install-steps li{margin:6px 0}
+.theme-btn{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 10px;font-weight:800;font-size:12px;cursor:pointer;min-height:36px;white-space:nowrap}
+.dup-compare{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface2);margin:8px 0}
+.dup-compare p{margin:0 0 6px}.dup-compare p:last-child{margin-bottom:0}
 </style>
 </head>
 <body>
@@ -261,6 +282,7 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
       <h1>Recommended Thailand Eats</h1>
       <p>Thailand Eating Under ฿5,000, plus your own recommendations.</p>
     </div>
+    <button type="button" class="theme-btn" id="themeBtn" aria-label="Theme: system. Tap to change">◐ System</button>
   </header>
 
   <div class="controls" id="controls">
@@ -333,7 +355,7 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
 
   <main class="list" id="list" aria-label="Restaurant list"></main>
 
-  <p class="section-note"><strong>Your places:</strong> tap "+ Add your place", search for the restaurant, then add an optional comment. My places are stored only in this browser on this device. Share a place to send someone a link or code they can import under Shared recommendations. Saved places from the checked list still live in this tab only.</p>
+  <p class="section-note"><strong>Your places:</strong> tap "+ Add your place", search for the restaurant, then add an optional comment. My places and your theme choice are stored only in this browser on this device. Share a place to send someone a link or code they can import under Shared recommendations. Saved places from the checked list still live in this tab only.</p>
 
   <footer>
     <p><strong>Checked over the cap and left off:</strong> the other Michelin starred places in Bangkok and nearby provinces, cheapest route checked 28 to 29 Dec 2026: Gaa ฿5,200++ festive lunch to 31 Dec, otherwise ฿6,200++; GOAT about ฿5,200++ (unverified); Wana Yook ฿5,500++; INDDEE ฿5,800++; Sushi Saito ฿5,800++; Sühring ฿5,800++ to ฿9,800++ (sources conflict); Baan Tepa ฿6,800++; Chef’s Table ฿6,800++; Nusara ฿6,990++; R-Haan ฿6,999++ (one star in the 2027 guide, down from two); Potong ฿7,800++; Mezzaluna ฿8,000++; Sorn ฿8,800++; Gaggan ฿16,000 net. Also left off: Chai Jia Chai ฿5,800++; Ore ฿6,290++ (status unverified); Gaggan at Louis Vuitton lunch ฿6,000++ in Oct 2024, current price unverified. Terroir is closed.</p>
@@ -515,6 +537,20 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
   </div>
 </div>
 
+<div class="modal-back" id="duplicateModal" hidden>
+  <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="duplicateTitle" aria-describedby="duplicateText">
+    <button type="button" class="close-x" id="duplicateClose" aria-label="Close">✕</button>
+    <h2 id="duplicateTitle">Is this the same place?</h2>
+    <p id="duplicateText"></p>
+    <div class="dup-compare" id="duplicateCompare"></div>
+    <p>If it is the same place, we will take you to the card already in the app and not add a second copy. If it is a different place, for example another branch, you can add it.</p>
+    <div class="modal-actions">
+      <button type="button" class="primary-btn" id="duplicateSameBtn">Same place, show it</button>
+      <button type="button" class="secondary-btn" id="duplicateDifferentBtn">Different place, add it</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-back" id="installModal" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="installTitle">
     <button type="button" class="close-x" id="installClose" aria-label="Close">✕</button>
@@ -574,7 +610,7 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
       <li><strong>Near me</strong> picks the nearest city on this list to you and shows its places within 500m by default, with 1km, 2km and 5km options. It tells you which city results are from. Distances are straight-line, 5 places still have coordinates not found and are left out of Near me, and your location stays in this tab.</li>
       <li><strong>Open now</strong> uses Thailand time, whatever timezone your phone is in, and handles lunch breaks and closed days. Opening hours are now found for all 159 places, with conflict notes in Details where sources disagree.</li>
       <li><strong>Saved places:</strong> tap "☆ Save" on a card, then open Filters and choose Saved places. It lives in this tab only and clears when you close it.</li>
-      <li><strong>My places and Shared recommendations:</strong> tap "+ Add your place" and search OpenStreetMap. Picking a match creates the card straight away, fills every detail the source has, and lists the optional details still missing. You can also paste a Google Maps link or add the place manually. It gets the same card layout, but it is not checked by this list and stays in My places on this device unless you share its link or code. Someone who opens that link can import it under Shared recommendations. Use Filters to see My places or Shared recommendations.</li>
+      <li><strong>My places and Shared recommendations:</strong> tap "+ Add your place" and search OpenStreetMap. Picking a match creates the card straight away, fills every detail the source has, and lists the optional details still missing. If the place is already in the checked list, My places or Shared recommendations, it is not added again and you are taken to the existing card. If it might be the same place, you are asked whether it is the same or a different place, such as another branch. You can also paste a Google Maps link or add the place manually. It gets the same card layout, but it is not checked by this list and stays in My places on this device unless you share its link or code. Someone who opens that link can import it under Shared recommendations. Use Filters to see My places or Shared recommendations.</li>
       <li><strong>Save to home screen:</strong> tap "Save to home screen". Android Chrome can install it when the browser offers the prompt. On iPhone or iPad, use Safari Share, then Add to Home Screen. After the first online visit, the checked list and your places open offline. Search, photos, menus and maps still need internet.</li>
       <li><strong>View on map</strong> pins only the places your current city, search, filters, max price, Open now, Near me radius or Saved places already show. Places without checked coordinates are counted and named above the map, not pinned. Tap a pin to open its card. Your own position is pinned only when Near me is already on.</li>
     </ul>
@@ -2035,7 +2071,7 @@ function openMap(){
         places:mapPinned.map(function(r){
           return {label:r.isYou?"You":r[0],lat:r.lat,lng:r.lng};
         }),
-        baseStyle:(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light",
+        baseStyle:(typeof effectiveTheme==="function" && effectiveTheme()==="dark")?"dark":"light",
         onSelectPlace:selectMapPlace
       },function(){
         if(token===mapToken && !mapModal.hidden)
@@ -2147,6 +2183,271 @@ function decodeShare(code){
 function shareUrlFor(rec){
   return location.origin+location.pathname+"#rte1="+encodeShare(rec);
 }
+/* Duplicate prevention: a place already in the checked list, My
+   places or Shared recommendations is not added again. Strong matches
+   go straight to the existing card. Possible matches ask same or
+   different, so another branch can still be entered. */
+/* duplicate-check:start */
+var DUP_GENERIC={restaurant:1,cafe:1,bar:1,pub:1,kitchen:1,eatery:1,bistro:1,grill:1,house:1,the:1,and:1,by:1,at:1,in:1,thailand:1,bangkok:1};
+function dupNorm(value){
+  var text=cleanText(value,240).toLowerCase();
+  try{ text=text.normalize("NFD").replace(/[\u0300-\u036f]/g,""); }catch(e){}
+  return text.replace(/&/g," and ").replace(/[^a-z0-9\u0e00-\u0e7f]+/g," ").replace(/\s+/g," ").trim();
+}
+function dupTokens(value){
+  var norm=dupNorm(value);
+  return norm?norm.split(" ").filter(Boolean):[];
+}
+function dupNameVariants(name){
+  var base=dupNorm(name), out=[], seen={};
+  function add(v){ v=(v||"").trim(); if(v && !seen[v]){ seen[v]=true; out.push(v); } }
+  add(base);
+  var toks=base.split(" ").filter(Boolean);
+  add(toks.filter(function(t){ return !DUP_GENERIC[t]; }).join(" "));
+  add(toks.filter(function(t){ return t!=="the"; }).join(" "));
+  /* Common romanisation and prefix variants: Raan/Ran, Baan/Ban. */
+  add(base.replace(/\braan\b/g,"ran").replace(/\bbaan\b/g,"ban"));
+  add(base.replace(/^(raan|ran|baan|ban|krua|somtam)\s+/,""));
+  return out;
+}
+function dupEditRatio(a,b){
+  if(a===b) return 1;
+  if(!a.length || !b.length) return 0;
+  var prev=[], cur=[], i, j;
+  for(j=0;j<=b.length;j++) prev[j]=j;
+  for(i=1;i<=a.length;i++){
+    cur[0]=i;
+    for(j=1;j<=b.length;j++){
+      cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+    }
+    var tmp=prev; prev=cur; cur=tmp;
+  }
+  return 1-(prev[b.length]/Math.max(a.length,b.length));
+}
+function dupNameSimilarity(nameA,nameB){
+  var best=0;
+  dupNameVariants(nameA).forEach(function(a){
+    dupNameVariants(nameB).forEach(function(b){
+      if(a===b){ best=1; return; }
+      var ta=a.split(" "), tb=b.split(" ");
+      var setB={}; tb.forEach(function(t){ setB[t]=true; });
+      var common=ta.filter(function(t){ return setB[t]; }).length;
+      var jaccard=common/(ta.length+tb.length-common);
+      var subset=(common===Math.min(ta.length,tb.length));
+      var score=Math.max(jaccard,dupEditRatio(a.replace(/ /g,""),b.replace(/ /g,""))*0.96);
+      if(subset){
+        var shorter=Math.min(a.replace(/ /g,"").length,b.replace(/ /g,"").length);
+        score=Math.max(score,shorter>=5?0.93:0.78);
+      }
+      if(score>best) best=score;
+    });
+  });
+  return best;
+}
+function dupAddressInfo(address){
+  var toks=dupTokens(address).filter(function(t){
+    return ["road","rd","soi","street","st","avenue","thailand","bangkok","district","province"].indexOf(t)===-1;
+  });
+  var house="";
+  toks.forEach(function(t){ if(!house && /^\d+[a-z]?(\/\d+)?$/.test(t)) house=t; });
+  return {tokens:toks,house:house};
+}
+function dupAddressSimilarity(a,b){
+  var ia=dupAddressInfo(a), ib=dupAddressInfo(b);
+  if(!ia.tokens.length || !ib.tokens.length) return {score:0,houseMatch:false};
+  var setB={}; ib.tokens.forEach(function(t){ setB[t]=true; });
+  var common=ia.tokens.filter(function(t){ return setB[t]; }).length;
+  return {score:common/Math.max(ia.tokens.length,ib.tokens.length),
+    houseMatch:!!(ia.house && ia.house===ib.house)};
+}
+function dupGoogleId(url){
+  var raw=String(url||"");
+  var m=raw.match(/[?&](?:place_id|placeid)=([A-Za-z0-9_-]+)/i) ||
+    raw.match(/!1s(0x[0-9a-f]+:0x[0-9a-f]+)/i) ||
+    raw.match(/[?&]cid=(\d+)/i);
+  return m?m[1].toLowerCase():"";
+}
+function dupUrlKey(url){
+  var raw=cleanText(url,500);
+  if(!raw) return "";
+  try{
+    var u=new URL(raw);
+    var host=u.hostname.toLowerCase().replace(/^www\./,"");
+    var path=u.pathname.replace(/\/+$/,"").toLowerCase();
+    return host+path;
+  }catch(e){ return ""; }
+}
+function dupPhoneKey(phone){
+  var digits=String(phone||"").replace(/\D/g,"");
+  return digits.length>=9?digits.slice(-9):"";
+}
+function dupCandidate(rec){
+  return {name:rec.name,city:rec.city,address:rec.address||"",lat:rec.lat,lng:rec.lng,
+    osmType:rec.osmType||"",osmId:rec.osmId||"",phone:rec.phone||"",
+    instagram:(rec.instagram||"").toLowerCase(),
+    urls:[rec.sourceUrl,rec.website,rec.menuUrl].filter(Boolean)};
+}
+function dupRowIdentity(row){
+  if(row.userRec){
+    var rec=row.userRec;
+    return {row:row,name:rec.name,aliases:[rec.name],city:rec.city,address:rec.address||"",
+      lat:rec.lat,lng:rec.lng,osmType:rec.osmType||"",osmId:rec.osmId||"",
+      phone:rec.phone||"",instagram:(rec.instagram||"").toLowerCase(),
+      urls:[rec.sourceUrl,rec.website,rec.menuUrl].filter(Boolean),
+      section:rec.source==="mine"?"My places":"Shared recommendations"};
+  }
+  var alias=(row.mapsQ||"").replace(new RegExp("\\s+"+(row.city||"")+"$","i"),"");
+  return {row:row,name:row[0],aliases:[row[0],alias],city:row.city,address:row[7]||"",
+    lat:row.lat,lng:row.lng,osmType:"",osmId:"",phone:"",
+    instagram:(row.ig||"").toLowerCase(),
+    urls:[row[11],row.menuUrl].filter(Boolean),section:"the checked list"};
+}
+function dupScore(cand,ident){
+  var reasons=[], score=0, level="";
+  var nameSim=0;
+  ident.aliases.forEach(function(alias){
+    nameSim=Math.max(nameSim,dupNameSimilarity(cand.name,alias));
+  });
+  var dist=(validCoord(cand.lat,cand.lng)&&validCoord(ident.lat,ident.lng))?
+    haversine(cand.lat,cand.lng,ident.lat,ident.lng):null;
+  var sameCity=dupNorm(cand.city)===dupNorm(ident.city);
+  var addr=dupAddressSimilarity(cand.address,ident.address);
+  var sameOsm=!!(cand.osmType && cand.osmId && cand.osmType===ident.osmType && String(cand.osmId)===String(ident.osmId));
+  var candGoogle=cand.urls.map(dupGoogleId).filter(Boolean);
+  var identGoogle=ident.urls.map(dupGoogleId).filter(Boolean);
+  var sameGoogle=candGoogle.some(function(id){ return identGoogle.indexOf(id)>-1; });
+  var samePhone=!!(dupPhoneKey(cand.phone) && dupPhoneKey(cand.phone)===dupPhoneKey(ident.phone));
+  var sameIg=!!(cand.instagram && cand.instagram===ident.instagram);
+  var candUrls=cand.urls.map(dupUrlKey).filter(Boolean);
+  var identUrls=ident.urls.map(dupUrlKey).filter(Boolean);
+  var sameUrl=candUrls.some(function(u){ return identUrls.indexOf(u)>-1; });
+  var sameDomain=candUrls.some(function(u){
+    return identUrls.some(function(v){ return u.split("/")[0]===v.split("/")[0]; });
+  });
+  var farApart=dist!==null && dist>2000;
+  if(sameOsm) reasons.push("same OpenStreetMap place");
+  if(sameGoogle) reasons.push("same Google Maps place");
+  if(nameSim>=0.99) reasons.push("same name");
+  else if(nameSim>=0.72) reasons.push("very similar name");
+  if(dist!==null && dist<=500) reasons.push(Math.max(10,Math.round(dist/10)*10)+"m away");
+  if(addr.houseMatch && addr.score>=0.35) reasons.push("same address");
+  if(sameIg) reasons.push("same Instagram");
+  if(samePhone) reasons.push("same phone");
+  if(sameUrl) reasons.push("same website");
+  score=nameSim*60+(dist===null?0:Math.max(0,30-dist/80))+
+    addr.score*25+(sameIg?12:0)+(samePhone?15:0)+(sameUrl?15:0)+(sameCity?5:0);
+  if(sameOsm || sameGoogle) level="definite";
+  else if(nameSim>=0.99 && !farApart && (sameCity || dist===null || dist<=2000 || addr.score>=0.3)) level="definite";
+  else if(nameSim>=0.86 && dist!==null && dist<=250) level="definite";
+  else if(nameSim>=0.6 && dist!==null && dist<=75) level="definite";
+  else if(nameSim>=0.6 && addr.houseMatch && addr.score>=0.45) level="definite";
+  else if(samePhone && nameSim>=0.6) level="definite";
+  else if(sameIg && !farApart && (nameSim>=0.6 || (dist!==null && dist<=500))) level="definite";
+  else if(sameUrl && nameSim>=0.72 && !farApart) level="definite";
+  else if(nameSim>=0.99) level="uncertain"; /* same name, maybe another branch */
+  else if(nameSim>=0.72 && (sameCity || dist===null || dist<=3000)) level="uncertain";
+  else if(nameSim>=0.5 && dist!==null && dist<=400) level="uncertain";
+  else if(dist!==null && dist<=60 && nameSim>=0.3) level="uncertain";
+  else if(addr.houseMatch && addr.score>=0.55 && nameSim>=0.4) level="uncertain";
+  else if((sameIg || samePhone || sameDomain) && nameSim>=0.5) level="uncertain";
+  return {level:level,score:score,reasons:reasons,dist:dist,nameSim:nameSim,row:ident.row,section:ident.section,ident:ident};
+}
+function findDuplicate(rec,opts){
+  opts=opts||{};
+  var cand=dupCandidate(rec), best=null;
+  DATA.forEach(function(row){
+    if(opts.onlyGuide && row.userRec) return;
+    if(opts.excludeId && row.userRec && row.userRec.id===opts.excludeId) return;
+    if(opts.excludeRowIds && opts.excludeRowIds.indexOf(row.id)>-1) return;
+    var result=dupScore(cand,dupRowIdentity(row));
+    if(!result.level) return;
+    if(!best || (result.level==="definite" && best.level!=="definite") ||
+       (result.level===best.level && result.score>best.score)) best=result;
+  });
+  return best;
+}
+/* duplicate-check:end */
+function dupSectionText(row){
+  return row.userRec?(row.userRec.source==="mine"?"My places":"Shared recommendations"):"the checked list";
+}
+function showExistingCard(row,candidateName){
+  var duplicateModal=document.getElementById("duplicateModal");
+  if(duplicateModal) duplicateModal.hidden=true;
+  var addModal=document.getElementById("addPlaceModal");
+  if(addModal) addModal.hidden=true;
+  showBanner((candidateName||row[0])+" is already in "+dupSectionText(row)+
+    (row[0]!==candidateName?(" as "+row[0]):"")+
+    ". Here is the existing card, so no second copy was added."+
+    (row.userRec?" Edit it there if the details have changed.":""),null,null,20000);
+  if(row.userRec){ showUserSection(row.userRec.source,row); return; }
+  selectedCity=row.city;
+  document.getElementById("city").value=row.city;
+  activeFilters=[]; openNowOn=false; nearOn=false; nearError=""; nearCityMsg="";
+  maxPrice=5000;
+  document.getElementById("search").value="";
+  expanded[row.id]=true;
+  render();
+  setTimeout(function(){
+    var el=document.getElementById("card-"+row.id);
+    if(!el) return;
+    var controls=document.getElementById("controls");
+    var y=el.getBoundingClientRect().top+window.scrollY-(controls?controls.offsetHeight:0)-8;
+    window.scrollTo({top:Math.max(0,y),
+      behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+    el.classList.add("flash");
+    setTimeout(function(){ el.classList.remove("flash"); },2200);
+    el.setAttribute("tabindex","-1");
+    el.focus({preventScroll:true});
+  },60);
+}
+var pendingDuplicate=null;
+function promptDuplicate(match,rec,onDifferent,onCancel){
+  pendingDuplicate={match:match,rec:rec,onDifferent:onDifferent,onCancel:onCancel};
+  var row=match.row;
+  document.getElementById("duplicateText").textContent=
+    "This looks like "+row[0]+", already in "+dupSectionText(row)+
+    (match.reasons.length?(" ("+match.reasons.join(", ")+")"):"")+
+    ". Is it the same place, or a different place such as another branch?";
+  document.getElementById("duplicateCompare").innerHTML=
+    "<p><strong>You are adding:</strong> "+esc(rec.name)+
+    (rec.address?" · "+esc(rec.address):"")+" · "+esc(rec.city)+"</p>"+
+    "<p><strong>Already in "+esc(dupSectionText(row))+":</strong> "+esc(row[0])+
+    " · "+esc(row.city)+(match.dist!==null?(" · "+fmtDist(match.dist)+" away"):"")+"</p>";
+  openModal(document.getElementById("duplicateModal"),"duplicateSameBtn");
+}
+function closeDuplicatePrompt(cancelled){
+  var pending=pendingDuplicate;
+  pendingDuplicate=null;
+  closeModal(document.getElementById("duplicateModal"));
+  if(cancelled && pending && pending.onCancel) pending.onCancel();
+}
+document.getElementById("duplicateSameBtn").addEventListener("click",function(){
+  var pending=pendingDuplicate; pendingDuplicate=null;
+  if(pending) showExistingCard(pending.match.row,pending.rec.name);
+});
+document.getElementById("duplicateDifferentBtn").addEventListener("click",function(){
+  var pending=pendingDuplicate; pendingDuplicate=null;
+  closeModal(document.getElementById("duplicateModal"));
+  if(pending && pending.onDifferent) pending.onDifferent(pending.match.row.id);
+});
+document.getElementById("duplicateClose").addEventListener("click",function(){ closeDuplicatePrompt(true); });
+document.getElementById("duplicateModal").addEventListener("click",function(e){
+  if(e.target===this) closeDuplicatePrompt(true);
+});
+/* Returns true when the add may proceed now. Definite matches are
+   blocked and shown. Uncertain matches ask, then onDifferent runs. */
+function guardDuplicate(rec,opts,onDifferent,onCancel){
+  opts=opts||{};
+  var match=findDuplicate(rec,opts);
+  if(!match) return true;
+  if(match.level==="definite"){
+    showExistingCard(match.row,rec.name);
+    if(onCancel) onCancel(match);
+    return false;
+  }
+  promptDuplicate(match,rec,onDifferent,onCancel);
+  return false;
+}
 function showUserSection(source,row){
   activeFilters=[source];
   if(row) expanded[row.id]=true;
@@ -2168,6 +2469,10 @@ function importSharedRec(rec){
     showBanner(rec.name+" was not imported. Its typical spend is over ฿5,000, so it cannot be shown in Shared recommendations. Places over the cap can only be kept privately in My places.",null,null,20000);
     return false;
   }
+  if(!guardDuplicate(rec,{},function(){ importSharedRecConfirmed(rec); })) return false;
+  return importSharedRecConfirmed(rec);
+}
+function importSharedRecConfirmed(rec){
   var result=upsertRec(rec);
   if(!saveRecs()){
     showBanner("This browser could not save the shared place. Check private browsing or storage settings, then try again.");
@@ -2282,21 +2587,12 @@ function osmTagsToRec(rec,tags){
     hoursText:hoursText,hoursSpec:hoursSpec,meal:mealFromHoursSpec(hoursSpec)
   });
 }
-function guideMatchForRec(rec){
-  var wanted=cleanText(rec.name,100).toLowerCase();
-  var best=null,bestDist=1e12;
-  DATA.forEach(function(r){
-    if(r.userRec) return;
-    var sameName=cleanText(r[0],100).toLowerCase()===wanted;
-    var dist=(validCoord(rec.lat,rec.lng)&&r.lat!=null)?haversine(rec.lat,rec.lng,r.lat,r.lng):1e12;
-    if((sameName && (r.city===rec.city || dist<2000)) || dist<120){
-      if(dist<bestDist){ best=r; bestDist=dist; }
-    }
-  });
-  return best;
+function guideMatchForRec(rec,excludeRowIds){
+  var match=findDuplicate(rec,{onlyGuide:true,excludeRowIds:excludeRowIds||[]});
+  return match && match.level==="definite" ? match.row : null;
 }
-function mergeGuideMatch(rec){
-  var g=guideMatchForRec(rec);
+function mergeGuideMatch(rec,excludeRowIds){
+  var g=guideMatchForRec(rec,excludeRowIds);
   if(!g) return rec;
   var spec=g.hours?cleanText((GEO[g[0]]||[])[2],240):"";
   return mergeRecFields(rec,{
@@ -2308,8 +2604,8 @@ function mergeGuideMatch(rec){
     description:rec.description||g[7]
   });
 }
-function enrichRecFromOsm(rec){
-  rec=mergeGuideMatch(rec);
+function enrichRecFromOsm(rec,excludeRowIds){
+  rec=mergeGuideMatch(rec,excludeRowIds);
   if(!rec.osmType || !rec.osmId) return Promise.resolve({rec:rec,sourceOk:false});
   var query="[out:json][timeout:8];"+rec.osmType+"("+rec.osmId+");out center tags;";
   var controller=window.AbortController?new AbortController():null;
@@ -2327,7 +2623,7 @@ function enrichRecFromOsm(rec){
     if(el && el.center && validCoord(Number(el.center.lat),Number(el.center.lon))){
       enriched=mergeRecFields(enriched,{lat:Number(el.center.lat),lng:Number(el.center.lon)});
     }
-    return {rec:mergeGuideMatch(enriched),sourceOk:!!el};
+    return {rec:mergeGuideMatch(enriched,excludeRowIds),sourceOk:!!el};
   }).catch(function(){
     if(timer) clearTimeout(timer);
     return {rec:rec,sourceOk:false};
@@ -2338,6 +2634,7 @@ var addPlaceModal=document.getElementById("addPlaceModal");
 var shareModal=document.getElementById("shareModal");
 var installModal=document.getElementById("installModal");
 var selectedSearchPlace=null;
+var declaredDifferentRowIds=[];
 var editingPlaceId="";
 var placeSearchTimer=null;
 var placeSearchAbort=null;
@@ -2382,6 +2679,7 @@ function fillPlaceForm(rec){
 }
 function resetPlaceForm(){
   selectedSearchPlace=null;
+  declaredDifferentRowIds=[];
   editingPlaceId="";
   document.getElementById("placeForm").reset();
   document.getElementById("placeCity").value=selectedCity==="all"?"Bangkok":selectedCity;
@@ -2440,11 +2738,15 @@ function renderPlaceResults(recs){
       document.getElementById("placeSearchStatus").textContent=
         "Creating the card for "+picked.name+" and filling every detail the source has...";
       setFormError("");
-      enrichRecFromOsm(picked).then(function(result){
-        var rec=result.rec;
-        var existing=findUserRow(rec.key);
-        if(existing) rec=mergeRecFields(rec,existing.userRec);
-        rec=normalizeRec(rec,"mine");
+      var proceedPick=function(excludeRowIds){
+      enrichRecFromOsm(picked,excludeRowIds).then(function(result){
+        var rec=normalizeRec(result.rec,"mine");
+        if(!guardDuplicate(rec,{excludeRowIds:excludeRowIds},function(differentId){
+          proceedPick((excludeRowIds||[]).concat([differentId]));
+        },function(){
+          box.querySelectorAll("[data-place-result]").forEach(function(b){ b.disabled=false; });
+          document.getElementById("placeSearchStatus").textContent="Pick a match, or add a different place manually below.";
+        })) return;
         if(userPlaces.filter(function(r){return r.userRec.source==="mine";}).length>=100 && !findUserRow(rec.key)){
           selectedSearchPlace=rec; fillPlaceForm(rec);
           box.querySelectorAll("[data-place-result]").forEach(function(b){ b.disabled=false; });
@@ -2470,6 +2772,11 @@ function renderPlaceResults(recs){
         },20000);
         showUserSection("mine",saved.row);
       });
+      };
+      if(guardDuplicate(picked,{},function(differentId){ proceedPick([differentId]); },function(){
+        box.querySelectorAll("[data-place-result]").forEach(function(b){ b.disabled=false; });
+        document.getElementById("placeSearchStatus").textContent="Pick a match, or add a different place manually below.";
+      })) proceedPick([]);
     });
   });
 }
@@ -2573,11 +2880,14 @@ document.getElementById("placeImportBtn").addEventListener("click",function(){
     return;
   }
   if(google){
-    selectedSearchPlace=google;
-    fillPlaceForm(google);
-    setFormError("");
-    document.getElementById("placeSearchStatus").textContent="Google Maps place filled in. Check the name and city, add why people should go, then save.";
-    document.getElementById("placeComment").focus();
+    var fillGoogle=function(){
+      selectedSearchPlace=google;
+      fillPlaceForm(google);
+      setFormError("");
+      document.getElementById("placeSearchStatus").textContent="Google Maps place filled in. Check the name and city, add why people should go, then save.";
+      document.getElementById("placeComment").focus();
+    };
+    if(guardDuplicate(google,{},function(differentId){ declaredDifferentRowIds.push(differentId); fillGoogle(); })) fillGoogle();
     return;
   }
   setFormError("That link or code could not be read. Paste a full Google Maps link, a Thailand Eating share link, or an RTE1 share code (old TE1 codes still work).");
@@ -2615,6 +2925,7 @@ document.getElementById("placeForm").addEventListener("submit",function(e){
     createdAt:base.createdAt
   },"mine");
   if(!rec){ setFormError("Add the place name first."); document.getElementById("placeName").focus(); return; }
+  var proceedSave=function(){
   if(userPlaces.filter(function(r){return r.userRec.source==="mine";}).length>=100 && !findUserRow(rec.key)){
     setFormError("My places is full at 100 places on this device. Remove one before adding another.");
     return;
@@ -2631,6 +2942,8 @@ document.getElementById("placeForm").addEventListener("submit",function(e){
     (missingAfterSave.length?" Optional details not added: "+missingAfterSave.map(function(f){return f.label;}).join(", ")+".":" All optional card fields are filled."),
     missingAfterSave.length?"Update details":null,function(){ openEditPlace(result.row,missingAfterSave[0].fieldId); },20000);
   showUserSection("mine",result.row);
+  };
+  if(guardDuplicate(rec,{excludeId:editingPlaceId||"",excludeRowIds:declaredDifferentRowIds},proceedSave)) proceedSave();
 });
 
 function openEditPlace(row,focusId){
@@ -2805,31 +3118,151 @@ document.getElementById("installDoneBtn").addEventListener("click",function(){ c
 installModal.addEventListener("click",function(e){ if(e.target===installModal) closeModal(installModal); });
 refreshInstallButton();
 
-/* Service worker registration and update flow. */
+/* Theme: system by default, visible toggle cycles System, Light,
+   Dark and persists the choice on this device only. */
+var THEME_KEY="thailandEating.theme.v1";
+var APP_VERSION="2026-12-30-duplicate-theme-4";
+function storedTheme(){
+  var value=storageGet(THEME_KEY,"system");
+  return ["system","light","dark"].indexOf(value)>-1?value:"system";
+}
+function effectiveTheme(){
+  var mode=storedTheme();
+  if(mode!=="system") return mode;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+}
+function applyTheme(mode){
+  if(mode==="light" || mode==="dark") document.documentElement.dataset.theme=mode;
+  else delete document.documentElement.dataset.theme;
+  storageSet(THEME_KEY,mode);
+  var btn=document.getElementById("themeBtn");
+  var label=mode==="system"?"◐ System":(mode==="light"?"☀ Light":"☾ Dark");
+  btn.textContent=label;
+  btn.setAttribute("aria-label","Theme: "+mode+" ("+effectiveTheme()+" showing). Tap to change");
+  var meta=document.getElementById("themeColor");
+  if(meta) meta.setAttribute("content",effectiveTheme()==="dark"?"#10141f":"#f4f1ea");
+}
+document.getElementById("themeBtn").addEventListener("click",function(){
+  var order=["system","light","dark"];
+  applyTheme(order[(order.indexOf(storedTheme())+1)%order.length]);
+});
+if(window.matchMedia){
+  var themeMedia=window.matchMedia("(prefers-color-scheme: dark)");
+  var onThemeMedia=function(){ if(storedTheme()==="system") applyTheme("system"); };
+  if(themeMedia.addEventListener) themeMedia.addEventListener("change",onThemeMedia);
+  else if(themeMedia.addListener) themeMedia.addListener(onThemeMedia);
+}
+applyTheme(storedTheme());
+
+/* Service worker registration and update flow.
+   A stale first load must not keep old behaviour: check the live
+   sw.js version, force an update check, then auto-reload when safe
+   or show a persistent Reload banner. UI state is preserved in
+   sessionStorage across the reload; My places, Shared
+   recommendations and theme live in localStorage and are untouched. */
+var UI_STATE_KEY="thailandEating.uiState.v1";
+function preserveUiStateForUpdate(){
+  try{
+    sessionStorage.setItem(UI_STATE_KEY,JSON.stringify({
+      savedAt:Date.now(),selectedCity:selectedCity,
+      search:document.getElementById("search").value,
+      sortMode:sortMode,maxPrice:maxPrice,activeFilters:activeFilters,
+      expanded:expanded,shortlist:shortlist,scrollY:window.scrollY
+    }));
+  }catch(e){}
+}
+function restoreUiStateAfterUpdate(){
+  var raw=null;
+  try{ raw=sessionStorage.getItem(UI_STATE_KEY); sessionStorage.removeItem(UI_STATE_KEY); }catch(e){}
+  if(!raw) return false;
+  try{
+    var state=JSON.parse(raw);
+    if(!state || Date.now()-state.savedAt>10*60*1000) return false;
+    if(state.selectedCity) selectedCity=state.selectedCity;
+    document.getElementById("city").value=selectedCity;
+    document.getElementById("search").value=state.search||"";
+    if(state.sortMode){ sortMode=state.sortMode; document.getElementById("sort").value=sortMode; }
+    if(state.maxPrice) maxPrice=state.maxPrice;
+    activeFilters=Array.isArray(state.activeFilters)?state.activeFilters:[];
+    expanded=state.expanded||{};
+    shortlist=state.shortlist||{};
+    render();
+    if(state.scrollY) setTimeout(function(){ window.scrollTo(0,state.scrollY); },80);
+    return true;
+  }catch(e){ return false; }
+}
+function updateReloadIsSafe(){
+  var modalIds=["addPlaceModal","shareModal","removeModal","installModal","logicModal","duplicateModal","mapModal"];
+  for(var i=0;i<modalIds.length;i++){
+    var el=document.getElementById(modalIds[i]);
+    if(el && !el.hidden) return false;
+  }
+  return document.visibilityState!=="hidden";
+}
 if("serviceWorker" in navigator && location.protocol!=="file:"){
   var refreshingForUpdate=false;
+  var updateWorker=null;
+  var updateBannerShown=false;
+  function reloadForUpdate(){
+    if(refreshingForUpdate) return;
+    refreshingForUpdate=true;
+    preserveUiStateForUpdate();
+    if(updateWorker) updateWorker.postMessage({type:"SKIP_WAITING"});
+    setTimeout(function(){ window.location.reload(); },350);
+  }
+  function offerUpdate(worker){
+    if(worker) updateWorker=worker;
+    var lastAuto=0;
+    try{ lastAuto=+sessionStorage.getItem("thailandEating.autoReloadAt")||0; }catch(e){}
+    if(updateReloadIsSafe() && Date.now()-lastAuto>60000){
+      try{ sessionStorage.setItem("thailandEating.autoReloadAt",String(Date.now())); }catch(e){}
+      showBanner("A Recommended Thailand Eats update is ready. Reloading now. Your places and theme are kept.",null,null,4000);
+      setTimeout(reloadForUpdate,450);
+      return;
+    }
+    if(updateBannerShown) return;
+    updateBannerShown=true;
+    showBanner("A Recommended Thailand Eats update is ready. Reload to get the latest version. Your places and theme are kept.",
+      "Reload now",reloadForUpdate,10*60*1000);
+  }
   navigator.serviceWorker.addEventListener("controllerchange",function(){
     if(refreshingForUpdate) window.location.reload();
   });
   navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(registration){
       function watchWorker(worker){
         if(!worker) return;
+        if(worker.state==="installed" && navigator.serviceWorker.controller) offerUpdate(worker);
         worker.addEventListener("statechange",function(){
-          if(worker.state==="installed" && navigator.serviceWorker.controller){
-            showBanner("A Recommended Thailand Eats update is ready.","Reload",function(){
-              refreshingForUpdate=true;
-              worker.postMessage({type:"SKIP_WAITING"});
-              setTimeout(function(){ window.location.reload(); },800);
-            });
-          }
+          if(worker.state==="installed" && navigator.serviceWorker.controller) offerUpdate(worker);
         });
       }
-      if(registration.waiting && navigator.serviceWorker.controller) watchWorker(registration.waiting);
+      function checkForUpdate(){
+        registration.update().then(function(){
+          if(registration.waiting && navigator.serviceWorker.controller) offerUpdate(registration.waiting);
+        }).catch(function(){});
+        /* Version check against the live worker script, bypassing
+           caches, so a stale page notices a newer release even when
+           no waiting worker is reported. */
+        fetch("sw.js?version-check="+Date.now(),{cache:"no-store"}).then(function(response){
+          return response.ok?response.text():"";
+        }).then(function(text){
+          var m=text.match(/const VERSION = "([^"]+)"/);
+          if(m && m[1]!==APP_VERSION){
+            registration.update().catch(function(){});
+            setTimeout(function(){
+              offerUpdate(registration.waiting||registration.installing||null);
+            },1200);
+          }
+        }).catch(function(){});
+      }
+      if(registration.waiting && navigator.serviceWorker.controller) offerUpdate(registration.waiting);
       registration.addEventListener("updatefound",function(){ watchWorker(registration.installing); });
-      registration.update().catch(function(){});
+      checkForUpdate();
       document.addEventListener("visibilitychange",function(){
-        if(document.visibilityState==="visible") registration.update().catch(function(){});
+        if(document.visibilityState==="visible") checkForUpdate();
       });
+      window.addEventListener("online",checkForUpdate);
+      setInterval(checkForUpdate,15*60*1000);
     }).catch(function(){});
 }
 
@@ -2857,13 +3290,14 @@ function handleInitialHash(){
 }
 document.addEventListener("keydown",function(e){
   if(e.key!=="Escape") return;
-  if(!removeModal.hidden) closeRemoveModal();
+  if(!document.getElementById("duplicateModal").hidden) closeDuplicatePrompt(true);
+  else if(!removeModal.hidden) closeRemoveModal();
   else if(!addPlaceModal.hidden) closeModal(addPlaceModal);
   else if(!shareModal.hidden) closeModal(shareModal);
   else if(!installModal.hidden) closeModal(installModal);
 });
 
-render();
+if(!restoreUiStateAfterUpdate()) render();
 if(blockedSharedOverCap) showBanner(blockedSharedOverCap+" shared place"+(blockedSharedOverCap===1?" was":"s were")+" hidden because the typical spend is over ฿5,000. Over-cap places can only be kept privately in My places.",null,null,20000);
 if(!handleInitialHash() && !storageGet(LOGIC_SEEN_KEY,false)){
   openLogic(); /* explain the logic on first open; ? reopens it */

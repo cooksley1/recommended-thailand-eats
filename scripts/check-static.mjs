@@ -8,6 +8,7 @@ accessibility fixes from the 30 Dec 2026 audit, so a later edit
 cannot quietly drop them.
 */
 import { readFileSync, existsSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import vm from "node:vm";
 
 const failures = [];
@@ -73,11 +74,6 @@ if (existsSync("sw.js")) {
 if (existsSync("icon.svg") && !readFileSync("icon.svg", "utf8").includes("data:image/webp;base64,")) {
   fail("icon.svg does not contain the chosen Logo 3 image");
 }
-if (failures.length) {
-  for (const f of failures) console.error(`FAIL: ${f}`);
-  process.exit(1);
-}
-console.log("static page checks: index.html and legal.html parse, operator detail, legal link, focus ring, gold token and control labels present");
 
 // 30 Dec 2026 regressions: share prefix, native confirm, label, photos, SW lag, over-cap.
 if (index.includes("window.confirm")) fail("native confirm still used for remove");
@@ -85,8 +81,27 @@ if (index.includes("to shortlist")) fail("Save accessible label still says short
 if (!index.includes("from Saved places") || !index.includes("to Saved places")) fail("Saved places accessible label missing");
 if (!/rte1\|rec/.test(index) || !/rte1\|te1/.test(index)) fail("legacy share prefixes not accepted");
 if (!index.includes('updateViaCache:"none"')) fail("service worker update can lag behind HTTP cache");
-if (!index.includes(".card-bg{position:absolute") || !index.includes("opacity:.42")) fail("faded card photo layer weakened");
+if (!index.includes(".card-bg{position:absolute") || !index.includes("opacity:.8")) fail("faded card photo layer weakened");
 if (!index.includes('loading="lazy"') || !index.includes('onerror="this.remove()"')) fail("card photo lazy/fallback missing");
 const imgCount=(index.match(/"https:\/\//g)||[]).length;
 if (imgCount<150) fail("card photo/source URL count dropped");
 if (!index.includes("isOverCap") || !index.includes("private only")) fail("over-cap private-only rule missing");
+
+// 30 Dec 2026 duplicate prevention, theme toggle, forced update.
+for (const needle of ["findDuplicate", "guardDuplicate", "duplicateModal",
+  "Same place, show it", "Different place, add it", "is already in",
+  'id="themeBtn"', "thailandEating.theme.v1", "preserveUiStateForUpdate",
+  "version-check=", "Reload now"]) {
+  if (!index.includes(needle)) fail(`index.html missing duplicate/theme/update feature: ${needle}`);
+}
+if (!existsSync("scripts/test-duplicates.mjs")) fail("scripts/test-duplicates.mjs missing");
+else {
+  const t = spawnSync("node", ["scripts/test-duplicates.mjs"], { encoding: "utf8" });
+  process.stdout.write(t.stdout || "");
+  if (t.status !== 0) fail(`duplicate/theme tests failed: ${(t.stderr || "").trim()}`);
+}
+if (failures.length) {
+  for (const f of failures) console.error(`FAIL: ${f}`);
+  process.exit(1);
+}
+console.log("static page checks: index.html and legal.html parse, operator detail, legal link, focus ring, gold token and control labels present");
