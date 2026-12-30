@@ -119,9 +119,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .pill.everyday{background:var(--green-soft);color:var(--green)}
 .pill.warn{background:var(--amber-soft);color:var(--amber)}
 .pill.picktag{background:var(--gold-soft);color:var(--gold)}
-.actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
-.act{display:inline-flex;align-items:center;min-height:34px;border:1px solid var(--line);background:transparent;color:var(--ink);
-  border-radius:999px;padding:4px 8px;font-weight:700;font-size:12.5px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:5px;margin-top:5px;min-width:0}
+.act{display:inline-flex;align-items:center;justify-content:center;min-width:0;min-height:36px;border:1px solid var(--line);background:transparent;color:var(--ink);
+  border-radius:999px;padding:4px 5px;font-weight:700;font-size:12px;line-height:1.2;cursor:pointer;text-decoration:none;white-space:nowrap;text-align:center}
 a.act{color:var(--red)}
 .act[aria-pressed="true"]{background:var(--gold-soft);border-color:var(--gold);color:var(--gold)}
 .details{border-top:1px solid var(--line);margin-top:6px;padding-top:7px;display:flex;flex-direction:column;gap:4px;font-size:13px}
@@ -1900,7 +1900,7 @@ function render(){
       '<a class="act" href="'+maps+'" target="_blank" rel="noopener" aria-label="Google Maps for '+esc(r[0])+'">Maps</a>'+menuBtn+igBtn+
       '<button type="button" class="act" data-details="'+r.id+'" aria-expanded="'+open+'">'+(open?"Hide":"Details")+"</button>"+
       '<button type="button" class="act" data-shortlist="'+r.id+'" aria-pressed="'+inShort+'" aria-label="'+
-        (inShort?"Remove ":"Save ")+esc(r[0])+(inShort?" from Saved places":" to Saved places")+(inShort?"\u2605 Saved":"\u2606 Save")+"</button>"+userActions+"</div>"+
+        (inShort?"Remove ":"Save ")+esc(r[0])+(inShort?" from Saved places":" to Saved places")+'">'+(inShort?"\u2605 Saved":"\u2606 Save")+"</button>"+userActions+"</div>"+
       '<div class="details"'+(open?"":" hidden")+">"+
       "<p>"+esc(r.userRec && r.userRec.comment ? (r.userRec.address || "User recommendation.") : r[7])+"</p>"+userLine+menuLine+igLine+imgLine+todayHours+
       "<p><strong>Guide:</strong> "+esc(r[2])+"</p>"+net+caveat+
@@ -3121,7 +3121,7 @@ refreshInstallButton();
 /* Theme: system by default, visible toggle cycles System, Light,
    Dark and persists the choice on this device only. */
 var THEME_KEY="thailandEating.theme.v1";
-var APP_VERSION="2026-12-30-duplicate-theme-4";
+var APP_VERSION="2026-12-30-card-actions-5";
 function storedTheme(){
   var value=storageGet(THEME_KEY,"system");
   return ["system","light","dark"].indexOf(value)>-1?value:"system";

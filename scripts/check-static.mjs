@@ -86,6 +86,12 @@ if (!index.includes('loading="lazy"') || !index.includes('onerror="this.remove()
 const imgCount=(index.match(/"https:\/\//g)||[]).length;
 if (imgCount<150) fail("card photo/source URL count dropped");
 if (!index.includes("isOverCap") || !index.includes("private only")) fail("over-cap private-only rule missing");
+// 30 Dec 2026: card bottom row. The Save button aria-label must close
+// before its visible label, or the browser swallows the details section
+// into the button and the card bottom renders as one truncated pill.
+if (!index.includes('to Saved places")+\'">\'+(inShort?')) fail("Save button aria-label not closed before visible label");
+if (!index.includes(".actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr))")) fail("card actions are not an even grid");
+if (!index.includes(".act{display:inline-flex;align-items:center;justify-content:center;min-width:0")) fail("card action buttons not centred in grid cells");
 
 // 30 Dec 2026 duplicate prevention, theme toggle, forced update.
 for (const needle of ["findDuplicate", "guardDuplicate", "duplicateModal",
