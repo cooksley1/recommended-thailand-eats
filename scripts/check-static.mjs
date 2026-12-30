@@ -116,6 +116,19 @@ for (const needle of ['id="enrichPartialBtn">Save now<', 'id="enrichCancelBtn">C
   if (!index.includes(needle)) fail(`index.html missing spend/progress/view fix: ${needle}`);
 }
 if (index.indexOf('id="enrichPartialBtn"') > index.indexOf('id="enrichStages"')) fail("progress Save now/Cancel are below the stage list");
+// 30 Dec 2026: Ginza Sushi Ichi BKK search recall. Photon dropped exact
+// searches for a real OSM node, and Google gasearch links were unreadable.
+for (const needle of ["placeSearchVariants", "nominatim.openstreetmap.org/search",
+  "Ginza Sushi Ichi", "4503888089", "gasearch|search",
+  "connection problem, not a missing restaurant"]) {
+  if (!index.includes(needle)) fail(`index.html missing search recall fix: ${needle}`);
+}
+if (!existsSync("scripts/test-search.mjs")) fail("scripts/test-search.mjs missing");
+else {
+  const t = spawnSync("node", ["scripts/test-search.mjs"], { encoding: "utf8" });
+  process.stdout.write(t.stdout || "");
+  if (t.status !== 0) fail(`search tests failed: ${(t.stderr || "").trim()}`);
+}
 if (!existsSync("scripts/test-enrichment.mjs")) fail("scripts/test-enrichment.mjs missing");
 else {
   const t = spawnSync("node", ["scripts/test-enrichment.mjs"], { encoding: "utf8" });
