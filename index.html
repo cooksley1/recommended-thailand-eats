@@ -3146,6 +3146,7 @@ function openAddPlace(){
    Nominatim and an Overpass branch sweep across name, brand and
    alias tags. No Google scraping and no billed key. */
 var SEARCH_FOOD_AMENITIES=["restaurant","cafe","fast_food","food_court","bar","pub","biergarten","ice_cream"];
+var SEARCH_SHOP_TYPES=["bakery","deli","pastry","coffee","cheese","confectionery"];
 var SEARCH_NAME_KEYS=["name","name:en","name:th","name:ja","alt_name","official_name",
   "short_name","loc_name","int_name","brand","operator"];
 var SEARCH_GENERIC={restaurant:1,cafe:1,coffee:1,bakery:1,bar:1,pub:1,kitchen:1,
@@ -3323,7 +3324,7 @@ function photonToRec(feature){
   if(!validCoord(lat,lng)) return null;
   if(p.countrycode && String(p.countrycode).toUpperCase()!=="TH") return null;
   var isFood=((!p.osm_key || p.osm_key==="amenity") && SEARCH_FOOD_AMENITIES.indexOf(p.osm_value)>-1) ||
-    (p.osm_key==="shop" && ["bakery","deli"].indexOf(p.osm_value)>-1);
+    (p.osm_key==="shop" && SEARCH_SHOP_TYPES.indexOf(p.osm_value)>-1);
   if(!isFood) return null;
   var typeMap={N:"node",W:"way",R:"relation"};
   var osmType=typeMap[p.osm_type]||"";
@@ -3339,7 +3340,7 @@ function photonToRec(feature){
 function nominatimToRec(item){
   if(!item) return null;
   var isFood=(item.category==="amenity" && SEARCH_FOOD_AMENITIES.indexOf(item.type)>-1) ||
-    (item.category==="shop" && ["bakery","deli"].indexOf(item.type)>-1);
+    (item.category==="shop" && SEARCH_SHOP_TYPES.indexOf(item.type)>-1);
   if(!isFood) return null;
   var named=item.namedetails||{}, extra=item.extratags||{}, addr=item.address||{};
   var name=named["name:en"]||item.name||named.name||extra.brand||"";
@@ -3371,7 +3372,7 @@ function nominatimToRec(item){
 function overpassElementToRec(element){
   var tags=(element&&element.tags)||{};
   var isFood=SEARCH_FOOD_AMENITIES.indexOf(tags.amenity)>-1 ||
-    ["bakery","deli"].indexOf(tags.shop)>-1;
+    SEARCH_SHOP_TYPES.indexOf(tags.shop)>-1;
   if(!isFood) return null;
   var name=tags["name:en"]||tags.name||tags.brand||tags.operator||"";
   var lat=element.lat!=null?Number(element.lat):(element.center?Number(element.center.lat):null);
@@ -3427,7 +3428,7 @@ function overpassSearchQuery(query,city,centre){
   var parts=[];
   SEARCH_NAME_KEYS.forEach(function(key){
     parts.push("nwr"+where+"[\"amenity\"~\"^("+amenity+")$\"][\""+key+"\"~\"("+pattern+")\",i];");
-    parts.push("nwr"+where+"[\"shop\"~\"^(bakery|deli)$\"][\""+key+"\"~\"("+pattern+")\",i];");
+    parts.push("nwr"+where+"[\"shop\"~\"^(bakery|deli|pastry|coffee|cheese|confectionery)$\"][\""+key+"\"~\"("+pattern+")\",i];");
   });
   return "[out:json][timeout:20];("+parts.join("")+");out center tags 120;";
 }
@@ -3865,8 +3866,7 @@ async function searchPlaces(){
       bbox:"97.3,5.6,105.7,20.5"
     });
     SEARCH_FOOD_AMENITIES.forEach(function(kind){ params.append("osm_tag","amenity:"+kind); });
-    params.append("osm_tag","shop:bakery");
-    params.append("osm_tag","shop:deli");
+    SEARCH_SHOP_TYPES.forEach(function(kind){ params.append("osm_tag","shop:"+kind); });
     return "https://photon.komoot.io/api/?"+params.toString();
   }
   function nominatimUrl(variant){
@@ -3984,14 +3984,10 @@ document.getElementById("placeSearchBtn").addEventListener("click",searchPlaces)
 document.getElementById("placeSearchCancel").addEventListener("click",function(){
   if(placeSearchAbort) placeSearchAbort.abort();
 });
-var placeSearchDebounce=null;
-document.getElementById("placeSearch").addEventListener("input",function(){
-  clearTimeout(placeSearchDebounce);
-  if(this.value.trim().length<3) return;
-  placeSearchDebounce=setTimeout(searchPlaces,700);
-});
+/* Explicit Search or Enter only. Nominatim forbids autocomplete and
+   Overpass branch sweeps must not run per keystroke. */
 document.getElementById("placeSearch").addEventListener("keydown",function(e){
-  if(e.key==="Enter"){ e.preventDefault(); clearTimeout(placeSearchDebounce); searchPlaces(); }
+  if(e.key==="Enter"){ e.preventDefault(); searchPlaces(); }
 });
 document.getElementById("placeSearch").addEventListener("input",function(){
   clearTimeout(placeSearchTimer);
@@ -4306,7 +4302,7 @@ refreshInstallButton();
 /* Theme: system by default, visible toggle cycles System, Light,
    Dark and persists the choice on this device only. */
 var THEME_KEY="thailandEating.theme.v1";
-var APP_VERSION="2026-12-30-search-recall-10";
+var APP_VERSION="2026-12-30-search-recall-11";
 function storedTheme(){
   var value=storageGet(THEME_KEY,"system");
   return ["system","light","dark"].indexOf(value)>-1?value:"system";

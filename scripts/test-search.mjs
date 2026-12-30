@@ -199,7 +199,7 @@ check("Overpass pattern catches Kazan token",/kazan/i.test(overpassQuery));
 
 /* Search wiring guards: retries, fallback, no empty-result caching. */
 for (const needle of ["placeSearchVariants(query,selectedCity)", "nominatim.openstreetmap.org/search",
-  "Retrying...", "placeSearchCache[cacheKey]={at:Date.now(),recs:recs", "placeSearchProgress", "Cancel search", "Create card for", "overpass-api.de/api/interpreter", "await delay(1100)", "branches found. Pick the branch",
+  "Retrying...", "placeSearchCache[cacheKey]={at:Date.now(),recs:recs", "placeSearchProgress", "Cancel search", "Create card for", "overpass-api.de/api/interpreter", "await delay(1100)", "branches found. Pick the branch", "Explicit Search or Enter only", "SEARCH_SHOP_TYPES",
   "connection problem, not a missing restaurant", "gasearch|search"]) {
   check(`search wiring present: ${needle}`, index.includes(needle));
 }
