@@ -39,6 +39,11 @@ for (const m of index.matchAll(/<(input|select)\b[^>]*>/gi)) {
   fail(`unlabelled control: ${tag.slice(0, 90)}`);
 }
 
+// 30 Dec 2026 step-through: 1 place grammar, count wraps not ellipsis,
+// price tick labels short enough for the shared slider/Filters row.
+if (!index.includes('rows.length===1?"":"s"')) fail("count line does not singularise 1 place");
+if (/\.count(-line)?\{[^}]*text-overflow:ellipsis/.test(index)) fail("count line truncates with ellipsis");
+if (!index.includes("<span>฿1k</span>")) fail("price tick labels not shortened");
 if (failures.length) {
   for (const f of failures) console.error(`FAIL: ${f}`);
   process.exit(1);

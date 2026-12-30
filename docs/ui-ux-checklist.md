@@ -5,6 +5,10 @@ commits without it.
 
 ## This change
 
+- Date: 2026-12-30 count grammar, slider labels, count wrap
+- Commit scope: count line reads 1 place not 1 places; price tick labels shortened to ฿500, ฿1k, ฿2k, ฿4k, ฿4k+ in equal cells with a shorter Max price head and narrower Filters button so labels are not cramped at 412px; count line wraps in full instead of truncating with an ellipsis, stamp and map button wrap below when needed.
+- Evidence: gate, then live Pages 412px light and dark step-through recorded by parent after push.
+
 - Date: 2026-12-30 multi-select filters
 - Commit scope: Filters pills toggle multiple selections, menu stays open, All places clears. Logic: guide types OR, Lunch/Dinner OR, Open weekends/Open daily/Top picks/Saved places each must also hold. Count line and Filters button name the combination.
 - Evidence: gate, then live 412px light and dark combination step-through recorded by parent.
