@@ -90,7 +90,21 @@ if (!index.includes("isOverCap") || !index.includes("private only")) fail("over-
 // before its visible label, or the browser swallows the details section
 // into the button and the card bottom renders as one truncated pill.
 if (!index.includes('to Saved places")+\'">\'+(inShort?')) fail("Save button aria-label not closed before visible label");
-if (!index.includes(".actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr))")) fail("card actions are not an even grid");
+// 30 Dec 2026: card action buttons identical on every card. Fixed
+// 5-column single line, fixed 38px rows, missing Menu/Instagram disabled in
+// slot. Count-based reflow (auto-fit, :has nth-child) made 5-button
+// cards one row and 6-button cards 3+3, so buttons moved between cards.
+if (!index.includes(".actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:38px")) fail("card actions are not a fixed 5-column single-line grid");
+if (/\.actions[^{]*\{[^}]*auto-fit/.test(index)) fail("card actions reflow by button count (auto-fit)");
+if (index.includes(".actions:has(")) fail("card actions reflow by button count (:has)");
+if (!index.includes("No menu link found for")) fail("missing Menu slot is not a disabled placeholder");
+if (!index.includes("No Instagram link found for")) fail("missing Instagram slot is not a disabled placeholder");
+if (!index.includes("act-spacer")) fail("user action row has no fixed third slot");
+if (!index.includes(".act:disabled{")) fail("disabled card action slot styling missing");
+if (!index.includes('class="share-icon" data-share-card=')) fail("share icon top right of card missing");
+if (!index.includes('title="Share \'+esc(r[0])+\'"')) fail("share icon tooltip missing");
+if (!index.includes("share-icon share-blocked")) fail("over-cap share blocked icon state missing");
+if (index.includes('class="act" data-share-card')) fail("old Share text button still in card actions");
 if (!index.includes(".act{display:inline-flex;align-items:center;justify-content:center;min-width:0")) fail("card action buttons not centred in grid cells");
 
 // 30 Dec 2026 duplicate prevention, theme toggle, forced update.
@@ -145,7 +159,7 @@ else {
 }
 // 30 Dec 2026: Foursquare Open Source Places Thailand index.
 for (const needle of ["loadFsqShard", "fsqSearchResults", "Foursquare Thailand place index",
-  "places/NOTICE.txt", "saved-places-typed-price-18"]) {
+  "places/NOTICE.txt", "fixed-card-actions-19"]) {
   if (!index.includes(needle)) fail(`index.html missing Foursquare index feature: ${needle}`);
 }
 for (const file of ["places/NOTICE.txt", "places/o.json", "places/t.json", "places/s.json",

@@ -99,7 +99,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 :root[data-theme="dark"] .card-bg{opacity:.58}
 :root[data-theme="dark"] .card::after{background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 52%,transparent),color-mix(in srgb,var(--surface) 82%,transparent))}
 :root[data-theme="dark"] .card .meta-line,:root[data-theme="dark"] .card .details .src-full{color:#c3cad9}
-.card-top{display:flex;gap:8px;align-items:center;min-width:0}
+.card-top{display:flex;gap:8px;align-items:flex-start;min-width:0}
 .card-top>div:nth-child(2){min-width:0;flex:1 1 auto}
 .rank{flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
   font-family:Fraunces,Georgia,serif;font-weight:700;font-size:14px;background:var(--gold-soft);color:var(--gold);
@@ -111,7 +111,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .meta-line{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;font-size:12.5px;color:var(--muted);min-width:0}
 .gscore{font-weight:800;color:var(--ink);white-space:nowrap}
 .gscore .star{color:var(--gold)}
-.price-block{margin-left:auto;text-align:right;flex:0 0 auto;min-width:0;max-width:44%}
+.price-block{margin-left:auto;text-align:right;flex:0 0 auto;min-width:0;max-width:42%;padding-top:3px}
+.share-icon{flex:0 0 36px;width:36px;height:36px;min-height:36px;border-radius:50%;display:grid;place-items:center;
+  border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 78%,transparent);color:var(--ink);
+  cursor:pointer;padding:0;position:relative}
+.share-icon svg{width:18px;height:18px;display:block}
+.share-icon:disabled{color:var(--muted);border-style:dashed;cursor:not-allowed;opacity:.72}
+.share-icon.share-blocked::after{content:"";position:absolute;left:6px;right:6px;top:50%;height:2px;
+  background:currentColor;border-radius:2px;transform:rotate(-45deg)}
 .price{font-size:16px;font-weight:800;overflow-wrap:anywhere;line-height:1.15}
 .pill{max-width:100%;overflow-wrap:anywhere;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--surface2);color:var(--ink);white-space:nowrap}
 .pill.michelin{background:var(--red-soft);color:var(--red)}
@@ -119,11 +126,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .pill.everyday{background:var(--green-soft);color:var(--green)}
 .pill.warn{background:var(--amber-soft);color:var(--amber)}
 .pill.picktag{background:var(--gold-soft);color:var(--gold)}
-.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:5px;margin-top:5px;min-width:0}
-.actions:has(>:nth-child(6)){grid-template-columns:repeat(3,minmax(0,1fr))}
-.actions:has(>:nth-child(7)){grid-template-columns:repeat(4,minmax(0,1fr))}
-.act{display:inline-flex;align-items:center;justify-content:center;min-width:0;min-height:36px;border:1px solid var(--line);background:transparent;color:var(--ink);
-  border-radius:999px;padding:4px 5px;font-weight:700;font-size:12px;line-height:1.2;cursor:pointer;text-decoration:none;white-space:nowrap;text-align:center}
+/* Fixed card action grid: identical columns, widths and heights on every
+   card, one line: Maps, Menu, Instagram, Details, Save. Share is the icon
+   at the top right of the card. Edit and Remove for user places sit on a
+   second row in the same first two columns. A missing Menu or Instagram
+   link renders as a disabled button in its slot, so nothing shifts. */
+.actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:38px;gap:4px;margin-top:5px;min-width:0}
+.act{display:inline-flex;align-items:center;justify-content:center;min-width:0;height:38px;min-height:38px;border:1px solid var(--line);background:transparent;color:var(--ink);
+  border-radius:999px;padding:4px 2px;font-weight:700;font-size:11.5px;line-height:1.2;cursor:pointer;text-decoration:none;white-space:nowrap;text-align:center}
+.actions>.act{width:100%}
+.act:disabled{color:var(--muted);border-style:dashed;cursor:not-allowed;opacity:.72}
+.act-spacer{visibility:hidden;grid-column:span 3}
 a.act{color:var(--red)}
 .act[aria-pressed="true"]{background:var(--gold-soft);border-color:var(--gold);color:var(--gold)}
 .details{border-top:1px solid var(--line);margin-top:6px;padding-top:7px;display:flex;flex-direction:column;gap:4px;font-size:13px}
@@ -1983,10 +1996,12 @@ function render(){
     } else todayHours = "<p><strong>Hours:</strong> not found. Check before going, and Open now leaves this place out.</p>";
     var maps = "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(r.mapsQ);
     var igUrl = r.ig ? "https://www.instagram.com/"+r.ig+"/" : "";
-    var igBtn = r.ig ? '<a class="act" href="'+igUrl+'" target="_blank" rel="noopener" aria-label="Instagram for '+esc(r[0])+' (@'+esc(r.ig)+')">Instagram</a>' : "";
+    var igBtn = r.ig ? '<a class="act" href="'+igUrl+'" target="_blank" rel="noopener" aria-label="Instagram for '+esc(r[0])+' (@'+esc(r.ig)+')">Instagram</a>'
+      : '<button type="button" class="act" disabled aria-label="No Instagram link found for '+esc(r[0])+'" title="No Instagram link found">Instagram</button>';
     var igLine = r.ig ? '<p><strong>Instagram:</strong> <a href="'+igUrl+'" target="_blank" rel="noopener">@'+esc(r.ig)+"</a>"+
       (r[0]==="Took Lae Dee" ? " (parent Foodland Supermarket account)" : "")+"</p>" : "<p><strong>Instagram:</strong> no official account found (not found).</p>";
-    var menuBtn = r.menuUrl ? '<a class="act" href="'+esc(r.menuUrl)+'" target="_blank" rel="noopener" aria-label="Menu for '+esc(r[0])+', '+esc(r.menuLabel)+'">Menu'+(r.menuPriced?" \u0e3f":"")+"</a>" : "";
+    var menuBtn = r.menuUrl ? '<a class="act" href="'+esc(r.menuUrl)+'" target="_blank" rel="noopener" aria-label="Menu for '+esc(r[0])+', '+esc(r.menuLabel)+'">Menu'+(r.menuPriced?" \u0e3f":"")+"</a>"
+      : '<button type="button" class="act" disabled aria-label="No menu link found for '+esc(r[0])+'" title="No menu link found">Menu</button>';
     var menuLine = r.menuUrl
       ? '<p><strong>Menu:</strong> <a href="'+esc(r.menuUrl)+'" target="_blank" rel="noopener">'+esc(r.menuLabel)+"</a>"+
         (r.menuNote ? ". "+esc(r.menuNote) : "")+"</p>"
@@ -2003,8 +2018,10 @@ function render(){
         " It has not been checked against the 159-place list.</p>";
       if(isOverCap(r.userRec)) userLine += '<p class="caveat"><strong>Over the ฿5,000 cap:</strong> this place is private in My places only. Sharing is blocked while the typical spend is over ฿5,000. Edit the spend to ฿5,000 or less to enable sharing.</p>';
       userActions =
-        (r.userRec.source==="mine" ? '<button type="button" class="act" data-edit-place="'+r.id+'" aria-label="Edit '+esc(r[0])+'">Edit</button>' : "")+
-        '<button type="button" class="act" data-remove-place="'+r.id+'" aria-label="Remove '+esc(r[0])+'">Remove</button>';
+        (r.userRec.source==="mine" ? '<button type="button" class="act" data-edit-place="'+r.id+'" aria-label="Edit '+esc(r[0])+'">Edit</button>'
+          : '<button type="button" class="act" disabled aria-label="Edit unavailable for shared recommendation '+esc(r[0])+'" title="Shared recommendations cannot be edited">Edit</button>')+
+        '<button type="button" class="act" data-remove-place="'+r.id+'" aria-label="Remove '+esc(r[0])+'">Remove</button>'+
+        '<span class="act act-spacer" aria-hidden="true"></span>';
       if(r.userRec.priceEstimated && r.userRec.price) userLine += '<p class="caveat"><strong>Estimated spend:</strong> about \u0e3f'+fmt(r.userRec.price)+' per person, estimated from the type of place. It is not a checked menu price. Edit it if you know the real spend.</p>';
       if(r.userRec.enrichmentNote) userLine += "<p><strong>How details were filled:</strong> "+esc(r.userRec.enrichmentNote)+"</p>";
       if(r.userRec.description) userLine += "<p><strong>Description:</strong> "+esc(r.userRec.description)+"</p>";
@@ -2024,22 +2041,23 @@ function render(){
         ? "<p><strong>Opening hours:</strong> "+esc(r.userRec.hoursText)+". Check before going.</p>"
         : "<p><strong>Hours:</strong> not added. Check before going, and Open now leaves this place out.</p>";
     }
+    var shareSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 13v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg>';
     var shareBtn = (r.userRec && isOverCap(r.userRec))
-      ? '<button type="button" class="act" disabled aria-label="Share unavailable for '+esc(r[0])+' while typical spend is over 5,000 baht">Share blocked</button>'
-      : '<button type="button" class="act" data-share-card="'+r.id+'" aria-label="Share '+esc(r[0])+'">Share</button>';
+      ? '<button type="button" class="share-icon share-blocked" disabled aria-label="Share unavailable for '+esc(r[0])+' while typical spend is over 5,000 baht" title="Share blocked: typical spend is over 5,000 baht, so this place stays private">'+shareSvg+'</button>'
+      : '<button type="button" class="share-icon" data-share-card="'+r.id+'" aria-label="Share '+esc(r[0])+'" title="Share '+esc(r[0])+'">'+shareSvg+'</button>';
     return '<article class="card '+r[1]+'" id="card-'+r.id+'">'+
       (r.img ? '<img class="card-bg" src="'+esc(r.img)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "")+
       '<div class="card-top"><div class="rank" aria-hidden="true">'+(i+1)+"</div>"+
       "<div><h3>"+esc(r[0])+'</h3><div class="cuisine">'+esc(r.cuisine)+"</div></div>"+
       '<div class="price-block"><div class="price">'+esc(r[5])+"</div>"+
       (nearOn && r.dist!=null ? '<div class="dist">'+fmtDist(r.dist)+" away</div>" : "")+
-      "</div></div>"+
+      "</div>"+shareBtn+"</div>"+
       '<div class="meta-line">'+meta+"</div>"+
       '<div class="actions">'+
       '<a class="act" href="'+maps+'" target="_blank" rel="noopener" aria-label="Google Maps for '+esc(r[0])+'">Maps</a>'+menuBtn+igBtn+
       '<button type="button" class="act" data-details="'+r.id+'" aria-expanded="'+open+'">'+(open?"Hide":"Details")+"</button>"+
       '<button type="button" class="act" data-shortlist="'+r.id+'" aria-pressed="'+inShort+'" aria-label="'+
-        (inShort?"Remove ":"Save ")+esc(r[0])+(inShort?" from Saved places":" to Saved places")+'">'+(inShort?"\u2605 Saved":"\u2606 Save")+"</button>"+shareBtn+userActions+"</div>"+
+        (inShort?"Remove ":"Save ")+esc(r[0])+(inShort?" from Saved places":" to Saved places")+'">'+(inShort?"\u2605 Saved":"\u2606 Save")+"</button>"+userActions+"</div>"+
       '<div class="details"'+(open?"":" hidden")+">"+
       "<p>"+esc(r.userRec && r.userRec.comment ? (r.userRec.address || "User recommendation.") : r[7])+"</p>"+userLine+menuLine+igLine+imgLine+todayHours+
       "<p><strong>Guide:</strong> "+esc(r[2])+"</p>"+net+caveat+
@@ -4922,7 +4940,7 @@ refreshInstallButton();
 /* Theme: system by default, visible toggle cycles System, Light,
    Dark and persists the choice on this device only. */
 var THEME_KEY="thailandEating.theme.v1";
-var APP_VERSION="2026-12-30-saved-places-typed-price-18";
+var APP_VERSION="2026-12-30-fixed-card-actions-19";
 function storedTheme(){
   var value=storageGet(THEME_KEY,"system");
   return ["system","light","dark"].indexOf(value)>-1?value:"system";

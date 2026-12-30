@@ -110,24 +110,29 @@ check("checked-list card ids are unique",
    native share with copy fallback, focus returns to the button. */
 for (const needle of [
   'data-share-card="\'', 'aria-label="Share \'',
-  '>Share blocked</button>', "openShareRow(row,shareBtn)",
+  'share-icon share-blocked', 'title="Share blocked:', 'class="share-icon" data-share-card=', "openShareRow(row,shareBtn)",
   "openGuideCardById(placeId)", "activeFilters=[]",
   'document.getElementById("search").value=""',
   "expanded={}", "jumpToCard(row)",
   "navigator.share", "shareCopyLinkBtn", "shareCopyCodeBtn",
   "closeShareModal", "shareReturnFocus",
   'window.addEventListener("hashchange"',
-  ".actions:has(>:nth-child(6))", ".actions:has(>:nth-child(7))",
+  ".actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:38px",
+  "No menu link found for", "No Instagram link found for", "act-spacer",
   ".field[hidden]",
-  "saved-places-typed-price-18",
+  "fixed-card-actions-19",
 ]) {
   check(`wiring present: ${needle}`, index.includes(needle));
 }
 check("old user-only share button is gone",
   !index.includes("data-share-place"));
 check("page and worker versions match",
-  index.includes('APP_VERSION="2026-12-30-saved-places-typed-price-18"') &&
-  sw.includes('VERSION = "2026-12-30-saved-places-typed-price-18"'));
+  index.includes('APP_VERSION="2026-12-30-fixed-card-actions-19"') &&
+  sw.includes('VERSION = "2026-12-30-fixed-card-actions-19"'));
+
+/* Fixed card action grid: no count-based reflow rules remain. */
+check("no auto-fit card action reflow", !/\.actions[^{]*\{[^}]*auto-fit/.test(index));
+check("no :has card action reflow", !index.includes(".actions:has("));
 
 if (failures) {
   console.error(`share tests: ${failures} failure(s)`);
