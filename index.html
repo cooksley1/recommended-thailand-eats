@@ -397,7 +397,7 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
         <input id="placeSearch" type="search" autocomplete="off" placeholder="Restaurant name and area" aria-describedby="placeSearchHint">
         <button type="button" class="primary-btn" id="placeSearchBtn">Search</button>
       </div>
-      <span class="hint" id="placeSearchHint">Search uses OpenStreetMap data through Photon, with name variants and a Nominatim fallback if Photon fails or finds nothing. BKK is read as Bangkok. Picking a match creates your card straight away and fills every detail it can find from OpenStreetMap, same-name branches, the venue, Wikidata and Wikimedia Commons, then clearly labelled estimates from the name. No Google API key or account is needed. Results can be incomplete, so manual adding is below.</span>
+      <span class="hint" id="placeSearchHint">Search uses OpenStreetMap data through Photon, with name variants and a Nominatim fallback if Photon fails or finds nothing. BKK is read as Bangkok. A Google Maps or gasearch link pasted here is read as a link. Picking a match creates your card straight away and fills every detail it can find from OpenStreetMap, same-name branches, the venue, Wikidata and Wikimedia Commons, then clearly labelled estimates from the name. No Google API key or account is needed. Results can be incomplete, so manual adding is below.</span>
     </div>
     <p class="form-note" id="placeSearchStatus" role="status"></p>
     <div class="result-list" id="placeResults" aria-live="polite"></div>
@@ -2504,17 +2504,30 @@ function guardDuplicate(rec,opts,onDifferent,onCancel){
   return false;
 }
 function showUserSection(source,row){
+  /* A created card must be visible straight away. The main search box
+     can still hold "BKK" from finding the place, and the card name
+     "Ginza Sushi Ichi" does not contain BKK, so the new card was
+     filtered out of its own section. Clear search and the toggles
+     that can hide it, keep only the user section, then jump. */
   activeFilters=[source];
+  openNowOn=false; nearOn=false; nearError=""; nearCityMsg="";
+  maxPrice=5000;
+  var mainSearch=document.getElementById("search");
+  if(mainSearch) mainSearch.value="";
   if(row) expanded[row.id]=true;
   render();
   if(row){
     setTimeout(function(){
       var el=document.getElementById("card-"+row.id);
-      if(el){
-        el.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
-        el.classList.add("flash");
-        setTimeout(function(){ el.classList.remove("flash"); },1800);
-      }
+      if(!el) return;
+      var controls=document.getElementById("controls");
+      var y=el.getBoundingClientRect().top+window.scrollY-(controls?controls.offsetHeight:0)-8;
+      window.scrollTo({top:Math.max(0,y),
+        behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+      el.classList.add("flash");
+      setTimeout(function(){ el.classList.remove("flash"); },2200);
+      el.setAttribute("tabindex","-1");
+      el.focus({preventScroll:true});
     },60);
   }
 }
@@ -2720,14 +2733,33 @@ var KNOWN_CHAINS=[
    features:"Reservations required, on-site parking, private rooms, children over 6 welcome",
    note:"Bangkok address, hours, phone and photo from the official Ginza Sushi Ichi Bangkok page; lunch spend estimated from the ฿3,500++ Botan course plus service and VAT, dinner is over the cap"}
 ];
+function knownChainFor(rec){
+  var found=null;
+  KNOWN_CHAINS.forEach(function(chain){
+    if(found || !chain.match.test(rec.name)) return;
+    if(chain.city && dupNorm(rec.city)!==dupNorm(chain.city) &&
+       !/\bbkk\b|bangkok/i.test(rec.name+" "+(rec.address||""))) return;
+    found=chain;
+  });
+  return found;
+}
 function inferRecDetails(rec){
   var notes=[];
   var extra={};
   KNOWN_CHAINS.forEach(function(chain){
     if(!chain.match.test(rec.name)) return;
-    if(chain.city && dupNorm(rec.city)!==dupNorm(chain.city) && !/\bbkk\b|bangkok/i.test(rec.name)) return;
-    if(!rec.cuisine) extra.cuisine=chain.cuisine;
-    if(!rec.price){ extra.price=chain.price; extra.priceEstimated=true; }
+    if(chain.city && dupNorm(rec.city)!==dupNorm(chain.city) &&
+       !/\bbkk\b|bangkok/i.test(rec.name+" "+(rec.address||""))) return;
+    /* A known place beats generic name inference and the device
+       cache. Ginza Sushi Ichi was saved with the generic sushi
+       estimate (est. ฿700, "Japanese sushi") from before the known
+       details existed, and blanks-only filling then kept the wrong
+       estimate and stale Erawan address. Estimated or generic
+       values are replaced; a price the user typed (not estimated)
+       and their comment are never overwritten. */
+    var genericCuisine=/^(japanese sushi|sushi|restaurant|user recommendation)$/i.test(rec.cuisine||"");
+    if(!rec.cuisine || genericCuisine) extra.cuisine=chain.cuisine;
+    if(!rec.price || rec.priceEstimated){ extra.price=chain.price; extra.priceEstimated=true; }
     if(!rec.meal) extra.meal=chain.meal;
     if(!rec.website) extra.website=chain.website;
     if(!rec.menuUrl && chain.menuUrl) extra.menuUrl=chain.menuUrl;
@@ -2736,7 +2768,7 @@ function inferRecDetails(rec){
     if(!rec.hoursText && chain.hoursText) extra.hoursText=chain.hoursText;
     if(!rec.hoursSpec && chain.hoursSpec) extra.hoursSpec=chain.hoursSpec;
     if(!rec.photo && chain.photo){ extra.photo=chain.photo; extra.photoCredit=chain.photoCredit||""; }
-    if(!rec.description) extra.description=chain.description;
+    if(!rec.description || /^Japanese sushi and sashimi\.?$/i.test(rec.description)) extra.description=chain.description;
     if(!rec.features) extra.features=chain.features;
     /* A known current address and pin can correct a stale OSM node. */
     if(chain.address) extra.address=chain.address;
@@ -3322,6 +3354,13 @@ function renderPlaceResults(recs){
 function searchPlaces(){
   var query=document.getElementById("placeSearch").value.trim();
   var status=document.getElementById("placeSearchStatus");
+  /* A Google gasearch or Maps link pasted into the search box (the
+     obvious field) is read as a link, not searched as words. */
+  if(/^https?:\/\//i.test(query) && parseGoogleMapsLink(query,selectedCity)){
+    document.getElementById("placeImport").value=query;
+    usePlaceImport(query);
+    return;
+  }
   if(query.length<3){
     status.textContent="Type at least 3 letters, for example the restaurant name and area.";
     return;
@@ -3481,8 +3520,7 @@ function parseGoogleMapsLink(text,fallbackCity){
   }catch(e){ return null; }
 }
 /* google-link:end */
-document.getElementById("placeImportBtn").addEventListener("click",function(){
-  var text=document.getElementById("placeImport").value.trim();
+function usePlaceImport(text){
   var shared=decodeShare(text);
   if(shared){
     closeModal(addPlaceModal);
@@ -3509,6 +3547,9 @@ document.getElementById("placeImportBtn").addEventListener("click",function(){
     return;
   }
   setFormError("That link or code could not be read. Paste a full Google Maps or Google search place link, a Thailand Eating share link, or an RTE1 share code (old TE1 codes still work).");
+}
+document.getElementById("placeImportBtn").addEventListener("click",function(){
+  usePlaceImport(document.getElementById("placeImport").value.trim());
 });
 
 document.getElementById("placeForm").addEventListener("submit",function(e){
@@ -3742,7 +3783,7 @@ refreshInstallButton();
 /* Theme: system by default, visible toggle cycles System, Light,
    Dark and persists the choice on this device only. */
 var THEME_KEY="thailandEating.theme.v1";
-var APP_VERSION="2026-12-30-search-recall-8";
+var APP_VERSION="2026-12-30-ginza-card-9";
 function storedTheme(){
   var value=storageGet(THEME_KEY,"system");
   return ["system","light","dark"].indexOf(value)>-1?value:"system";
@@ -3930,8 +3971,12 @@ if(!handleInitialHash() && !storageGet(LOGIC_SEEN_KEY,false)){
    comments and prices are kept. */
 (function refreshSparseUserPlaces(){
   var sparse=userPlaces.filter(function(r){
-    return r.userRec.source==="mine" && r.userRec.osmId &&
-      missingRecFields(r.userRec).length>=6;
+    if(r.userRec.source!=="mine") return false;
+    /* Known places saved before their details existed (Ginza Sushi
+       Ichi with est. ฿700 at the old Erawan pin) are corrected even
+       when few fields are missing. */
+    if(knownChainFor(r.userRec)) return true;
+    return r.userRec.osmId && missingRecFields(r.userRec).length>=6;
   }).slice(0,5);
   sparse.forEach(function(row){
     enrichRecFromOsm(row.userRec,[]).then(function(result){
@@ -3939,6 +3984,16 @@ if(!handleInitialHash() && !storageGet(LOGIC_SEEN_KEY,false)){
       ["cuisine","price","meal","website","menuUrl","instagram","photo","photoCredit",
        "hoursText","hoursSpec","phone","description","features","score","reviews","wikidata"]
         .forEach(function(k){ if(!row.userRec[k] && fresh[k]) fill[k]=fresh[k]; });
+      if(knownChainFor(row.userRec)){
+        /* Current known address and pin replace a stale node address.
+           An estimated price is replaced; a typed price is kept. */
+        ["address","lat","lng","cuisine","description"].forEach(function(k){
+          if(fresh[k] && fresh[k]!==row.userRec[k]) fill[k]=fresh[k];
+        });
+        if(row.userRec.priceEstimated && fresh.price && fresh.price!==row.userRec.price){
+          fill.price=fresh.price;
+        }
+      }
       if(fill.price && fresh.priceEstimated) fill.priceEstimated=true;
       if(fresh.enrichmentNote && fresh.enrichmentNote!==row.userRec.enrichmentNote){
         fill.enrichmentNote=fresh.enrichmentNote;

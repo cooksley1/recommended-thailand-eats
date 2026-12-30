@@ -129,6 +129,26 @@ check("maps place link reads name and coords",
 check("short maps link flagged", sandbox.parseGoogleMapsLink("https://maps.app.goo.gl/abc123", "Bangkok").short === true);
 check("non-google link rejected", sandbox.parseGoogleMapsLink("https://example.com/gasearch?q=x", "Bangkok") === null);
 
+/* Regression: live Ginza card kept generic est. 700 and stale Erawan
+   address because known details only filled blanks, and the main
+   search "BKK" hid the created card from My places. */
+const stale = sandbox.normalizeRec({ name: "Ginza Sushi Ichi", city: "Bangkok",
+  cuisine: "Japanese sushi", price: 700, priceEstimated: true,
+  address: "494 Ratchadamri Road, Bangkok", lat: 13.7439949, lng: 100.5407433,
+  description: "Japanese sushi and sashimi.", comment: "mine" }, "mine");
+const corrected = sandbox.inferRecDetails(stale);
+check("known details replace generic estimate", corrected.price === 4120 && corrected.cuisine === "Edomae sushi omakase");
+check("known details replace stale Erawan address", /Gaysorn Centre/.test(corrected.address) && Math.abs(corrected.lat - 13.744688) < 1e-9);
+check("user comment kept through correction", corrected.comment === "mine");
+const typed = sandbox.inferRecDetails(sandbox.normalizeRec({ name: "Ginza Sushi Ichi BKK",
+  city: "Bangkok", price: 3000, priceEstimated: false }, "mine"));
+check("typed price not overwritten by known estimate", typed.price === 3000);
+check("knownChainFor finds Ginza", !!sandbox.knownChainFor(stale));
+for (const needle of ['mainSearch.value=""', "activeFilters=[source]",
+  "usePlaceImport(query)", "knownChainFor(row.userRec)"]) {
+  check(`created-card visibility wiring: ${needle}`, index.includes(needle));
+}
+
 /* Search wiring guards: retries, fallback, no empty-result caching. */
 for (const needle of ["placeSearchVariants(query,selectedCity)", "nominatim.openstreetmap.org/search",
   "Retrying...", "if(recs.length) placeSearchCache[cacheKey]=recs",

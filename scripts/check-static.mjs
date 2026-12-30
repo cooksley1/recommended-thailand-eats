@@ -129,6 +129,10 @@ else {
   process.stdout.write(t.stdout || "");
   if (t.status !== 0) fail(`search tests failed: ${(t.stderr || "").trim()}`);
 }
+for (const needle of ['mainSearch.value=""', "usePlaceImport(query)",
+  "knownChainFor(row.userRec)", "generic name inference"]) {
+  if (!index.includes(needle)) fail(`index.html missing Ginza card fix: ${needle}`);
+}
 if (!existsSync("scripts/test-enrichment.mjs")) fail("scripts/test-enrichment.mjs missing");
 else {
   const t = spawnSync("node", ["scripts/test-enrichment.mjs"], { encoding: "utf8" });
