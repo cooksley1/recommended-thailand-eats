@@ -70,8 +70,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .empty .wider button{margin-top:0}
 .list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:8px}
 @media(min-width:860px){.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.card{min-width:0;max-width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow);
+.card{position:relative;overflow:hidden;isolation:isolate;min-width:0;max-width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow);
   display:flex;flex-direction:column;gap:3px}
+.card-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.16;z-index:-2;pointer-events:none}
+.card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 82%,transparent),color-mix(in srgb,var(--surface) 94%,transparent));pointer-events:none}
+@media (prefers-color-scheme:dark){.card-bg{opacity:.22}}
 .card-top{display:flex;gap:8px;align-items:center;min-width:0}
 .card-top>div:nth-child(2){min-width:0;flex:1 1 auto}
 .rank{flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
@@ -270,7 +273,7 @@ footer p{margin:0 0 6px}
     <p><strong>Menus:</strong> checked 28 to 30 Dec 2026. "Menu ฿" means the linked menu shows prices: official menu first choice, then booking page, then a menu site. Plain "Menu" means no food prices shown. No Menu button means no menu link found (not found), stated in Details. Some official menus are the dinner menu, priced above the lunch figure on the card; Details says so where that applies. The Source link for each price is in Details.</p>
     <p>Prices change. Treat every figure as indicative and confirm at booking, in particular where a card is flagged as unverified or conflicting.</p>
     <p><strong>Who runs this list:</strong> The Slow Travel Planner, ABN 83 769 682 696. Corrections and removal requests: <a href="mailto:admin@theslowtravelplanner.com">admin@theslowtravelplanner.com</a>. Full detail: <a href="legal.html">privacy and terms</a>.</p>
-    <p><strong>Privacy:</strong> no account, form, cookies, analytics or advertising trackers on this page, and no web storage. Your shortlist and any location you allow for Near me stay in this tab and are not sent to the operator. This list is hosted on GitHub Pages and fonts load from Google Fonts, so those hosts see connection details such as your IP address. Menu, map and Instagram buttons open those sites, which have their own privacy terms. Guide names and scores belong to their owners and are shown with a source link, not as an endorsement.</p>
+    <p><strong>Privacy:</strong> no account, form, cookies, analytics or advertising trackers on this page, and no web storage. Your shortlist and any location you allow for Near me stay in this tab and are not sent to the operator. This list is hosted on GitHub Pages and fonts load from Google Fonts, so those hosts see connection details such as your IP address. Card background photos load faded from the photo source named in each card Details, so that host sees connection details such as your IP address. Menu, map and Instagram buttons open those sites, which have their own privacy terms. Guide names and scores belong to their owners and are shown with a source link, not as an endorsement.</p>
   </footer>
 </div>
 
@@ -284,7 +287,7 @@ footer p{margin:0 0 6px}
     <div class="map-canvas" id="mapCanvas" aria-label="Map of the filtered places"></div>
     <div class="map-fallback" id="mapFallback" hidden></div>
     <div class="map-detail" id="mapDetail">
-      <p id="mapDetailText">Tap a pin for the name, price and city.</p>
+      <p id="mapDetailText">Tap a pin to open its card.</p>
       <div class="md-actions" id="mapDetailActions" hidden>
         <button type="button" class="md-jump" id="mapJump">Show its card</button>
         <a class="md-maps" id="mapOpenMaps" href="#" target="_blank" rel="noopener">Open in maps</a>
@@ -509,6 +512,164 @@ var shortlist = {};
 var currentRows = [];
 var nearOn=false, openNowOn=false, userPos=null, radius=500, locating=false, nearError="";
 /* cuisine, Google score, approx reviews, Maps query override, score unverified */
+var IMG = {
+ "Rung Rueang Tang Pork Noodles":["https://www.valerieseow.com/wp-content/uploads/2026/12/rung-rueang-pork-noodles-bangkok-storefront.jpg.webp","https://www.valerieseow.com/bangkok-michelin-star-street-food/"],
+ "Took Lae Dee":["https://qpjj.tw/wp-content/uploads/2026/04/re_DSC08587.jpg","https://qpjj.tw/took_lae_dee/"],
+ "Charoen Saeng Silom":["https://thesmartlocal.co.th/wp-content/uploads/2023/01/charoen-saeng-front.jpg","https://thesmartlocal.co.th/charoen-saeng-silom/"],
+ "Som Tam Jay So":["https://www.willflyforfood.net/wp-content/uploads/2019/01/som-tam-jay-so1.jpg.webp","https://www.willflyforfood.net/bangkok-street-food/"],
+ "Thong Smith":["https://www.thailandtravel.or.jp/wp-content/uploads/2026/03/WEB_Thong-Smith_S_11845666_0.jpg","https://www.thailandtravel.or.jp/thong-smith/"],
+ "Kai Tod Jekee Soi Polo":["https://cdn-th.orstatic.com/userphoto/photo/3/2XF/00KTR4FB94B3B773D9B7C9lv.jpg","https://th.openrice.com/th/bangkok/r-%E0%B9%84%E0%B8%81%E0%B9%88%E0%B8%97%E0%B8%AD%E0%B8%94%E0%B9%80%E0%B8%88%E0%B9%8A%E0%B8%81%E0%B8%B5-%E0%B8%8B%E0%B8%AD%E0%B8%A2%E0%B9%82%E0%B8%9B%E0%B9%82%E0%B8%A5-%E0%B8%A5%E0%B8%B8%E0%B8%A1%E0%B8%9E%E0%B8%B4%E0%B8%99%E0%B8%B5-%E0%B8%AD%E0%B8%B2%E0%B8%AB%E0%B8%B2%E0%B8%A3%E0%B8%AD%E0%B8%B5%E0%B8%AA%E0%B8%B2%E0%B8%99-%E0%B8%AA%E0%B9%89%E0%B8%A1%E0%B8%95%E0%B8%B3-r3554/photos/restaurant-provided"],
+ "Holey Artisan Bakery":["https://laptopfriendly.co/images/places/bangkok/holey-artisan-bakery/holey-artisan-bakery%20other%20holey-artisan-bakery-other%20.jpg","https://laptopfriendly.co/bangkok/holey-artisan-bakery"],
+ "Here Hai":["https://www.flaneurtiger.com/wp-content/uploads/2026/07/Here_Hai_eatery.jpg","https://www.flaneurtiger.com/2026/07/here-hai/"],
+ "Dao Rung":["https://images.myguide-cdn.com/bangkok/companies/daw-rung-dao-rung-sathorn-12-xisan-xahar-pa/large/daw-rung-dao-rung-sathorn-12-xisan-xahar-pa-0-7538444.jpg","https://www.myguidebangkok.com/it/ristoranti/--dao-rung-sathorn-12----"],
+ "Somsak":["https://www.adisornr.com/wp-content/uploads/2025/10/MTMDESIGN-x-INFUSION-Somsak-4.jpg","https://www.adisornr.com/portfolio_page/mtmdesign-x-infusion-somsak-bangkok-thailand/"],
+ "BURNT Bangkok":["https://danielfooddiary.com/wp-content/uploads/2025/12/burntbkk15.jpg","https://danielfooddiary.com/2026/04/21/burntbangkok/"],
+ "Kanori Hand Roll Bar":["https://cdn-th.orstatic.com/userphoto/doorphoto/8/6HY/01A7RW145CA72CFDFD04D8px.jpg","https://ph.openrice.com/zh/bangkok/r-kanori-hand-roll-bar-khlongtan-nuea-japanese-sushi-shashimi-r1518030/reviews?mediaTypeSlug=videos"],
+ "Err Urban Rustic Thai":["https://www.asia-bars.com/wp-content/uploads/2016/07/ERR-22.jpg","https://www.asia-bars.com/2016/07/err-urban-rustic-thai-restaurant-in-bangkok/"],
+ "Methavalai Sorndaeng":["https://mytravelnote.com/wp-content/uploads/2025/03/MethavalaiSorndaeng13.webp","https://mytravelnote.com/methavalai-sorndaeng-restaurant-near-khaosan-road/"],
+ "Nan Bei":["https://www.bkmagazine.com/wp-content/uploads/2025/07/nan_bei-38_1.jpg","https://www.bkmagazine.com/restaurants/bangkok-restaurant-reviews/nan-bei/"],
+ "Sri Trat":["https://travelsandpassions.com/wp-content/uploads/elementor/thumbs/Sri-Trat_5087-q2004a25r4zkolx8qizs72nrc92g9hn9twqla8td1c.jpg","https://travelsandpassions.com/authentic-thai-eastern-cuisine-experience-at-sri-trat-sukkhumvit-33/"],
+ "K by Vicky Cheng":["https://www.assetworldcorp-th.com/storage/portfolio/hospitality/k-by-vicky-cheng/gallery/6.jpg","https://www.assetworldcorp-th.com/en/portfolio/hospitalities/896/k-by-vicky-cheng"],
+ "Baannual":["https://www.bkmagazine.com/wp-content/uploads/2025/07/1512821614_baannwl.jpg","https://www.bkmagazine.com/restaurants/bangkok-restaurant-reviews/baannual/"],
+ "Le Du Kaan":["https://content.phuket101.net/wp-content/uploads/20250330202329/Le-Du-Kaan-Rooftop-1.jpg","https://es.phuket101.net/le-du-kaan-rooftop/"],
+ "Khao San Sek":["https://www.myrsvp.com/_temp/khao-san-sek-bangkok/01-khao-san-sek-bangkok-brick-dining-room-538950a8.webp","https://www.myrsvp.com/bangkok/restaurants/khao-san-sek-bangkok/"],
+ "Ms Maria & Mr Singh":["https://danielfooddiary.com/wp-content/uploads/2024/11/Ms-Maria-Mr-Singh-Bangkok-A-Whimsical-Fusion-of-Indian-and-Mexican-Fare.jpg","https://danielfooddiary.com/2024/11/15/msmariamrsingh/"],
+ "Purple Laurel":["https://bkkdowntown.com/web/wp-content/uploads/2025/08/Purple-Laurel-%E2%80%93-Gaysorn-Amarin-4th-Floor.jpg","https://bkkdowntown.com/purple-laurel/"],
+ "Eat Me":["https://okyto.com/wp-content/uploads/2026/12/image.png","https://okyto.com/restaurants/eat-me-bangkok/"],
+ "Paste":["https://www.panasm.com/wp-content/uploads/2022/04/a-Paste-2.jpg","https://www.panasm.com/paste-bangkok/"],
+ "100 Mahaseth":["https://content.phuket101.net/wp-content/uploads/20250602142253/100-Mahaseth-restaurant-Bangkok-2.jpg","https://es.phuket101.net/100-mahaseth/"],
+ "Verlan":["https://infusionlighting.com/wp-content/uploads/2025/04/Verlan-Restaurant-4-1.png","https://infusionlighting.com/?portfolio=verlan-restaurant"],
+ "RERN":["https://img.wongnai.com/p/400x0/2024/11/12/508c1d0f084c4f9c87c2ae286abcea7f.jpg","https://www.wongnai.com/reviews/b744d98bed014f70b15f50832454942e"],
+ "Sushi Ichizu":["https://static.bkkmenu.com/files/2018/07/IchizuSushi-31-1005x670.jpg","https://www.bkkmenu.com/eat/we-recommend/sushi-ichizu.html?gallery=1138&picture=6"],
+ "Issaya Siamese Club":["https://www.valerieseow.com/wp-content/uploads/2026/12/issaya-siamese-club-sathorn-exterior.jpg.webp","https://www.valerieseow.com/fine-dining-bangkok/"],
+ "Jhol":["https://www.soimilk.com/wp-content/uploads/2020/02/jhol-24.jpg","https://www.soimilk.com/food-drink/jhol/"],
+ "Clara":["https://www.bkmagazine.com/wp-content/uploads/2020/01/clara_web7.jpg","https://www.bkmagazine.com/restaurants/bangkok-restaurant-reviews/clara/"],
+ "Sra Bua by Num Weerawat":["https://blogger-thailand.com/uploads/6afc328c99827_1794912908.jpg","https://blogger-thailand.com/post/sra-bua-by-num-weerawat-siam-kempinski-thai-fine-dining-built-on-270-native-ingredients"],
+ "Suan Thip":["https://www.panasm.com/wp-content/uploads/2025/01/Suan-Thip-3.jpg","https://www.panasm.com/suan-thip-%e0%b8%aa%e0%b8%a7%e0%b8%99%e0%b8%97%e0%b8%b4%e0%b8%9e%e0%b8%a2%e0%b9%8c/"],
+ "Jay Fai":["https://mir-s3-cdn-cf.behance.net/project_modules/1400/46d9c7159739621.63a47f428f121.jpg","https://www.behance.net/gallery/159739621/Jay-Fai-Thai-street-food-Michelin-star-(Bangkok)/modules/901317039"],
+ "Saneh Jaan":["https://gekkothai.com/img/pois/c2/bkk-sanehjaan/h1.jpg","https://www.gekkothai.com/en/bangkok/place/bkk-sanehjaan/"],
+ "Sartoria by Paulo Airaudo":["https://www.assetworldcorp-th.com/storage/portfolio/hospitality/sartoria/gallery/3.jpg","https://www.assetworldcorp-th.com/th/portfolio/hospitalities/899/sartoria-by-paulo-airaudo"],
+ "Cannubi by Umberto Bombana":["https://dusit-media-library.s3.ap-southeast-1.amazonaws.com/2025/03/26/dusit-thani-bangkok-dining-cannubi-by-umberto-bombana-overview.md.jpg","https://medialib.dusit.com/image/dusit-thani-bangkok-dining-cannubi-by-umberto-bombana-overview.12Dfd"],
+ "The China House by Chef Fei":["https://remthailand.asia/wp-content/uploads/2025/09/image004-1342x1080.jpg","https://remthailand.asia/steve-leung-design-group-presents-the-china-house-by-chef-fei-at-mandarin-oriental-bangkok/"],
+ "Liana":["https://static.bkkmenu.com/files/2025/07/Liana-1-1005x670.jpg","https://www.bkkmenu.com/eat/we-recommend/liana.html"],
+ "AKKEE":["https://dsignsomething.com/wp-content/uploads/2022/10/IMG_6701-1024x683.jpg","https://dsignsomething.com/2022/10/31/akkee-thai-delicacies-tasting-counter/"],
+ "IGNIV":["https://www.travoh.com/wp-content/uploads/2021/11/060-The-St.-Regis-Bangkok-Hotel-Bangkok-Thailand-IGNIV-Restaurant-Bangkok.jpg","https://www.travoh.com/stays/the-st-regis-bangkok-hotel-bangkok-thailand/attachment/061-the-st-regis-bangkok-hotel-bangkok-thailand-igniv-restaurant-bangkok/"],
+ "Mia":["https://www.bkmagazine.com/wp-content/uploads/2019/08/mia_content_53.jpg","https://www.bkmagazine.com/restaurants/bangkok-restaurant-reviews/mia-restaurant/"],
+ "Bo.lan":["https://above.guide/bangkok/_guide/images/cities/bangkok/dining/bo-lan/dining-tables-by-the-garden-v1.webp","https://above.guide/bangkok/food-and-drink/thai-tasting-menus/bo-lan"],
+ "Resonance":["https://www.experiencesluxe.com/cdn-cgi/imagedelivery/kJlAAqUqnbueqjYHlmNNpA/experiencesluxe/destinations/asia/thailand/bangkok/restaurants/resonance/photo1/w=800","https://www.experiencesluxe.com/en/destinations/asia/thailand/bangkok/restaurants/resonance"],
+ "Blue by Alain Ducasse":["https://theluxuryeditor.com/wp-content/uploads/2024/05/28_Blue-by-Alain-Ducasse.jpeg","https://theluxuryeditor.com/news/bangkoks-michelin-starred-blue-by-alain-ducasse-unveils-exciting-new-menus/"],
+ "Maison Dunand":["https://www.sotraveler.com/wp-content/uploads/2024/03/Maison-Dunand.png","https://www.sotraveler.com/maison-dunand-lunch/"],
+ "THARN":["https://static.bkkmenu.com/files/2026/02/TharnBangkok-19-1005x670.jpg","https://www.bkkmenu.com/eat/we-recommend/tharn-bangkok.html?gallery=2270&picture=17"],
+ "Nahm":["https://civilianglobal.com/images/sized/wp-content/uploads/2018/09/50750185-H1-nahm_Restaurant_Interior_1400_933_c1.jpg","https://civilianglobal.com/food-and-drink/best-restaurants-in-bangkok-george-reynolds-on-chef-pim-at-nahm/"],
+ "Chim by Siam Wisdom":["https://www.luxurythai.travel/wp-content/uploads/2022/09/Chim-by-siam-wisdom-luxurythai-travel-e1662554806194.jpeg","https://www.luxurythai.travel/chim-by-siam-wisdom/"],
+ "Haoma":["https://above.guide/bangkok/_guide/images/cities/bangkok/dining/haoma/vertical-garden-v1.webp","https://above.guide/bangkok/food-and-drink/fine-dining/haoma"],
+ "Coda":["https://kcurated.bkkmenu.com/web-api/storage/s3/restaurant/content/gallery_2_18_Nov_2025_1763436917304.webp","https://kcurated.bkkmenu.com/profile/Coda"],
+ "Elements Inspired by Ciel Bleu":["https://www.experiencesluxe.com/cdn-cgi/imagedelivery/kJlAAqUqnbueqjYHlmNNpA/experiencesluxe/destinations/asia/thailand/bangkok/restaurants/elements-inspired-by-ciel-bleu/photo0/w=800","https://www.experiencesluxe.com/en/destinations/asia/thailand/bangkok/restaurants/elements-inspired-by-ciel-bleu"],
+ "Côte by Mauro Colagreco":["https://www.thebigchilli.com/uploads/1/2/2/0/12204015/cote-by-mauro-colagreco-at-capella-bangkok.jpg","https://www.thebigchilli.com/promotions/a-journey-through-the-growers-champagne-estates-at-capella-bangkoks-cote-by-mauro-colagreco"],
+ "Khaan":["https://2242c6ca.delivery.rocketcdn.me/wp-content/uploads/2024/02/Khaan_Thai_Fine_Dining_Bangkok-1024x690.jpg.webp","https://khaanbkk.com/recommended-restaurant-in-bangkok-khaan-thai-cuisine"],
+ "Adhoc":["https://adhocbangkok.com/wp-content/uploads/2025/10/IMG_1778.jpg","https://adhocbangkok.com/blog/romantic-dinner-bangkok-modern-thai-fine-dining/"],
+ "I-SANG":["https://www.sotraveler.com/wp-content/uploads/2025/03/I-Sang-Bangkok-Korean-Fine-Dining-Tasting-Menu-I-14-700x560.jpg","https://www.sotraveler.com/i-sang-bangkok-korean-fine-dining-tasting-menu-i/"],
+ "MACHRI":["https://www.panasm.com/wp-content/uploads/2026/12/MACHRI-2.jpg","https://www.panasm.com/machri/"],
+ "Sushi Masato":["https://theworldkeys.com/wp-content/uploads/2022/10/Sushi-Masato-restaurant-Bangkok_thewordkeys_4.webp","https://theworldkeys.com/hospitality/sushi-masato/"],
+ "Aksorn":["https://www.bkmagazine.com/wp-content/uploads/2025/07/aksorn_interior2.jpeg","https://www.bkmagazine.com/restaurants/bangkok-restaurant-reviews/aksorn/"],
+ "Juksunchae":["https://media.cdn.foodinspace.net/wp-content/uploads/2026/09/juksunchae-bangkok-thailand-02.jpeg","https://www.foodinspace.net/project/juksunchae-bangkok-thailand/"],
+ "AVANT":["https://www.kimptonmaalaibangkok.com/wp-content/uploads/2024/06/Avant-127-scaled.jpg","https://www.kimptonmaalaibangkok.com/bangkok-restaurants/avant/"],
+ "Samrub Samrub Thai":["https://above.guide/bangkok/_guide/images/cities/bangkok/dining/samrub-samrub-thai/counter-around-the-open-kitchen-v1-768.webp","https://above.guide/bangkok/food-and-drink/thai-tasting-menus/samrub-samrub-thai"],
+ "Anne-Sophie Pic at Le Normandie":["https://www.bangkokfoodies.com/wp-content/uploads/2026/08/Anne-Sophie-Pic-at-Le-Normandie_Portraits.jpg","https://www.bangkokfoodies.com/upcoming-events/anne-sophie-pic-at-le-normandie-introduces-a-business-lunch/"],
+ "80/20":["https://files.gqthailand.com/uploads/a1310.jpg","https://gqthailand.com/article/80-20-restaurant-review"],
+ "Duet by David Toutain":["https://cache.marriott.com/is/image/marriotts7prod/rz-bkkrb-duet-seating-1-12311:Pano-Hor?downsize=*:666","https://www.marriott.com/es/dining/restaurant-bar/bkkrb-the-ritz-carlton-bangkok/7161273-duet-by-david-toutain.mi"],
+ "Le Du":["https://nomadicfoodist.com/wp-content/uploads/2024/01/Le-Du-Bangkok-3-1024x768.jpg","https://nomadicfoodist.com/le-du-bangkok/"],
+ "etcha":["https://cdn-th.orstatic.com/userphoto/doorphoto/8/6MI/01B4012DE77E2D994804F0px.jpg","https://jp.openrice.com/en/bangkok/r-etcha-thanon-phaya-thai-r1813783/photos/videos"],
+ "NAWA":["https://www.myrsvp.com/_temp/nawa-bangkok/02-nawa-bangkok-dining-room-open-kitchen-bar-8a81ef50.webp","https://www.myrsvp.com/bangkok/restaurants/nawa-bangkok/"],
+ "Signature":["https://media.alotea.com/signature-bangkok-cover.webp","https://alotea.com/bangkok/restaurants/signature"],
+ "Dan Khao Man Gai (San Sai)":["https://cdn.reviewchiangmai.com/wp-content/uploads/2025/01/20161529/Dan-Chicken-Rice_1-2.avif","https://www.reviewchiangmai.com/dan-chicken-rice/"],
+ "Suki Changphuak":["https://cdn.corner.inc/place-photo/google-gallery/711487/d82ef737e80cf5686fdb792c8587f3a2.jpeg","https://www.corner.inc/place/poZYuBVb7Tis"],
+ "Khao Soi Islam":["https://www.pergidulu.com/wp-content/uploads/2014/12/Khao-Soi-Islam.jpg","https://www.pergidulu.com/tempat-makan-chiang-mai/"],
+ "Khao Soi Mae Sai":["https://www.mytravelbuzzg.com/wp-content/uploads/Khao-Soi-Mae-Sai-Restaurant-e1693473350860.jpg","https://www.mytravelbuzzg.com/khao-soi-mae-sai-chiang-mai/"],
+ "Han Thueng Chiang Mai":["https://hanthuengchiangmai.com/upload/img_gallery_6a61befb886f3.jpg","https://www.hanthuengchiangmai.com/"],
+ "Huen Muan Jai":["https://www.reviewchiangmai.com/wp-content/uploads/2024/12/30-Huen-Muan-Jai-.webp","https://www.reviewchiangmai.com/huen-muan-jai-chiang-mai/"],
+ "Adirak Pizza":["https://www.chiangmailocator.com/design/photosbiz3/chiang-mai-adirak-pizza-19603.jpg","https://www.chiangmailocator.com/chiang-mai-restaurants-7604:adirak-pizza"],
+ "Parc Thai Eatery":["https://koolpunt.com/_next/image?url=%2Fimages%2Fbusinesses%2Ffood%2Fparc-thai-eatery%2Fhero.webp&w=1920&q=75","https://koolpunt.com/en"],
+ "Ekachan":["https://img.bigfang.tw/2023/11/1699350427-e4bde0eb46b8f32ef4b4207f5344b4d4.jpg","https://www.bigfang.tw/blog/post/ethnic-thai-cuisine-cnx"],
+ "Maadae Slow Fish Kitchen":["https://cdn.placejoys.com/16324-oy-photo-3.jpg","https://maadae-slow-fish-kitchen.placejoys.com/"],
+ "Palette at 137 Pillars House":["https://137pillarshotels.com/_cld/w_350/f_auto,q_auto/web/cms/resources/outlet/palette-w700h700.jpg","https://137pillarshotels.com/en/chiangmai/gallery/"],
+ "Blackitch Artisan Kitchen":["https://room.baanlaesuan.com/app/uploads/2024/07/Blackitch-H_059.jpg","https://room.baanlaesuan.com/345543/commercial/blackitch-artisan-kitchen"],
+ "Cuisine de Garden":["https://cdn1.citylife.group/wp-content/uploads/2016/08/cusine_de_garden.jpg","https://www.chiangmaicitylife.com/citylife-places/cuisine-de-garden-rustic-grill-and-wine-bar/"],
+ "Friend's Table":["https://cdn.chiangmailocal.org/2026/08/friends-table-640x360.jpg","https://chiangmailocal.org/area/hang-dong/"],
+ "Redbox":["https://images.chiangmaicitylife.com/clg/wp-content/uploads/2018/08/Redbox-3.jpg?auto=format&crop=entropy&fit=crop&fm=jpg&h=597&q=45&w=1140&s=2016d4fa18e0f15e50e43cf225d1afdd","https://www.chiangmaicitylife.com/clg/food-drink/asian-restaurants/chefs-secret-the-redbox-restaurant/"],
+ "PRU":["https://www.covetedition.com/wp-content/uploads/2024/11/mainslide-prurestaurant-1-2.jpg","https://www.covetedition.com/travel/restaurants/pru-restaurant-a-culinary-gem-in-phuket/"],
+ "Jaras":["https://cdn.phuket.net/bucket/directory/media/2019/11/310.jpg","https://www.phuket.net/directory/profile/jaras-restaurant/"],
+ "Omemo":["https://www.omemo-phuket.com/__l5e/assets-v1/a759c15d-a648-4628-869e-8d28ed279df3/OMEMO_041.webp","https://www.omemo-phuket.com/"],
+ "hom":["https://cdn.phuket.net/bucket/directory/size/600/400/2023/09/Hom-Restaurant.jpg","https://www.phuket.net/directory/profile/hom-restaurant/"],
+ "Royd":["https://danielfooddiary.com/wp-content/uploads/2026/06/royd4.jpg","https://danielfooddiary.com/2026/08/10/royd/"],
+ "Raya":["https://sakos.vn/wp-content/uploads/2023/04/raya-restaurant-phuket-1-1.jpg","https://sakos.vn/du-lich-phuket-thai-lan-khong-nen-bo-qua-8-quan-an-nha-hang-cuc-hut-khach-nay/"],
+ "Acqua":["https://tophuket.com/wp-content/uploads/2025/10/Acqua-Restaurant-Italian-Dining-Patong.jpg","https://tophuket.com/acqua-restaurant/"],
+ "Jampa":["https://www.epicureasia.com/wp-content/uploads/2025/06/Jampa-interior-2.jpg","https://www.epicureasia.com/dining/41734/phukets-jampa-farm-to-table-experience-that-respects-the-earth/"],
+ "Tambu":["https://www.tambuphuket.com/wp-content/uploads/2024/01/Rooftop_Tent_Palace4-980x654.jpg","https://www.tambuphuket.com/events-catering/"],
+ "Go Benz":["https://img.thailandaddict.com/images/food/michelin/michelin-go-benz.jpg","https://thailandaddict.com/en/michelin-go-benz"],
+ "One Chun":["https://www.domaniparto.com/wp-content/uploads/2021/11/495570203_713861131214321_4381159709852152985_n-e1777017102304-938x1024.jpg","https://www.domaniparto.com/phuket-one-chun-restaurant-cucina-tradizionale-phuket/"],
+ "Tu Kab Khao":["https://content.phuket101.net/wp-content/uploads/20241129083036/Tu-Kab-Khao-Restaurant-Phuket-Town.jpg","https://www.phuket101.net/tu-tab-khao-restaurant/"],
+ "Phuketique Coffee Bar":["https://digitalmore.co/wp-content/uploads/2023/06/Cafe-Phuket-03-1.jpg","https://digitalmore.co/6-cool-phuket-cafes-in-phuket/"],
+ "Nam Yoi":["https://content.phuket101.net/wp-content/uploads/20241119190426/Nam-Yoi-Restaurant-4.jpg","https://www.phuket101.net/nam-yoi-restaurant/"],
+ "RuenMai":["https://www.covetedition.com/wp-content/uploads/2024/11/%E6%B3%B0%E5%9C%8B%E7%94%B2%E7%B1%B3%E9%A4%90%E5%BB%B3%E6%8E%A8%E8%96%A6%EF%BC%9ARuen-Mai-Restaurant%E9%A4%90%E5%BB%B3-3.jpg","https://www.themostexpensivehomes.com/most-expensive-homes/ruen-mai-restaurant-a-journey-through-southern-thai-cuisine/"],
+ "Lae Lay Grill":["https://miitiinii.com/wp-content/uploads/2017/08/lae-lay-aerial-1-1-1024x768.jpg","https://miitiinii.com/lae-lay-grill-restaurant-%e0%b8%a3%e0%b9%89%e0%b8%b2%e0%b8%99%e0%b8%ad%e0%b8%b2%e0%b8%ab%e0%b8%b2%e0%b8%a3/"],
+ "Kotung":["https://shellshuanshim.com/webimages/kotung/11-blog-img/216-kotung-blog-img_00.jpg?sfvrsn=dcc93d3c_2","https://shellshuanshim.com/restaurant/detail/kotung"],
+ "Nong Joke":["https://nongjokekrabi.com/wp-content/uploads/2019/11/step1_01.jpg","https://www.nongjokekrabi.com/air-room/"],
+ "Khaothong Hill":["https://reviewkrabi.com/pic/42/18.jpg","https://nakhonsidee.com/krabi/show/read/42/Yum-Na/Khaothong-Hill-\u0e04\u0e32\u0e40\u0e1f\u0e48\u0e01\u0e23\u0e30\u0e1a\u0e35\u0e48--\u0e40\u0e02\u0e32\u0e17\u0e2d\u0e07\u0e2e\u0e34\u0e25\u0e25\u0e4c-\u0e2a\u0e38\u0e14\u0e0a\u0e34\u0e27\u0e27\u0e34\u0e27\u0e17\u0e30\u0e40\u0e25\u0e2b\u0e25\u0e31\u0e01\u0e25\u0e49\u0e32\u0e19-\u0e1a\u0e2d\u0e01\u0e40\u0e25\u0e22\u0e27\u0e48\u0e32-\u0e15\u0e49\u0e2d\u0e07\u0e21\u0e32\u0e40\u0e0a\u0e47\u0e04\u0e2d\u0e34\u0e19"],
+ "Krua Thara":["https://content.app-sources.com/s/928882585095735471/uploads/Downloaded/krua_thara_restaurant-7896800.PNG?format=webp","https://shatterboxkitchenbar.com/ao-nang-krabi-local-guide/best-seafood-restaurants-ao-nang"],
+ "Baan Suan Lung Khai":["https://cdn.enprimeurclub.com/storage/v1/object/public/images/locations/recTWMmb07QqHwlH1/hero3.jpg?width=3840&quality=75","https://www.enprimeurclub.com/restaurants/baan-suan-lung-khai-ko-samui-restaurant"],
+ "Jun Hom":["https://fooddrinkdestinations.com/wp-content/uploads/2026/09/Jun-Hom-Seafood-Koh-Samui-Thailand-1--1067x800.jpeg","https://fooddrinkdestinations.com/jun-hom-seafood-review-michelin-bib-gourmand-koh-samui/"],
+ "Kapi Sator":["https://www.kapisator.com/_astro/central-terrace.CCWxlNDI_hJTdP.jpg","https://www.kapisator.com/gallery/"],
+ "Bang Por Seafood (Takho)":["https://images.myguide-cdn.com/kohsamui/companies/bang-por-seafood/large/bang-por-seafood-0-7523720.jpg","https://www.myguidekohsamui.com/restaurants/bang-por-seafood"],
+ "Phensiri Thai Restaurant":["https://s3.thetravelinsider.co/insiders-recommendations/June2023/0116.jpg","https://www.thetravelinsider.co/my/en/destinations/thailand/koh-samui/kunbee/the-curries-at-phensiri-thai-restaurant-will-leave-you-wanting-more"],
+ "Sabienglae":["https://www.tiaothai.com/media-preview/5d/5d31dc8e36d2442716262f5afb98216346eb3a430deaf7ef978c6aef8794ad0a.webp","https://www.tiaothai.com/province/surat-thani/places/sabienglae-samui"],
+ "Long Dtai":["https://www.longdtai.com/images/gallery/15.jpg","https://www.longdtai.com/gallery/"],
+ "FishHouse":["https://www.kimptonkitalaysamui.com/wp-content/uploads/2023/12/USMKM_FishHouse.jpg","https://www.kimptonkitalaysamui.com/photos/"],
+ "Saffron":["https://assets.withbanyan.com/assets/2026-05/BTTHSM_PC_0316_dining_saffron_HR0004-1-1600x1600.jpg","https://www.withbanyan.com/banyan-tree-samui/dining/saffron"],
+ "KOH Thai Kitchen":["https://cdn.spalba.com/venue_images/1758009443072-image%20%2814%29.webp","https://spalba.com/properties/four-seasons-resort-koh-samui-4129/koh-thai-kitchen-and-bar-15374"],
+ "Tree Tops Signature Dining":["https://images.myguide-cdn.com/kohsamui/companies/tree-tops-signature-dining/large/tree-tops-signature-dining-0-7437949.jpg","https://www.myguidekohsamui.com/restaurants/tree-tops-signature-dining"],
+ "Jahn":["https://assets.hiltonstatic.com/hilton-asset-cache/image/upload/c_fill,w_1920,h_1080,q_70,f_auto,g_auto/Imagery/Property%20Photography/Conrad/U/USMKSCI/Jahn.png","https://www.hilton.com/en/hotels/usmksci-conrad-koh-samui/dining/jahn/"],
+ "Dining on the Rocks":["https://www.honeymoondreams.co.uk/wp-content/uploads/2015/04/Dining_on_the_Rocks_5259-MEDIUM.jpg","https://www.honeymoondreams.co.uk/restaurants-with-a-view/"],
+ "Dr Frogs Bar and Grill":["https://images.squarespace-cdn.com/content/v1/651a50a8dd3a7252e1b662ab/7278e62d-9b4f-430a-84b2-18ed6aff00b2/_DSC2161.jpg","https://www.drfrogs.com/"],
+ "Pa Lek Boat Noodles":["https://www.tophotel.co.th/pic-2026/gmap-real/rest-ayu-pa-lek-boat-noodles.webp?v=20261227v34","https://www.tophotel.co.th/central/Ayutthaya/ayutthaya-river-prawn-restaurants"],
+ "U-Khao":["https://paiduaykan.com/wp-content/uploads/2022/11/3-.jpg","https://paiduaykan.com/%e0%b8%ad%e0%b8%b9%e0%b9%88%e0%b8%82%e0%b9%89%e0%b8%b2%e0%b8%a7-%e0%b8%ad%e0%b8%a2%e0%b8%b8%e0%b8%98%e0%b8%a2%e0%b8%b2/"],
+ "Ruan Thai Kung Pao":["https://www.sayhithailand.com/img/travel/1733627347Sayhithailand03.jpg","https://www.sayhithailand.com/view/?pro_id=704"],
+ "Sala Ayutthaya Eatery and Bar":["https://www.salahospitality.com/ayutthaya/wp-content/uploads/sites/2/2024/08/sala-eatery-bar-opening-hours-sala-ayutthaya.jpg","https://www.salahospitality.com/ayutthaya/eat-drink/ayutthaya-eatery-bar/"],
+ "Baan Pomphet":["https://www.arkitera.com/wp-content/uploads/2020/11/11-10-1.jpg","https://www.arkitera.com/proje/baan-pomphet/"],
+ "Lung Shall Kitchen":["https://www.travelbubu.com/images/spots/lung-shall-kitchen.jpg","https://www.travelbubu.com/guides/best-street-food-spots-in-pattaya-thailand/"],
+ "Pladids":["https://www.kant.co.th/wp-content/uploads/2022/07/Pladids-1.jpg","https://www.kant.co.th/pladids/"],
+ "Krua Laew Tae R-Rom":["https://cdn-th.orstatic.com/userphoto/photo/8/6OD/01BHA4A468292BCFE10291lv.jpg","https://jp.openrice.com/en/chonburi/r-krua-laew-tae-r-rom-bang-lamung-thai-food-general-r1597170/menus"],
+ "Khao Lam Mae Khai Toon Klao":["https://img.gastronomethailand.com/uploads/2025/03/486472816_1205228291260722_3603317098330964700_n.webp","https://gastronomethailand.com/restaurants/khao-lam-mae-khai-toon-klao"],
+ "La Voi Pattaya":["https://cdn-th.orstatic.com/userphoto/photo/8/6DX/019F2BB903EC4BC0423C15bx.jpg","https://tw.openrice.com/en/chonburi/r-lavoi-pattaya-pattaya-thai-food-general-noodle-r1486318/reviews?mediaTypeSlug=food"],
+ "The Glass House Pattaya":["https://readme.me/f/48525/569fc3fb4ee544b04fb7aa3d.jpg","https://readme.me/p/48525"],
+ "Chaolay Seafood Hua Hin":["https://uploads.grupodicas.com/2025/05/e3GDrvwh-ChaoLay-Seafood-hua-hin.webp","https://www.grupodicas.com/roteiro-perfeito-de-4-a-6-dias-em-hua-hin/"],
+ "Baan Itsara Restaurant":["https://onetour.vn/Media/Images/OneTour/tin-tuc/2019/thang%202/nha-hang-ven-bien-baan-itsara-hua-hin.jpg","https://onetour.vn/tin-tuc/cam-nang-du-lich-thai-lan/du-lich-hua-hin-thai-lan.html"],
+ "Koti Restaurant":["https://d3fphkxyf5o5bm.cloudfront.net/image-resize/format=webp,w=1200/Q524tReNnAnmuqp47fdMQY49aYF5qVCQAxIfF3G1Lz","https://mindtrip.ai/restaurant/hua-hin-prachuap-khiri-khan/koti-restaurant-huahin/re-52uo59F4"],
+ "Chiffon Cafe Hua Hin":["https://huahin.town/wp-content/uploads/2023/09/DSCF0204.jpg","https://huahin.town/people/james-ann-chiffon-cafe/"],
+ "Ao Takiab Seafood":["https://aowtakiabseafood.com/wp-content/uploads/2026/08/2026-07-20-1024x683.jpg","https://aowtakiabseafood.com/category/huahin/"],
+ "Aroy At Hua Hin":["https://chillpainai.com/storage/scoop/16256/aroi1.jpg","https://chillpainai.com/scoop/16256"],
+ "Baan Heng":["https://lh5.googleusercontent.com/p/AF1QipM8ZoKfNxcZAlDafOYwwednoQzFSHzlqVDKEJ7E=w656-h369-k-no","https://www.postcard.inc/places/baan-heng-khon-kaen-eovUR8UEZDQ"],
+ "Here Joi Beef Noodle":["https://sense.im/_next/image?url=https%3A%2F%2Fcf.sense.im%2Fmedia%2Fsense%2Fimage%2F20261120T023516-68a9611b.jpg%3Fw%3D768&w=2560&q=75","https://sense.im/ko/places?placeId=3cea9472-1bf9-4b23-b7fb-7ef657d5e7a1"],
+ "Praprai":["https://www.top25restaurants.com/media/img/2025/03/khon-kaen-best-restaurants-praprai-thai-at-top-25-restaurants.jpg","https://www.top25restaurants.com/thailand/khon-kaen/restaurant/praprai-khon-kaen/"],
+ "Prasit Pochana":["https://cdn-th.orstatic.com/userphoto/doorphoto/8/6HH/01A494D9B8B5D74A153DC4px.jpg","https://th.openrice.com/zh/others/r-prasit-pochana-khon-kaen-city-northeastern-thai-somtum-r251699"],
+ "Leng Yentafo":["https://www.touronthai.com/gallery/photo/3753/lengyentafo-1.jpg","https://www.touronthai.com/article/20033"],
+ "Mekin Farm":["https://xpscntm-asset-6aaa6adb24ad2493.s3.ap-southeast-1.amazonaws.com/7015041581005/Mekin-Farm-in-Khon-Kaen-Michelin-Bib-Gourmand-2023--5d7e5e9d-7299-4dab-9234-4f7af85f19f6.jpeg","https://www.traveloka.com/en-vn/activities/thailand/product/mekin-farm-in-khon-kaen-michelin-bib-gourmand-2023-7015041581005"],
+ "Kao.Piak.Sen":["https://room.baanlaesuan.com/app/uploads/2025/10/9-1-801x1200.jpg","https://room.baanlaesuan.com/361481/people/interview/kao-piak-sen-interview"],
+ "Khao Soi Thai Yai":["https://cdn-th.orstatic.com/userphoto/doorphoto/8/6KV/01ASDC3AC817309150F49Apx.jpg?og=1","https://ph.openrice.com/zh/bangkok/r-khao-soi-thai-yai-udon-thani-city-northern-thai-r507516/reviews"],
+ "Pad Thai Bua Dang":["https://freshlaunched.com/wp-content/uploads/2026/10/padthaibuadang.com-2-1024x768.jpg","https://freshlaunched.com/directory/pad-thai-bua-dang/"],
+ "Peng Duck Noodles":["https://cdn-th.orstatic.com/userphoto/doorphoto/8/6DN/019D039B50BDADBEE1E40Clv.jpg","https://www.openrice.com/zh/others/review/write/505823"],
+ "VT Nam Nueng Mak Khaeng":["https://neo-exhibit.com/wp-content/uploads/2019/09/IMG_9339.jpg","https://neo-exhibit.com/portfolio_item/vt-namnueng-udonthani/"],
+ "Kai Yang Saeng Thai":["https://i0.wp.com/wekorat.com/wp-content/uploads/2015/03/Saeng-Thai003.jpg?fit=1000%2C750&ssl=1","https://wekorat.com/saeng-thai003/"],
+ "Laab Somphit":["https://laabsomphit.com/wp-content/themes/th-laab-somphit-korat/images/hero-800.jpg","https://laabsomphit.com/"],
+ "Pa Pleung Mhee Kratok":["https://korat360.com/venue-photos/2026-11-18/pa-pleung-mhee-kratok-2.webp","https://korat360.com/th/best/michelin-korat"],
+ "Sow Jeck":["https://i0.wp.com/wekorat.com/wp-content/uploads/2018/05/soijek_pochana_07.jpg?w=1200&ssl=1","https://wekorat.com/2018/06/01/soijek-pochana-korat/"],
+ "Krua Suwimol":["https://cdn.novovibe.com/photos/places/thailand/nakhon-ratchasima/krua-suwimol-google-6.jpg","https://novovibe.com/fr/thailand/nakhon-ratchasima/dejeuner-et-diner/krua-suwimol"],
+ "Hok Kee Lao":["https://cdn-th.orstatic.com/userphoto/doorphoto/8/6C9/01935RB707451B269F9413mx.jpg?og=1","https://th.openrice.com/zh/others/r-hok-kee-lao-takua-pa-chinese-r715298"],
+ "Krachang Khao Lak":["https://www.thebusinessplus.com/wp-content/uploads/2026/01/Photo_Krachang-Khao-Lak_7.jpg","https://www.thebusinessplus.com/krachang-khao-lak/"],
+ "Roe Dang":["https://media.phkt.sale/guide/place/c1850baf-6d86-400a-b030-a58abf2bdc5f/ee2e547b-b4d8-4c5c-a90e-479e931a2943.jpg.large.webp","https://phkt.sale/en/places/restaurants/roe-dang"],
+ "Tonfon Bistro":["https://www.finedininglovers.asia/sites/default/files/styles/1_1_480x480/public/places/tonfon-bistro-chijqebn6tcfutar5cfndfvv04g-0.png.webp?itok=VGQ6xqDM","https://www.finedininglovers.asia/restaurants/tonfon-bistro"],
+ "Mun":["https://media.phkt.sale/guide/place/2ee8dd28-0965-4be9-98c2-01ea46c173b6/1b3e1bcd-c112-4616-aadb-8c1498bb71e5.jpg.card.webp","https://phkt.sale/en/places/restaurants/mun-pochana"]
+};
 var EXTRA = {
 "Rung Rueang Tang Pork Noodles":["Tom yum pork noodles",4.4,9625,"Rung Rueang Tang Pork Noodles Sukhumvit 26 Bangkok"],
 "Took Lae Dee":["Thai-Western 24-hour diner",4.4,464,"Took Lae Dee Foodland Sukhumvit 16 Bangkok"],
@@ -1060,7 +1221,7 @@ function fmtDist(m){
 DATA.sort(function(a,b){ return a[4]-b[4]; });
 DATA.forEach(function(r,i){ r.rank=i+1; r.id=r[0].toLowerCase().replace(/[^a-z0-9]+/g,"-"); var ex=EXTRA[r[0]]||[]; r.cuisine=ex[0]||""; r.score=ex[1]; r.reviews=ex[2]; r.city=r[12]||"Bangkok"; r.mapsQ=ex[3]||(r[0]+" "+r.city); r.scoreUnv=!!ex[4];
   var g=GEO[r[0]]||[]; r.lat=g[0]; r.lng=g[1]; r.hours=g[2]?parseHours(g[2]):null; r.hoursNote=g[3]||""; r.maybeClosed=!!g[4];
-  r.ig=IG[r[0]]||""; var mn=MENU[r[0]]||null; r.menuUrl=mn?mn[0]:""; r.menuLabel=mn?mn[1]:""; r.menuPriced=mn?!!mn[2]:false; r.menuNote=mn?(mn[3]||""):""; });
+  r.ig=IG[r[0]]||""; var im=IMG[r[0]]||null; r.img=im?im[0]:""; r.imgCredit=im?(im[1]||""):""; var mn=MENU[r[0]]||null; r.menuUrl=mn?mn[0]:""; r.menuLabel=mn?mn[1]:""; r.menuPriced=mn?!!mn[2]:false; r.menuNote=mn?(mn[3]||""):""; });
 
 function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function fmt(n){return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,",");}
@@ -1223,7 +1384,9 @@ function render(){
       ? '<p><strong>Menu:</strong> <a href="'+esc(r.menuUrl)+'" target="_blank" rel="noopener">'+esc(r.menuLabel)+"</a>"+
         (r.menuNote ? ". "+esc(r.menuNote) : "")+"</p>"
       : "<p><strong>Menu:</strong> no menu link found (not found).</p>";
+    var imgLine = r.img ? '<p><strong>Background photo:</strong> <a href="'+esc(r.imgCredit||r.img)+'" target="_blank" rel="noopener">photo source</a>. Faded for readability. Removal requests: admin@theslowtravelplanner.com.</p>' : "";
     return '<article class="card '+r[1]+'" id="card-'+r.id+'">'+
+      (r.img ? '<img class="card-bg" src="'+esc(r.img)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "")+
       '<div class="card-top"><div class="rank" aria-hidden="true">'+(i+1)+"</div>"+
       "<div><h3>"+esc(r[0])+'</h3><div class="cuisine">'+esc(r.cuisine)+"</div></div>"+
       '<div class="price-block"><div class="price">'+esc(r[5])+"</div>"+
@@ -1236,7 +1399,7 @@ function render(){
       '<button type="button" class="act" data-shortlist="'+r.id+'" aria-pressed="'+inShort+'" aria-label="'+
         (inShort?"Remove ":"Save ")+esc(r[0])+' to shortlist">'+(inShort?"\u2605 Saved":"\u2606 Save")+"</button></div>"+
       '<div class="details"'+(open?"":" hidden")+">"+
-      "<p>"+esc(r[7])+"</p>"+menuLine+igLine+todayHours+
+      "<p>"+esc(r[7])+"</p>"+menuLine+igLine+imgLine+todayHours+
       "<p><strong>Guide:</strong> "+esc(r[2])+"</p>"+net+caveat+
       '<p class="src-full"><strong>Source:</strong> <a href="'+esc(r[11])+'" target="_blank" rel="noopener">'+esc(r[11])+"</a></p>"+
       "</div></article>";
@@ -1342,7 +1505,7 @@ function selectMapPlace(index){
   var text=document.getElementById("mapDetailText");
   var actions=document.getElementById("mapDetailActions");
   if(index==null || !mapPinned[index]){
-    mapDetailReset("Tap a pin for the name, price and city.");
+    mapDetailReset("Tap a pin to open its card.");
     return;
   }
   var r=mapPinned[index];
@@ -1352,12 +1515,7 @@ function selectMapPlace(index){
     actions.hidden=true;
     return;
   }
-  text.innerHTML='<span class="md-name">'+esc(r[0])+'</span><br><span class="md-meta">'+esc(r[5])+" · "+esc(r.city)+
-    (nearOn && r.dist!=null ? " · "+fmtDist(r.dist)+" away" : "")+"</span>";
-  document.getElementById("mapJump").setAttribute("data-map-jump",r.id);
-  document.getElementById("mapOpenMaps").href=
-    "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(r.mapsQ);
-  actions.hidden=false;
+  closeMap(r.id); /* pin tap opens the restaurant card, details expanded */
 }
 function openMap(){
   var rows=currentRows.slice();
@@ -1414,7 +1572,7 @@ function openMap(){
       mapFallbackList("The interactive map could not load here. The same filtered places are listed here, tap one to jump to its card.",rows);
       return;
     }
-    if(mapHandle) mapDetailReset("Tap a pin for the name, price and city.");
+    if(mapHandle) mapDetailReset("Tap a pin to open its card.");
   });
 }
 function closeMap(jumpId){
@@ -1424,6 +1582,7 @@ function closeMap(jumpId){
   document.body.style.overflow="";
   document.getElementById("mapCanvas").innerHTML="";
   if(jumpId){
+    expanded[jumpId]=true; render();
     var card=document.getElementById("card-"+jumpId);
     if(card){
       var controls=document.getElementById("controls");

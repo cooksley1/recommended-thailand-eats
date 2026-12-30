@@ -5,6 +5,10 @@ commits without it.
 
 ## This change
 
+- Date: 2026-12-30 map pin opens card, faded background photo
+- Commit scope: pin tap closes map, expands and jumps to the restaurant card (fallback list same); card background photo faded under a surface gradient, lazy loaded, removed on error, credit and removal route in Details; footer and legal privacy updated for photo hosts. No new control groups.
+- Evidence: gate, then live Pages 412px light and dark pin/card step-through recorded by parent after push.
+
 - Date: 2026-12-30 daily data update
 - Commit scope: price corrections (Blue by Alain Ducasse, Liana, AKKEE, Haoma), New Year caveats, Sushi Masato dated Open Now closure, Peng Duck and Mun scores, Dao Rung official menu link, Daily check 30 Dec 2026 stamps, README date, this checklist. Legal and accessibility footer, focus ring and gold token re-synced from the GitHub copy into the space export so both surfaces match.
 - Census regenerated: no new control groups; same controls as the 2026-12-30 legal change
