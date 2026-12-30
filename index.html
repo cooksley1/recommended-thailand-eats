@@ -254,6 +254,11 @@ footer p{margin:0 0 6px}
 .primary-btn{border:0;background:var(--red);color:#fff}
 .primary-btn{background:var(--btn-red)}
 .secondary-btn{border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.search-progress{margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface2)}
+.search-progress-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.search-progress-head strong{min-width:0}
+.result-heading{padding:12px 4px 4px;font-weight:800;color:var(--ink)}
+.result-btn.create-result{border-style:dashed}
 .result-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .result-btn{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 11px;cursor:pointer;min-height:48px}
 .result-btn strong{display:block;overflow-wrap:anywhere}
@@ -381,7 +386,7 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
     <p><strong>Menus:</strong> checked 28 to 30 Dec 2026. "Menu ฿" means the linked menu shows prices: official menu first choice, then booking page, then a menu site. Plain "Menu" means no food prices shown. No Menu button means no menu link found (not found), stated in Details. Some official menus are the dinner menu, priced above the lunch figure on the card; Details says so where that applies. The Source link for each price is in Details.</p>
     <p>Prices change. Treat every figure as indicative and confirm at booking, in particular where a card is flagged as unverified or conflicting.</p>
     <p><strong>Who runs this list:</strong> The Slow Travel Planner, ABN 83 769 682 696. Corrections and removal requests: <a href="mailto:admin@theslowtravelplanner.com">admin@theslowtravelplanner.com</a>. Full detail: <a href="legal.html">privacy and terms</a>.</p>
-    <p><strong>Privacy:</strong> no account, cookies, analytics or advertising trackers on this page. My places and Shared recommendations are stored in this browser on this device, not sent to the operator. Place search sends your search words to Photon, an OpenStreetMap search service run by komoot, and if Photon fails or finds nothing, to Nominatim, another OpenStreetMap search service, only when you search. Picking a match sends its OpenStreetMap place ID, name and coordinates to Overpass, Wikidata and Wikimedia Commons to fill card details. Estimates from the name are labelled on the card. A share link or code contains the place and comment in the link itself, so anyone with that link can read it. Your saved places and any location you allow for Near me stay in this tab and are not sent to the operator. This list is hosted on GitHub Pages and fonts load from Google Fonts, so those hosts see connection details such as your IP address. Card background photos load faded from the photo source named in each card Details, so that host sees connection details such as your IP address. Menu, map and Instagram buttons open those sites, which have their own privacy terms. Guide names and scores belong to their owners and are shown with a source link, not as an endorsement.</p>
+    <p><strong>Privacy:</strong> no account, cookies, analytics or advertising trackers on this page. My places and Shared recommendations are stored in this browser on this device, not sent to the operator. Place search sends your search words to Photon, Nominatim and Overpass, all OpenStreetMap services, only when you search. Checked branch seeds are stored in the page. Picking a match sends its OpenStreetMap place ID, name and coordinates to Overpass, Wikidata and Wikimedia Commons to fill card details. Estimates from the name are labelled on the card. A share link or code contains the place and comment in the link itself, so anyone with that link can read it. Your saved places and any location you allow for Near me stay in this tab and are not sent to the operator. This list is hosted on GitHub Pages and fonts load from Google Fonts, so those hosts see connection details such as your IP address. Card background photos load faded from the photo source named in each card Details, so that host sees connection details such as your IP address. Menu, map and Instagram buttons open those sites, which have their own privacy terms. Guide names and scores belong to their owners and are shown with a source link, not as an endorsement.</p>
   </footer>
 </div>
 
@@ -397,9 +402,16 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
         <input id="placeSearch" type="search" autocomplete="off" placeholder="Restaurant name and area" aria-describedby="placeSearchHint">
         <button type="button" class="primary-btn" id="placeSearchBtn">Search</button>
       </div>
-      <span class="hint" id="placeSearchHint">Search uses OpenStreetMap data through Photon, with name variants and a Nominatim fallback if Photon fails or finds nothing. BKK is read as Bangkok. A Google Maps or gasearch link pasted here is read as a link. Picking a match creates your card straight away and fills every detail it can find from OpenStreetMap, same-name branches, the venue, Wikidata and Wikimedia Commons, then clearly labelled estimates from the name. No Google API key or account is needed. Results can be incomplete, so manual adding is below.</span>
+      <span class="hint" id="placeSearchHint">Search checks the checked list and checked branches first, then Photon, Nominatim and Overpass in OpenStreetMap. It tries split, joined and transliteration spellings and groups branches, so branch searches can take a little while. BKK is read as Bangkok. A Google Maps or gasearch link pasted here is read as a link. Picking a match creates your card straight away and fills every detail it can find from OpenStreetMap, same-name branches, the venue, Wikidata and Wikimedia Commons, then clearly labelled estimates from the name. No Google API key or account is needed. No Google data is scraped. If no exact match is in open data, create the card from your search or add it manually below.</span>
     </div>
     <p class="form-note" id="placeSearchStatus" role="status"></p>
+    <div id="placeSearchProgress" class="search-progress" hidden>
+      <div class="search-progress-head"><strong>Searching branches and spelling variants</strong>
+      <button type="button" class="secondary-btn" id="placeSearchCancel">Cancel search</button></div>
+      <p id="placeSearchProgressStage" class="form-note">Starting...</p>
+      <div id="placeSearchProgressBar" class="enrich-bar" role="progressbar" aria-label="Place search progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="placeSearchProgressFill" class="enrich-bar-fill"></div></div>
+      <p id="placeSearchProgressElapsed" class="form-note">Branch searches can take a little while.</p>
+    </div>
     <div class="result-list" id="placeResults" aria-live="polite"></div>
     <div class="enrich-progress" id="enrichProgress" hidden>
       <h3 id="enrichTitle">Building your card</h3>
@@ -3121,50 +3133,183 @@ function openAddPlace(){
   openModal(addPlaceModal,"placeSearch");
 }
 /* place-search:start */
-/* Photon is useful but flaky: Ginza Sushi Ichi exists in OSM as node
-   4503888089, yet repeated exact searches on 30 Dec 2026 often closed
-   the connection with no response. One fetch and one spelling made a
-   real place look absent. Search now normalises BKK to Bangkok, tries
-   name variants with a retry, then falls back to Nominatim. */
-function placeSearchVariants(query,city){
+/* General Add-search recall rebuild, 30 Dec 2026.
+   Failure: "Toritaro Bangkok" returned only Tori Tori and
+   "Tonkotsu Kazan" returned one branch. Cause was structural, not
+   one bad spelling: Photon was tried a few ways and stopped on the
+   first exact hit, Nominatim only ran when Photon found nothing
+   strong, results were capped at eight, and neither service was
+   asked for every branch or for brand/alt-name tags. Toritaro is
+   also absent from OpenStreetMap, so a checked seed and an honest
+   create-from-search fallback are needed. Search now checks the
+   checked list and checked branch seeds locally, then Photon,
+   Nominatim and an Overpass branch sweep across name, brand and
+   alias tags. No Google scraping and no billed key. */
+var SEARCH_FOOD_AMENITIES=["restaurant","cafe","fast_food","food_court","bar","pub","biergarten","ice_cream"];
+var SEARCH_NAME_KEYS=["name","name:en","name:th","name:ja","alt_name","official_name",
+  "short_name","loc_name","int_name","brand","operator"];
+var SEARCH_GENERIC={restaurant:1,cafe:1,coffee:1,bakery:1,bar:1,pub:1,kitchen:1,
+  eatery:1,bistro:1,grill:1,house:1,the:1,and:1,by:1,at:1,in:1,thailand:1,
+  bangkok:1,bkk:1,branch:1};
+var SEARCH_SPLIT_WORDS=["toritaro","tori","taro","tonkotsu","tonkatsu","kazan",
+  "yakitori","izakaya","sushi","sashimi","omakase","ramen","udon","soba",
+  "shabu","suki","yakiniku","thai","pad","khao","soi","som","tam","moo",
+  "gai","kai","nuea","seafood","noodle","noodles","boat","isan","esarn",
+  "ginza","ichi","wako","kitchen","house","cafe","coffee","bakery",
+  "burger","pizza","steak","grill","dim","sum","hot","pot","curry"];
+function searchFold(value){
+  var text=dupNorm(String(value||"").replace(/\bbkk\b/gi,"bangkok"));
+  /* Romanisation folding for scoring only. Display names are kept. */
+  text=text.replace(/\bph/g,"p").replace(/\bkh/g,"k").replace(/\bth/g,"t")
+    .replace(/ch/g,"c").replace(/sh/g,"s").replace(/tsu/g,"tu")
+    .replace(/ou/g,"o").replace(/ei/g,"e").replace(/aa+/g,"a")
+    .replace(/ee+/g,"i").replace(/oo+/g,"u").replace(/([bcdfgklmnprstz])\1+/g,"$1");
+  var map={somtam:"som tam",padthai:"pad thai",phadthai:"pad thai",
+    khaosoi:"khao soi",kawsoi:"khao soi",mu:"moo",kai:"gai",nua:"nuea",
+    rueng:"rueang",ran:"raan",ban:"baan",esarn:"isan",thonglor:"thong lo",tonglor:"tong lo",tonkotu:"tonkatsu",tonkatu:"tonkatsu",
+    sukumvit:"sukhumvit",prompong:"phrom phong"};
+  return text.split(" ").map(function(t){ return map[t]||t; }).join(" ").trim();
+}
+function searchCompact(value){ return searchFold(value).replace(/ /g,""); }
+function searchTokens(value,keepGeneric){
+  var toks=searchFold(value).split(" ").filter(Boolean);
+  var distinctive=toks.filter(function(t){ return !SEARCH_GENERIC[t]; });
+  return keepGeneric||!distinctive.length?toks:distinctive;
+}
+function splitSearchToken(token){
+  if(token.length<6 || SEARCH_SPLIT_WORDS.indexOf(token)>-1 && token.length<8) return [token];
+  var words=SEARCH_SPLIT_WORDS.slice().sort(function(a,b){ return b.length-a.length; });
+  function splitAt(pos,parts){
+    if(pos===token.length) return parts.length>1?parts:null;
+    for(var i=0;i<words.length;i++){
+      var word=words[i];
+      if(word.length>=3 && token.slice(pos,pos+word.length)===word){
+        var found=splitAt(pos+word.length,parts.concat([word]));
+        if(found) return found;
+      }
+    }
+    return null;
+  }
+  return splitAt(0,[])||[token];
+}
+function searchBaseName(query,city){
   var cleaned=cleanText(query,120).replace(/\bbkk\b/gi,"Bangkok").replace(/\s+/g," ").trim();
   var cityName=city && city!=="all"?city:"Thailand";
-  var base=cleaned.replace(new RegExp("\\b("+cityName+"|Bangkok|Thailand)\\b","gi")," ")
+  var base=cleaned.replace(new RegExp("\\b("+cityName.replace(/ /g,"\\s+")+"|Bangkok|Thailand)\\b","gi")," ")
     .replace(/\s+/g," ").trim() || cleaned;
-  var variants=[];
+  return {cleaned:cleaned,base:base,cityName:cityName};
+}
+function spellingSearchVariants(base){
+  var out=[], seen={};
   function add(value){
     value=cleanText(value,140).replace(/\s+/g," ").trim();
-    if(value && variants.map(function(v){return v.toLowerCase();}).indexOf(value.toLowerCase())===-1) variants.push(value);
+    var key=value.toLowerCase();
+    if(value && !seen[key]){ seen[key]=true; out.push(value); }
+  }
+  add(base);
+  var toks=base.split(" ").filter(Boolean);
+  var split=toks.reduce(function(all,t){ return all.concat(splitSearchToken(dupNorm(t))); },[]);
+  if(split.join(" ")!==dupNorm(base)) add(split.join(" "));
+  if(toks.length>1) add(toks.join(""));
+  var swaps=[[/tonkotsu/gi,"tonkatsu"],[/tonkatsu/gi,"tonkotsu"],
+    [/thong\s*lo(r)?/gi,"Thonglor"],[/thonglor/gi,"Thong Lo"],
+    [/sukhumvit/gi,"Sukumvit"],[/sukumvit/gi,"Sukhumvit"],
+    [/phrom\s*phong/gi,"Prom Pong"],[/prom\s*pong/gi,"Phrom Phong"],
+    [/som\s*tam/gi,"Somtam"],[/somtam/gi,"Som Tam"],
+    [/pad\s*thai/gi,"Phad Thai"],[/phad\s*thai/gi,"Pad Thai"],
+    [/khao\s*soi/gi,"Kaw Soi"],[/\bmoo\b/gi,"Mu"],[/\bgai\b/gi,"Kai"],
+    [/\bnuea\b/gi,"Nua"],[/rueang/gi,"Rueng"],[/\braan\b/gi,"Ran"],
+    [/\bbaan\b/gi,"Ban"],[/\besarn\b/gi,"Isan"],[/\bisan\b/gi,"Esarn"]];
+  swaps.forEach(function(pair){
+    if(pair[0].test(base)) add(base.replace(pair[0],pair[1]));
+    pair[0].lastIndex=0;
+  });
+  /* Long-vowel and doubled-letter spellings are common in Thai and
+     Japanese romanisation: Raan/Ran, Sapporo/Saporo, Thonglor. */
+  add(base.replace(/aa/g,"a").replace(/ee/g,"i").replace(/oo/g,"u"));
+  add(base.replace(/([bcdfgklmnprstz])\1/gi,"$1"));
+  return out;
+}
+function placeSearchVariants(query,city){
+  var parts=searchBaseName(query,city), base=parts.base, cityName=parts.cityName;
+  var variants=[], seen={};
+  function add(value){
+    value=cleanText(value,140).replace(/\s+/g," ").trim();
+    var key=value.toLowerCase();
+    if(value && !seen[key]){ seen[key]=true; variants.push(value); }
   }
   add(base+" "+cityName);
   add(base);
-  var tokens=base.split(" ").filter(Boolean);
-  if(tokens.length>=3) add(tokens.slice(1).join(" ")+" "+cityName);
-  if(tokens.length>=2) add(tokens.slice(0,-1).join(" ")+" "+cityName);
-  add(cleaned);
-  return variants.slice(0,4);
-}
-function searchNameScore(query,name){
-  var qTokens=dupTokens(String(query||"").replace(/\bbkk\b/gi,"bangkok"))
-    .filter(function(t){ return ["bangkok","thailand","restaurant","cafe"].indexOf(t)===-1; });
-  var nTokens=dupTokens(name);
-  if(!qTokens.length || !nTokens.length) return 0;
-  var hits=qTokens.filter(function(t){ return nTokens.indexOf(t)>-1; }).length;
-  var exact=dupNorm(query)===dupNorm(name)?1:0;
-  return exact + hits/qTokens.length;
-}
-function rankPlaceResults(recs,query,city){
-  var centre=CITY_CENTRES[city]||CITY_CENTRES.Bangkok;
-  var seen={}, out=[];
-  recs.forEach(function(rec){
-    if(!rec || seen[rec.key]) return;
-    seen[rec.key]=true;
-    rec._searchScore=searchNameScore(query,rec.name)+
-      (validCoord(rec.lat,rec.lng)&&centre?Math.max(0,0.25-haversine(rec.lat,rec.lng,centre[0],centre[1])/400000):0);
-    out.push(rec);
+  spellingSearchVariants(base).forEach(function(v){
+    add(v+" "+cityName);
+    add(v);
   });
-  return out.sort(function(a,b){ return b._searchScore-a._searchScore; }).slice(0,8)
-    .map(function(rec){ delete rec._searchScore; return rec; });
+  var toks=base.split(" ").filter(Boolean);
+  if(toks.length>=3) add(toks.slice(1).join(" ")+" "+cityName);
+  if(toks.length>=2) add(toks.slice(0,-1).join(" ")+" "+cityName);
+  var distinctive=searchTokens(base).join(" ");
+  if(distinctive && distinctive!==dupNorm(base)) add(distinctive+" "+cityName);
+  add(parts.cleaned);
+  return variants.slice(0,12);
+}
+function searchEditRatio(a,b){
+  if(a===b) return 1;
+  if(!a.length || !b.length) return 0;
+  var prev=[], cur=[], i, j;
+  for(j=0;j<=b.length;j++) prev[j]=j;
+  for(i=1;i<=a.length;i++){
+    cur[0]=i;
+    for(j=1;j<=b.length;j++){
+      cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+    }
+    var tmp=prev; prev=cur; cur=tmp;
+  }
+  return 1-(prev[b.length]/Math.max(a.length,b.length));
+}
+function searchNameScore(query,name,aliases){
+  var qCompact=searchCompact(searchBaseName(query,"all").base);
+  var qTokens=searchTokens(searchBaseName(query,"all").base);
+  if(!qCompact || !qTokens.length) return 0;
+  var names=[name].concat(aliases||[]).filter(Boolean);
+  var best=0;
+  names.forEach(function(candidate){
+    var nCompact=searchCompact(candidate);
+    var nTokens=searchTokens(candidate,true);
+    if(!nCompact) return;
+    var score=0;
+    if(qCompact===nCompact) score=2;
+    else if(nCompact.indexOf(qCompact)>-1 || qCompact.indexOf(nCompact)>-1) score=1.72;
+    var tokenScore=qTokens.reduce(function(sum,qt){
+      var bestToken=0;
+      nTokens.forEach(function(nt){
+        if(qt===nt) bestToken=1;
+        else if(nt.indexOf(qt)>-1 || qt.indexOf(nt)>-1) bestToken=Math.max(bestToken,0.88);
+        else bestToken=Math.max(bestToken,searchEditRatio(qt,nt));
+      });
+      /* A joined query can match split name tokens and the reverse. */
+      if(nCompact.indexOf(qt)>-1) bestToken=Math.max(bestToken,0.94);
+      return sum+bestToken;
+    },0)/qTokens.length;
+    score=Math.max(score,tokenScore*1.55,searchEditRatio(qCompact,nCompact)*1.45);
+    /* Distinctive-token gate: Tori Tori is close to Toritaro, not an
+       exact match, because taro is missing. */
+    var distinctiveHit=qTokens.some(function(qt){
+      return qt.length>=4 && (nTokens.indexOf(qt)>-1 || nCompact.indexOf(qt)>-1);
+    });
+    if(!distinctiveHit && qTokens.some(function(t){ return t.length>=4; })) score=Math.min(score,0.82);
+    if(score>best) best=score;
+  });
+  return best;
+}
+function searchMatchLabel(score){
+  return score>=1.9?"Exact match":(score>=1.28?"Strong match":(score>=0.72?"Close match, check carefully":""));
+}
+function attachSearchMeta(rec,source,aliases,branchLabel){
+  if(!rec) return null;
+  rec._searchSource=source||"OpenStreetMap";
+  rec._aliases=(aliases||[]).filter(Boolean);
+  rec._branchLabel=branchLabel||"";
+  return rec;
 }
 function photonAddress(p){
   return [p.housenumber,p.street,p.district,p.city,p.state,p.postcode]
@@ -3177,23 +3322,27 @@ function photonToRec(feature){
   var lng=Number(coords[0]), lat=Number(coords[1]);
   if(!validCoord(lat,lng)) return null;
   if(p.countrycode && String(p.countrycode).toUpperCase()!=="TH") return null;
+  var isFood=((!p.osm_key || p.osm_key==="amenity") && SEARCH_FOOD_AMENITIES.indexOf(p.osm_value)>-1) ||
+    (p.osm_key==="shop" && ["bakery","deli"].indexOf(p.osm_value)>-1);
+  if(!isFood) return null;
   var typeMap={N:"node",W:"way",R:"relation"};
   var osmType=typeMap[p.osm_type]||"";
   var osmId=p.osm_id?String(p.osm_id):"";
   var city=p.city && CITY_CENTRES[p.city]?p.city:nearestListedCity(lat,lng);
   var kind=cleanText(String(p.osm_value||"restaurant").replace(/_/g," "),40);
-  return normalizeRec({
+  return attachSearchMeta(normalizeRec({
     name:p.name,city:city,cuisine:kind==="restaurant"?"":kind,
     address:photonAddress(p),lat:lat,lng:lng,osmType:osmType,osmId:osmId,
     sourceUrl:osmType&&osmId?("https://www.openstreetmap.org/"+osmType+"/"+osmId):""
-  },"mine");
+  },"mine"),"Photon, OpenStreetMap",[p.name],p.district||p.street||"");
 }
 function nominatimToRec(item){
   if(!item) return null;
-  var foodTypes=["restaurant","cafe","fast_food","food_court","bar","pub","bakery"];
-  if(foodTypes.indexOf(item.type)===-1) return null;
+  var isFood=(item.category==="amenity" && SEARCH_FOOD_AMENITIES.indexOf(item.type)>-1) ||
+    (item.category==="shop" && ["bakery","deli"].indexOf(item.type)>-1);
+  if(!isFood) return null;
   var named=item.namedetails||{}, extra=item.extratags||{}, addr=item.address||{};
-  var name=named["name:en"]||item.name||named.name||"";
+  var name=named["name:en"]||item.name||named.name||extra.brand||"";
   var lat=Number(item.lat), lng=Number(item.lon);
   if(!name || !validCoord(lat,lng)) return null;
   var typeMap={node:"node",way:"way",relation:"relation"};
@@ -3203,17 +3352,236 @@ function nominatimToRec(item){
     addr.city||addr.town||addr.village,addr.state,addr.postcode].filter(Boolean).join(", ");
   var hoursText=extra.opening_hours||"";
   var hoursSpec=osmOpeningHoursToSpec(hoursText);
-  return normalizeRec({
+  var aliases=Object.keys(named).map(function(k){ return named[k]; })
+    .concat([extra.brand,extra.operator,extra.alt_name,extra.official_name]);
+  return attachSearchMeta(normalizeRec({
     name:name,city:city,
     cuisine:(extra.cuisine||"").replace(/[;_]/g,function(c){return c===";"?", ":" ";}),
     address:address,lat:lat,lng:lng,osmType:osmType,osmId:osmId,
-    website:extra.website||extra["contact:website"]||"",
+    website:extra.website||extra["contact:website"]||extra["brand:website"]||"",
     menuUrl:extra.menu||extra["contact:menu"]||"",
     phone:extra.phone||extra["contact:phone"]||"",
     instagram:instagramFromValue(extra.instagram||extra["contact:instagram"]||""),
     hoursText:hoursText,hoursSpec:hoursSpec,meal:mealFromHoursSpec(hoursSpec),
+    wikidata:extra.wikidata||extra["brand:wikidata"]||"",
     sourceUrl:osmType&&osmId?("https://www.openstreetmap.org/"+osmType+"/"+osmId):""
-  },"mine");
+  },"mine"),"Nominatim, OpenStreetMap",aliases,
+    addr.suburb||addr.neighbourhood||addr.road||"");
+}
+function overpassElementToRec(element){
+  var tags=(element&&element.tags)||{};
+  var isFood=SEARCH_FOOD_AMENITIES.indexOf(tags.amenity)>-1 ||
+    ["bakery","deli"].indexOf(tags.shop)>-1;
+  if(!isFood) return null;
+  var name=tags["name:en"]||tags.name||tags.brand||tags.operator||"";
+  var lat=element.lat!=null?Number(element.lat):(element.center?Number(element.center.lat):null);
+  var lng=element.lon!=null?Number(element.lon):(element.center?Number(element.center.lon):null);
+  if(!name || !validCoord(lat,lng)) return null;
+  var osmType=["node","way","relation"].indexOf(element.type)>-1?element.type:"";
+  var osmId=element.id?String(element.id):"";
+  var base=normalizeRec({name:name,city:nearestListedCity(lat,lng),lat:lat,lng:lng,
+    osmType:osmType,osmId:osmId,
+    sourceUrl:osmType&&osmId?("https://www.openstreetmap.org/"+osmType+"/"+osmId):""},"mine");
+  var rec=typeof osmTagsToRec==="function"?osmTagsToRec(base,tags):base;
+  rec=normalizeRec(Object.assign({},rec,{name:name,lat:lat,lng:lng,osmType:osmType,osmId:osmId,
+    sourceUrl:base.sourceUrl}),"mine");
+  var aliases=SEARCH_NAME_KEYS.map(function(k){ return tags[k]; });
+  return attachSearchMeta(rec,"Overpass, OpenStreetMap",aliases,
+    tags["addr:suburb"]||tags["addr:district"]||tags["addr:street"]||tags.branch||"");
+}
+function overpassRegexEscape(value){
+  return String(value||"").replace(/[.*+?^${}()|[\]\\"]/g,"\\$&");
+}
+function overpassNamePattern(query){
+  var base=searchBaseName(query,"all").base;
+  var alternatives=[];
+  spellingSearchVariants(base).forEach(function(variant){
+    var toks=dupTokens(variant).filter(function(t){ return !SEARCH_GENERIC[t]; });
+    if(!toks.length) toks=dupTokens(variant);
+    if(toks.length) alternatives.push(toks.map(overpassRegexEscape).join("[ -]*"));
+    var compact=toks.join("");
+    if(compact.length>=5) alternatives.push(overpassRegexEscape(compact));
+  });
+  var distinctive=searchTokens(base).filter(function(t){ return t.length>=4; });
+  /* One distinctive token catches branches whose mapped name adds a
+     venue or drops a generic word. Ranking and close-match labels
+     keep weak hits from looking exact. */
+  distinctive.forEach(function(t){ alternatives.push(overpassRegexEscape(t)); });
+  var seen={}, unique=alternatives.filter(function(a){
+    if(seen[a]) return false; seen[a]=true; return true;
+  }).slice(0,14);
+  return unique.join("|");
+}
+function overpassSearchQuery(query,city,centre){
+  var pattern=overpassNamePattern(query);
+  if(!pattern) return "";
+  var where;
+  if(centre && validCoord(centre[0],centre[1])){
+    where="(around:"+(city==="all"?90000:70000)+","+centre[0]+","+centre[1]+")";
+  }else if(city && city!=="all" && CITY_CENTRES[city]){
+    where="(around:90000,"+CITY_CENTRES[city][0]+","+CITY_CENTRES[city][1]+")";
+  }else{
+    where="(5.6,97.3,20.5,105.7)";
+  }
+  var amenity="restaurant|cafe|fast_food|food_court|bar|pub|biergarten|ice_cream";
+  var parts=[];
+  SEARCH_NAME_KEYS.forEach(function(key){
+    parts.push("nwr"+where+"[\"amenity\"~\"^("+amenity+")$\"][\""+key+"\"~\"("+pattern+")\",i];");
+    parts.push("nwr"+where+"[\"shop\"~\"^(bakery|deli)$\"][\""+key+"\"~\"("+pattern+")\",i];");
+  });
+  return "[out:json][timeout:20];("+parts.join("")+");out center tags 120;";
+}
+/* Checked branch seeds for places missing or incomplete in OSM.
+   Toritaro Bangkok opened at 953 Community Mall in Sep 2026 and
+   had no OSM restaurant node on 30 Dec 2026. Tonkotsu Kazan's
+   official shop list named Asoke, Siam Center and Chamchuri Square;
+   OSM had Asoke and a Surawong node, but not Siam or Chamchuri.
+   Seeds are labelled and never presented as OSM data. */
+var SEARCH_SEEDS=[
+  {name:"Toritaro Bangkok",aliases:["Toritaro","Tori Taro","とり太郎"],city:"Bangkok",
+   cuisine:"Japanese yakitori",meal:"dinner",
+   address:"953 Community Mall, 124 Sukhumvit 53 Alley, Khlong Tan Nuea, Watthana, Bangkok 10110",
+   lat:13.731687,lng:100.578434,instagram:"toritarobangkok",
+   website:"https://www.instagram.com/toritarobangkok/",
+   hoursText:"Daily 5:00pm to 4:00am",hoursSpec:"daily 17:00-04:00",
+   description:"Japanese yakitori restaurant at 953 Community Mall in Thonglor, open late.",
+   features:"Inside 953 Community Mall, late night",
+   sourceUrl:"https://www.instagram.com/toritarobangkok/",
+   branchLabel:"Thonglor, 953 Community Mall",
+   enrichmentNote:"checked branch seed, 30 Dec 2026: Toritaro was not in OpenStreetMap; address and late hours from the restaurant and venue listings"},
+  {name:"Tonkotsu Kazan Ramen",aliases:["Tonkotsu Kazan","Tonkatsu Kazan","Kazan Ramen"],city:"Bangkok",
+   cuisine:"Japanese ramen",meal:"both",price:300,priceEstimated:true,
+   address:"G Floor, Jasmine City, 2 Soi Sukhumvit 23, Khlong Tan Nuea, Watthana, Bangkok 10110",
+   lat:13.735665,lng:100.562798,phone:"+66 83 718 6038",
+   website:"https://www.facebook.com/kazanramenthai/",
+   hoursText:"Daily 11:00am to 11:00pm",hoursSpec:"daily 11:00-23:00",
+   description:"Osaka-style tonkotsu and volcano ramen served in a hot stone bowl.",
+   features:"Asoke branch, Jasmine City",sourceUrl:"https://www.sunpark.ne.jp/en/shop/tonkotsu-kazan/",
+   branchLabel:"Asoke, Jasmine City",
+   enrichmentNote:"checked branch seed, 30 Dec 2026: official Tonkotsu Kazan shop list"},
+  {name:"Tonkotsu Kazan Ramen",aliases:["Tonkotsu Kazan","Tonkatsu Kazan","Kazan Ramen"],city:"Bangkok",
+   cuisine:"Japanese ramen",meal:"both",price:300,priceEstimated:true,
+   address:"2nd floor, Siam Center, 979 Rama I Road, Pathum Wan, Bangkok 10330",
+   lat:13.746424,lng:100.532495,phone:"+66 2 047 9959",
+   website:"https://www.facebook.com/kazanramenthai/",
+   hoursText:"Daily 10:00am to 9:00pm",hoursSpec:"daily 10:00-21:00",
+   description:"Osaka-style tonkotsu and volcano ramen served in a hot stone bowl.",
+   features:"Siam Center branch",sourceUrl:"https://www.sunpark.ne.jp/en/shop/tonkotsu-kazan/",
+   branchLabel:"Siam Center",
+   enrichmentNote:"checked branch seed, 30 Dec 2026: official Tonkotsu Kazan shop list; this branch was missing from OpenStreetMap"},
+  {name:"Tonkotsu Kazan Ramen",aliases:["Tonkotsu Kazan","Tonkatsu Kazan","Kazan Ramen"],city:"Bangkok",
+   cuisine:"Japanese ramen",meal:"both",price:300,priceEstimated:true,
+   address:"Unit 240, 2nd floor, Chamchuri Square, 319 Phaya Thai Road, Pathum Wan, Bangkok 10330",
+   lat:13.732955,lng:100.530275,phone:"+66 61 010 6124",
+   website:"https://www.facebook.com/kazanramenthai/",
+   hoursText:"Daily 10:00am to 9:00pm",hoursSpec:"daily 10:00-21:00",
+   description:"Osaka-style tonkotsu and volcano ramen served in a hot stone bowl.",
+   features:"Chamchuri Square branch",sourceUrl:"https://www.sunpark.ne.jp/en/shop/tonkotsu-kazan/",
+   branchLabel:"Chamchuri Square",
+   enrichmentNote:"checked branch seed, 30 Dec 2026: official Tonkotsu Kazan shop list; this branch was missing from OpenStreetMap"}
+];
+function seedSearchResults(query,city){
+  return SEARCH_SEEDS.filter(function(seed){
+    if(city && city!=="all" && seed.city!==city) return false;
+    return searchNameScore(query,seed.name,seed.aliases)>=1.28;
+  }).map(function(seed){
+    return attachSearchMeta(normalizeRec(seed,"mine"),
+      "Checked branch list",seed.aliases,seed.branchLabel);
+  });
+}
+function guideSearchResults(query,city){
+  if(typeof DATA==="undefined" || !Array.isArray(DATA)) return [];
+  return DATA.filter(function(row){
+    if(row.userRec) return false;
+    if(city && city!=="all" && row.city!==city) return false;
+    return searchNameScore(query,row[0],[row.mapsQ,row.cuisine])>=1.28;
+  }).slice(0,20).map(function(row){
+    return attachSearchMeta(normalizeRec({
+      name:row[0],city:row.city,cuisine:row.cuisine,price:row[4],meal:row[3],
+      address:row[7],website:"",menuUrl:row.menuUrl||"",instagram:row.ig||"",
+      photo:row.img||"",photoCredit:row.imgCredit||"",hoursText:row[8]||"",
+      score:row.score,reviews:row.reviews,lat:row.lat,lng:row.lng,
+      sourceUrl:row[11]||"",description:row[7]||""
+    },"mine"),"Checked list",[row.mapsQ],row.city);
+  });
+}
+function mergeSearchRec(base,extra){
+  var out={}, key;
+  for(key in base) out[key]=base[key];
+  ["cuisine","price","meal","address","website","menuUrl","phone","description",
+   "features","score","reviews","instagram","photo","photoCredit","hoursText",
+   "hoursSpec","lat","lng","osmType","osmId","sourceUrl","wikidata","enrichmentNote"]
+   .forEach(function(k){ if(!out[k] && extra[k]) out[k]=extra[k]; });
+  if(extra.priceEstimated && out.price===extra.price) out.priceEstimated=true;
+  var merged=normalizeRec(out,"mine");
+  var sources=[base._searchSource,extra._searchSource].filter(Boolean);
+  var aliases=(base._aliases||[]).concat(extra._aliases||[],[extra.name]);
+  return attachSearchMeta(merged,
+    sources.filter(function(s,i){ return sources.indexOf(s)===i; }).join(" + "),
+    aliases,base._branchLabel||extra._branchLabel||"");
+}
+function sameSearchPlace(a,b){
+  if(a.osmType && a.osmId && a.osmType===b.osmType && String(a.osmId)===String(b.osmId)) return true;
+  var nameSim=searchNameScore(a.name,b.name,b._aliases);
+  var dist=validCoord(a.lat,a.lng)&&validCoord(b.lat,b.lng)?haversine(a.lat,a.lng,b.lat,b.lng):null;
+  if(nameSim>=1.28 && dist!==null && dist<=300) return true;
+  var aAddr=dupNorm(a.address), bAddr=dupNorm(b.address);
+  return nameSim>=1.28 && aAddr && bAddr && (aAddr===bAddr ||
+    (aAddr.indexOf(bAddr)>-1 || bAddr.indexOf(aAddr)>-1));
+}
+function mergePlaceResults(recs){
+  var out=[];
+  (recs||[]).forEach(function(rec){
+    if(!rec) return;
+    var index=-1;
+    out.forEach(function(existing,i){ if(index<0 && sameSearchPlace(existing,rec)) index=i; });
+    if(index<0) out.push(rec);
+    else out[index]=mergeSearchRec(out[index],rec);
+  });
+  return out;
+}
+function branchGroupKey(rec){
+  var name=searchFold(rec.name)
+    .replace(/\b(ramen|restaurant|cafe|bangkok|thailand)\b/g," ")
+    .replace(/\s+/g," ").trim();
+  return name || searchCompact(rec.name);
+}
+function rankPlaceResults(recs,query,city){
+  var centre=CITY_CENTRES[city]||CITY_CENTRES.Bangkok;
+  var merged=mergePlaceResults(recs);
+  merged.forEach(function(rec){
+    var nameScore=searchNameScore(query,rec.name,rec._aliases);
+    var distance=validCoord(rec.lat,rec.lng)&&centre?
+      haversine(rec.lat,rec.lng,centre[0],centre[1]):null;
+    rec._nameScore=nameScore;
+    rec._matchLabel=searchMatchLabel(nameScore);
+    rec._distance=distance;
+    rec._searchScore=nameScore*10+
+      (distance===null?0:Math.max(0,0.6-distance/120000))+
+      (city && city!=="all" && rec.city===city?0.35:0)+
+      (/Checked/.test(rec._searchSource||"")?0.12:0);
+    rec._branchGroup=branchGroupKey(rec);
+  });
+  var groupCounts={}, groupBest={};
+  merged.forEach(function(rec){
+    if(rec._nameScore<1.28) return;
+    groupCounts[rec._branchGroup]=(groupCounts[rec._branchGroup]||0)+1;
+    groupBest[rec._branchGroup]=Math.max(groupBest[rec._branchGroup]||0,rec._searchScore);
+  });
+  merged.forEach(function(rec){
+    rec._branchCount=groupCounts[rec._branchGroup]||1;
+    rec._groupScore=groupBest[rec._branchGroup]||rec._searchScore;
+  });
+  return merged.filter(function(rec){ return rec._nameScore>=0.72; })
+    .sort(function(a,b){
+      var aStrong=a._nameScore>=1.28, bStrong=b._nameScore>=1.28;
+      if(aStrong!==bStrong) return aStrong?-1:1;
+      if(aStrong && a._branchGroup!==b._branchGroup && b._groupScore!==a._groupScore)
+        return b._groupScore-a._groupScore;
+      if(aStrong && a._branchGroup===b._branchGroup)
+        return (a._distance==null?1e12:a._distance)-(b._distance==null?1e12:b._distance);
+      return b._searchScore-a._searchScore;
+    }).slice(0,24);
 }
 /* place-search:end */
 var enrichUi=null;
@@ -3249,24 +3617,93 @@ document.getElementById("enrichPartialBtn").addEventListener("click",function(){
 document.getElementById("enrichCancelBtn").addEventListener("click",function(){
   if(enrichUi && enrichUi.cancel) enrichUi.cancel();
 });
-function renderPlaceResults(recs){
-  var box=document.getElementById("placeResults");
-  if(!recs.length){
-    box.innerHTML="";
-    document.getElementById("placeSearchStatus").textContent=
-      "No OpenStreetMap match found after trying name variants. Try the name plus suburb, venue or city, paste a Google Maps or Google search link below, or add it manually.";
-    return;
-  }
+var placeSearchCentreOverride=null;
+var placeSearchRunId=0;
+function showSearchProgress(stage,pct,elapsedMs){
+  var panel=document.getElementById("placeSearchProgress");
+  if(!panel) return;
+  panel.hidden=false;
+  document.getElementById("placeSearchProgressStage").textContent=stage;
+  document.getElementById("placeSearchProgressBar").setAttribute("aria-valuenow",pct);
+  document.getElementById("placeSearchProgressFill").style.width=pct+"%";
+  document.getElementById("placeSearchProgressElapsed").textContent=
+    Math.max(1,Math.round((elapsedMs||0)/1000))+" seconds so far. "+
+    "Branch searches can take a little while. Results appear as each source answers.";
+}
+function hideSearchProgress(){
+  var panel=document.getElementById("placeSearchProgress");
+  if(panel) panel.hidden=true;
+}
+function createCardFromSearch(query){
+  var parts=searchBaseName(query,selectedCity);
+  var name=parts.base.replace(/\b[a-z]/g,function(c){ return c.toUpperCase(); });
+  var rec=normalizeRec({name:name,city:selectedCity==="all"?"Bangkok":selectedCity,
+    lat:placeSearchCentreOverride?placeSearchCentreOverride[0]:null,
+    lng:placeSearchCentreOverride?placeSearchCentreOverride[1]:null,
+    enrichmentNote:"created from the search name because no exact open-data match was found; check the address and details before sharing"},"mine");
+  rec=typeof inferRecDetails==="function"?inferRecDetails(rec):rec;
+  selectedSearchPlace=rec;
+  fillPlaceForm(rec);
+  setFormError("");
+  var missing=missingRecFields(rec);
   document.getElementById("placeSearchStatus").textContent=
-    recs.length+" match"+(recs.length===1?"":"es")+" found. Pick one and its card is created straight away.";
-  box.innerHTML=recs.map(function(rec,i){
-    return '<button type="button" class="result-btn" data-place-result="'+i+'" aria-label="Add '+esc(rec.name)+' to My places">'+
-      "<strong>"+esc(rec.name)+"</strong><span>"+
-      esc([rec.address,rec.city].filter(Boolean).join(" · "))+"</span></button>";
-  }).join("");
+    "No exact match was found in the open sources checked, so the form is filled from your search. "+
+    "Check the name and address, add why people should go, then save. Optional details not added: "+
+    missing.map(function(f){ return f.label; }).join(", ")+".";
+  document.getElementById("placeAddress").focus();
+}
+function renderPlaceResults(recs,opts){
+  opts=opts||{};
+  var box=document.getElementById("placeResults");
+  var strong=recs.filter(function(r){ return r._nameScore>=1.28; });
+  var close=recs.filter(function(r){ return r._nameScore<1.28; });
+  if(!opts.searching){
+    if(!recs.length){
+      document.getElementById("placeSearchStatus").textContent=opts.failures&&opts.failures.length?
+        "Place search could not reach "+opts.failures.join(", ")+". It may be a connection problem, not a missing restaurant. Try again, create the card from your search, paste a Google Maps or Google search link below, or add it manually.":
+        "No exact OpenStreetMap match found after checking name variants and branches. Create the card from your search, try the name plus suburb or venue, paste a Google Maps or Google search link below, or add it manually.";
+    }else if(!strong.length){
+      document.getElementById("placeSearchStatus").textContent=
+        "No exact match found. The close matches below may be a different place, so check carefully. You can also create the card from your search.";
+    }else{
+      var branchText=strong.length>1?" "+strong.length+" branches or strong matches are grouped below.":"";
+      document.getElementById("placeSearchStatus").textContent=
+        strong.length+" strong match"+(strong.length===1?"":"es")+" found."+branchText+
+        " Pick the branch and its card is created straight away."+
+        (opts.failures&&opts.failures.length?" One source did not answer: "+opts.failures.join(", ")+".":"");
+    }
+  }
+  var html="", lastGroup="", closeHeadingShown=false;
+  recs.forEach(function(rec,i){
+    if(rec._nameScore>=1.28 && rec._branchCount>1 && rec._branchGroup!==lastGroup){
+      html+='<div class="result-heading">'+esc(rec.name)+": "+rec._branchCount+
+        " branches found. Pick the branch.</div>";
+      lastGroup=rec._branchGroup;
+    }
+    if(rec._nameScore<1.28 && !closeHeadingShown){
+      html+='<div class="result-heading">Close matches, check carefully</div>';
+      closeHeadingShown=true;
+    }
+    var meta=[rec._matchLabel,rec._branchLabel,rec.address,rec.city,rec._searchSource]
+      .filter(Boolean).join(" · ");
+    html+='<button type="button" class="result-btn" data-place-result="'+i+'" aria-label="Add '+
+      esc(rec.name)+' to My places"><strong>'+esc(rec.name)+"</strong><span>"+
+      esc(meta)+"</span></button>";
+  });
+  if(opts.query && !strong.length && !opts.searching){
+    html+='<button type="button" class="result-btn create-result" data-create-search="1">'+
+      "<strong>Create card for "+esc(searchBaseName(opts.query,selectedCity).base)+"</strong>"+
+      "<span>No exact open-data match. Fill the card from your search and check the address before saving.</span></button>";
+  }
+  box.innerHTML=html;
+  var createBtn=box.querySelector("[data-create-search]");
+  if(createBtn) createBtn.addEventListener("click",function(){ createCardFromSearch(opts.query); });
   box.querySelectorAll("[data-place-result]").forEach(function(btn){
     btn.addEventListener("click",function(){
       var picked=recs[+btn.getAttribute("data-place-result")];
+      placeSearchRunId++;
+      if(placeSearchAbort) placeSearchAbort.abort();
+      hideSearchProgress();
       box.querySelectorAll("[data-place-result]").forEach(function(b){ b.disabled=true; });
       document.getElementById("placeSearchStatus").textContent=
         "Creating the card for "+picked.name+" and filling every detail the source has...";
@@ -3351,7 +3788,7 @@ function renderPlaceResults(recs){
     });
   });
 }
-function searchPlaces(){
+async function searchPlaces(){
   var query=document.getElementById("placeSearch").value.trim();
   var status=document.getElementById("placeSearchStatus");
   /* A Google gasearch or Maps link pasted into the search box (the
@@ -3365,110 +3802,196 @@ function searchPlaces(){
     status.textContent="Type at least 3 letters, for example the restaurant name and area.";
     return;
   }
-  var cacheKey=query.toLowerCase()+"|"+selectedCity;
-  if(placeSearchCache[cacheKey]){
-    renderPlaceResults(placeSearchCache[cacheKey]);
+  var cacheKey=query.toLowerCase()+"|"+selectedCity+"|"+
+    (placeSearchCentreOverride?placeSearchCentreOverride.join(","):"");
+  var cached=placeSearchCache[cacheKey];
+  if(cached && Date.now()-cached.at<10*60*1000){
+    renderPlaceResults(cached.recs,{query:query,failures:cached.failures||[]});
     return;
   }
   if(placeSearchAbort) placeSearchAbort.abort();
   placeSearchAbort=typeof AbortController!=="undefined"?new AbortController():null;
   var outerSignal=placeSearchAbort?placeSearchAbort.signal:undefined;
-  var centre=CITY_CENTRES[selectedCity]||CITY_CENTRES.Bangkok;
+  var runId=++placeSearchRunId;
+  var started=Date.now();
+  var centre=placeSearchCentreOverride||CITY_CENTRES[selectedCity]||CITY_CENTRES.Bangkok;
   var variants=placeSearchVariants(query,selectedCity);
-  var found=[], failures=0;
-  status.textContent="Searching OpenStreetMap...";
-  function fetchSearchJson(url){
+  var found=guideSearchResults(query,selectedCity).concat(seedSearchResults(query,selectedCity));
+  var failures=[];
+  function isCurrent(){ return runId===placeSearchRunId && !(outerSignal&&outerSignal.aborted); }
+  function ranked(){ return rankPlaceResults(found,query,selectedCity); }
+  function strongEnough(){
+    return found.some(function(rec){
+      return searchNameScore(query,rec.name,rec._aliases)>=1.28;
+    });
+  }
+  function progress(stage,pct){
+    if(!isCurrent()) return;
+    status.textContent=stage;
+    showSearchProgress(stage,pct,Date.now()-started);
+    renderPlaceResults(ranked(),{query:query,searching:true,failures:failures});
+  }
+  function delay(ms){
+    return new Promise(function(resolve,reject){
+      var timer=setTimeout(resolve,ms);
+      if(outerSignal) outerSignal.addEventListener("abort",function(){
+        clearTimeout(timer);
+        var error=new Error("aborted"); error.name="AbortError"; reject(error);
+      },{once:true});
+    });
+  }
+  function fetchSearchJson(url,options){
+    options=options||{};
     var controller=typeof AbortController!=="undefined"?new AbortController():null;
-    var timer=controller?setTimeout(function(){ controller.abort(); },9000):null;
+    var timer=controller?setTimeout(function(){ controller.abort(); },options.timeout||12000):null;
     if(controller && outerSignal){
       if(outerSignal.aborted) controller.abort();
       else outerSignal.addEventListener("abort",function(){ controller.abort(); },{once:true});
     }
-    return fetch(url,{signal:controller?controller.signal:undefined,
-      headers:{"Accept":"application/geo+json, application/json"}})
-      .then(function(response){
-        if(timer) clearTimeout(timer);
-        if(!response.ok) throw new Error("search failed");
-        return response.json();
-      }).catch(function(error){ if(timer) clearTimeout(timer); throw error; });
+    return fetch(url,{
+      method:options.method||"GET",
+      body:options.body,
+      signal:controller?controller.signal:undefined,
+      headers:options.headers||{"Accept":"application/geo+json, application/json"}
+    }).then(function(response){
+      if(timer) clearTimeout(timer);
+      if(!response.ok) throw new Error("search failed "+response.status);
+      return response.json();
+    }).catch(function(error){ if(timer) clearTimeout(timer); throw error; });
   }
   function photonUrl(variant){
     var params=new URLSearchParams({
-      q:variant,limit:"8",lang:"en",lat:String(centre[0]),lon:String(centre[1]),zoom:"12",
+      q:variant,limit:"30",lang:"en",lat:String(centre[0]),lon:String(centre[1]),zoom:"12",
       bbox:"97.3,5.6,105.7,20.5"
     });
-    ["amenity:restaurant","amenity:cafe","amenity:fast_food","amenity:food_court","amenity:bar","amenity:pub"]
-      .forEach(function(tag){ params.append("osm_tag",tag); });
+    SEARCH_FOOD_AMENITIES.forEach(function(kind){ params.append("osm_tag","amenity:"+kind); });
+    params.append("osm_tag","shop:bakery");
+    params.append("osm_tag","shop:deli");
     return "https://photon.komoot.io/api/?"+params.toString();
   }
   function nominatimUrl(variant){
     var params=new URLSearchParams({
-      q:variant,format:"jsonv2",limit:"8",countrycodes:"th",
+      q:variant,format:"jsonv2",limit:"50",countrycodes:"th",
       addressdetails:"1",extratags:"1",namedetails:"1",
       viewbox:"97.3,20.5,105.7,5.6",bounded:"1"
     });
     return "https://nominatim.openstreetmap.org/search?"+params.toString();
   }
-  function strongEnough(recs){
-    return recs.some(function(rec){ return searchNameScore(query,rec.name)>=0.99; });
-  }
-  function tryPhoton(index){
-    if(index>=variants.length || strongEnough(found)) return Promise.resolve();
-    if(index>0) status.textContent="No clear match yet. Trying another spelling: "+variants[index]+"...";
-    var attempt=function(left){
-      return fetchSearchJson(photonUrl(variants[index])).then(function(data){
+  async function tryPhoton(index){
+    progress("Checking Photon, OpenStreetMap search-as-you-type, spelling "+(index+1)+" of "+variants.length+": "+variants[index]+"...",18+index*4);
+    var attempt=async function(left){
+      try{
+        var data=await fetchSearchJson(photonUrl(variants[index]),{timeout:9000});
         (data.features||[]).forEach(function(feature){
           var rec=photonToRec(feature);
           if(rec) found.push(rec);
         });
-      }).catch(function(error){
+      }catch(error){
         if(error && error.name==="AbortError" && outerSignal && outerSignal.aborted) throw error;
-        failures++;
         if(left>0){
-          status.textContent="OpenStreetMap search dropped the connection. Retrying...";
+          progress("Photon dropped the connection. Retrying...",24+index*4);
           return attempt(left-1);
         }
-      });
+        if(failures.indexOf("Photon")<0) failures.push("Photon");
+      }
     };
-    return attempt(1).then(function(){ return tryPhoton(index+1); });
+    await attempt(1);
   }
-  function tryNominatim(index){
-    if(index>=Math.min(2,variants.length) || strongEnough(found)) return Promise.resolve();
-    status.textContent=found.length?"Checking another OpenStreetMap search for a clearer match..."
-      :"Photon found nothing clear. Checking Nominatim, another OpenStreetMap search...";
-    return fetchSearchJson(nominatimUrl(variants[index])).then(function(data){
+  async function tryNominatim(index){
+    progress("Checking Nominatim, another OpenStreetMap search, for branches and alternate names...",48+index*5);
+    try{
+      var data=await fetchSearchJson(nominatimUrl(variants[index]),{timeout:12000});
       (data||[]).forEach(function(item){
         var rec=nominatimToRec(item);
         if(rec) found.push(rec);
       });
-    }).catch(function(error){
+    }catch(error){
       if(error && error.name==="AbortError" && outerSignal && outerSignal.aborted) throw error;
-      failures++;
-    }).then(function(){ return tryNominatim(index+1); });
+      if(failures.indexOf("Nominatim")<0) failures.push("Nominatim");
+    }
   }
-  tryPhoton(0).then(function(){
-    return strongEnough(found)?null:tryNominatim(0);
-  }).then(function(){
-    var recs=rankPlaceResults(found,query,selectedCity);
-    if(recs.length) placeSearchCache[cacheKey]=recs;
-    if(!recs.length && failures){
-      document.getElementById("placeResults").innerHTML="";
-      status.textContent="Place search could not reach OpenStreetMap after retries. It may be a connection problem, not a missing restaurant. Try again, paste a Google Maps or Google search link below, or add the place manually.";
+  async function tryOverpass(){
+    progress("Checking Overpass for every mapped branch, brand and alternate name. This stage can take a little while...",68);
+    var queryText=overpassSearchQuery(query,selectedCity,centre);
+    var endpoints=["https://overpass-api.de/api/interpreter",
+      "https://overpass.kumi.systems/api/interpreter",
+      "https://overpass.private.coffee/api/interpreter"];
+    for(var i=0;i<endpoints.length;i++){
+      try{
+        var data=await fetchSearchJson(endpoints[i],{
+          method:"POST",timeout:30000,
+          headers:{"Accept":"application/json","Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},
+          body:"data="+encodeURIComponent(queryText)
+        });
+        (data.elements||[]).forEach(function(element){
+          var rec=overpassElementToRec(element);
+          if(rec) found.push(rec);
+        });
+        return;
+      }catch(error){
+        if(error && error.name==="AbortError" && outerSignal && outerSignal.aborted) throw error;
+        if(i<endpoints.length-1) progress("Overpass did not answer. Trying another OpenStreetMap mirror...",74);
+      }
+    }
+    failures.push("Overpass");
+  }
+  try{
+    progress("Checking the checked list and checked branch list first...",8);
+    var photonCore=Math.min(3,variants.length);
+    for(var p=0;p<photonCore && isCurrent();p++) await tryPhoton(p);
+    var nominatimCore=Math.min(2,variants.length);
+    for(var n=0;n<nominatimCore && isCurrent();n++){
+      if(n>0) await delay(1100); /* Nominatim public policy: max 1 request a second. */
+      await tryNominatim(n);
+    }
+    if(isCurrent()) await tryOverpass();
+    if(isCurrent() && !strongEnough()){
+      progress("No exact match yet. Trying split, joined and transliteration spellings...",84);
+      for(var p2=photonCore;p2<Math.min(8,variants.length) && isCurrent() && !strongEnough();p2++){
+        await tryPhoton(p2);
+      }
+      for(var n2=nominatimCore;n2<Math.min(4,variants.length) && isCurrent() && !strongEnough();n2++){
+        await delay(1100);
+        await tryNominatim(n2);
+      }
+    }
+    if(!isCurrent()) return;
+    progress("Grouping branches and ranking exact matches before close matches...",96);
+    var recs=ranked();
+    if(recs.some(function(r){ return r._nameScore>=1.28; }) || !failures.length){
+      placeSearchCache[cacheKey]={at:Date.now(),recs:recs,failures:failures.slice()};
+    }
+    hideSearchProgress();
+    renderPlaceResults(recs,{query:query,failures:failures});
+  }catch(error){
+    if(error && error.name==="AbortError"){
+      if(runId===placeSearchRunId){
+        hideSearchProgress();
+        status.textContent="Search cancelled. Pick a result already shown, create the card from your search, or add it manually below.";
+        renderPlaceResults(ranked(),{query:query,failures:failures});
+      }
       return;
     }
-    renderPlaceResults(recs);
-  }).catch(function(error){
-    if(error && error.name==="AbortError") return;
+    hideSearchProgress();
     document.getElementById("placeResults").innerHTML="";
-    status.textContent="Place search is unavailable right now. You can paste a Google Maps or Google search link below or add the place manually.";
-  });
+    status.textContent="Place search is unavailable right now. You can create the card from your search, paste a Google Maps or Google search link below, or add the place manually.";
+  }
 }
 document.getElementById("addPlaceBtn").addEventListener("click",openAddPlace);
 document.getElementById("addPlaceClose").addEventListener("click",function(){ closeModal(addPlaceModal); });
 addPlaceModal.addEventListener("click",function(e){ if(e.target===addPlaceModal) closeModal(addPlaceModal); });
 document.getElementById("placeSearchBtn").addEventListener("click",searchPlaces);
+document.getElementById("placeSearchCancel").addEventListener("click",function(){
+  if(placeSearchAbort) placeSearchAbort.abort();
+});
+var placeSearchDebounce=null;
+document.getElementById("placeSearch").addEventListener("input",function(){
+  clearTimeout(placeSearchDebounce);
+  if(this.value.trim().length<3) return;
+  placeSearchDebounce=setTimeout(searchPlaces,700);
+});
 document.getElementById("placeSearch").addEventListener("keydown",function(e){
-  if(e.key==="Enter"){ e.preventDefault(); searchPlaces(); }
+  if(e.key==="Enter"){ e.preventDefault(); clearTimeout(placeSearchDebounce); searchPlaces(); }
 });
 document.getElementById("placeSearch").addEventListener("input",function(){
   clearTimeout(placeSearchTimer);
@@ -3783,7 +4306,7 @@ refreshInstallButton();
 /* Theme: system by default, visible toggle cycles System, Light,
    Dark and persists the choice on this device only. */
 var THEME_KEY="thailandEating.theme.v1";
-var APP_VERSION="2026-12-30-ginza-card-9";
+var APP_VERSION="2026-12-30-search-recall-10";
 function storedTheme(){
   var value=storageGet(THEME_KEY,"system");
   return ["system","light","dark"].indexOf(value)>-1?value:"system";

@@ -119,6 +119,10 @@ if (index.indexOf('id="enrichPartialBtn"') > index.indexOf('id="enrichStages"'))
 // 30 Dec 2026: Ginza Sushi Ichi BKK search recall. Photon dropped exact
 // searches for a real OSM node, and Google gasearch links were unreadable.
 for (const needle of ["placeSearchVariants", "nominatim.openstreetmap.org/search",
+  "overpass-api.de/api/interpreter", "Toritaro Bangkok", "953 Community Mall",
+  "Tonkotsu Kazan Ramen", "Chamchuri Square", "placeSearchProgress",
+  "Cancel search", "Create card for", "branches found. Pick the branch",
+  "Close matches, check carefully", "await delay(1100)",
   "Ginza Sushi Ichi", "4503888089", "gasearch|search",
   "connection problem, not a missing restaurant"]) {
   if (!index.includes(needle)) fail(`index.html missing search recall fix: ${needle}`);

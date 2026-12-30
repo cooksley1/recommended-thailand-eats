@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-/* Add-search recall tests. Regression, 30 Dec 2026: Ginza Sushi Ichi
+/* Add-search recall tests. Regression, 30 Dec 2026: Toritaro Bangkok
+   returned only Tori Tori and Tonkotsu Kazan returned one branch.
+   Earlier same day, Ginza Sushi Ichi
    BKK exists in OpenStreetMap as node 4503888089 (amenity=restaurant,
    name:en only, stale Erawan-side pin), but Photon repeatedly closed
    exact searches with no response and the app tried one spelling once,
@@ -149,11 +151,57 @@ for (const needle of ['mainSearch.value=""', "activeFilters=[source]",
   check(`created-card visibility wiring: ${needle}`, index.includes(needle));
 }
 
+
+/* Toritaro: absent from OSM, checked seed exact, Tori Tori close only. */
+const toritaroVariants=sandbox.placeSearchVariants("Toritaro Bangkok","Bangkok");
+check("Toritaro split variant present",toritaroVariants.some(v=>/Tori Taro/i.test(v)));
+const toritaroSeed=sandbox.seedSearchResults("Toritaro Bangkok","Bangkok");
+check("Toritaro checked seed exact",toritaroSeed.length===1&&/953 Community Mall/.test(toritaroSeed[0].address)&&toritaroSeed[0]._searchSource==="Checked branch list");
+check("Tori Tori is close, not exact",sandbox.searchNameScore("Toritaro Bangkok","Tori Tori")<1.28&&sandbox.searchNameScore("Toritaro Bangkok","Tori Tori")>=0.72);
+const toritaroRanked=sandbox.rankPlaceResults(toritaroSeed.concat([
+  sandbox.normalizeRec({name:"Tori Tori",city:"Bangkok",lat:13.728,lng:100.575,address:"Soi Thong Lo 2"},"mine")
+]),"Toritaro Bangkok","Bangkok");
+check("Toritaro ranks before close Tori Tori",toritaroRanked[0].name==="Toritaro Bangkok"&&toritaroRanked[0]._matchLabel==="Exact match"&&toritaroRanked[1]._matchLabel.startsWith("Close match"));
+
+/* Tonkotsu Kazan: official three branches plus OSM Surawong, grouped. */
+const kazanSeeds=sandbox.seedSearchResults("Tonkotsu Kazan","Bangkok");
+check("Kazan checked branches present",kazanSeeds.length===3);
+const kazanOsm=sandbox.overpassElementToRec({type:"node",id:6512253789,lat:13.728,lon:100.53,
+  tags:{amenity:"restaurant",name:"Tonkatsu Kazan Ramen","addr:housenumber":"18-19","addr:street":"Surawong Road","addr:city":"Bangkok"}});
+const kazanRanked=sandbox.rankPlaceResults(kazanSeeds.concat([kazanOsm]),"Tonkotsu Kazan","Bangkok");
+check("Kazan all branches grouped",kazanRanked.length===4&&kazanRanked.every(r=>r._branchCount===4&&r._nameScore>=1.28));
+check("Kazan spelling variant present",sandbox.placeSearchVariants("Tonkotsu Kazan","Bangkok").some(v=>/Tonkatsu Kazan/i.test(v)));
+const kazanDup=sandbox.rankPlaceResults(kazanSeeds.concat([
+  sandbox.normalizeRec({name:"Tonkotsu Kazan Ramen",city:"Bangkok",lat:13.7465,lng:100.5326,address:"Siam Center"},"mine")
+]),"Tonkotsu Kazan","Bangkok");
+check("Kazan same branch dedupes",kazanDup.length===3);
+
+/* Broad sample: Thai, Japanese, English, chains, independents, malls. */
+const sample=[
+ ["Som Tam Jay So","Som Tam Jay So"],["Somtam Nua","Som Tam Nua"],
+ ["Pad Thai Thip Samai","Phad Thai Thip Samai"],["Khao Soi Khun Yai","Kaw Soi Khun Yai"],
+ ["Rung Rueang Pork Noodle","Rung Rueng Pork Noodle"],["Baan Tepa","Ban Tepa"],
+ ["Tonkatsu Wako","Tonkatsu Wako"],["Sushi Masato","Sushi Masato"],
+ ["Yayoi","Yayoi"],["Fuji Restaurant","Fuji Japanese Restaurant"],
+ ["MK Restaurant","MK Restaurant"],["Sizzler","Sizzler"],
+ ["After You Dessert Cafe","After You Dessert Café"],["Greyhound Cafe","Greyhound Café"],
+ ["Din Tai Fung","Din Tai Fung"],["Tim Ho Wan","Tim Ho Wan"],
+ ["Burger King","Burger King"],["McDonald's","McDonalds"],
+ ["Thonglor","Thong Lo"],["Sukhumvit","Sukumvit"]
+];
+sample.forEach(([query,name])=>{
+  check(`broad sample strong: ${query}`,sandbox.searchNameScore(query,name)>=1.28);
+});
+const overpassQuery=sandbox.overpassSearchQuery("Tonkotsu Kazan","Bangkok",[13.7563,100.5018]);
+check("Overpass branch sweep covers brand and aliases",
+  overpassQuery.includes('"brand"')&&overpassQuery.includes('"alt_name"')&&overpassQuery.includes("out center tags 120"));
+check("Overpass pattern catches Kazan token",/kazan/i.test(overpassQuery));
+
 /* Search wiring guards: retries, fallback, no empty-result caching. */
 for (const needle of ["placeSearchVariants(query,selectedCity)", "nominatim.openstreetmap.org/search",
-  "Retrying...", "if(recs.length) placeSearchCache[cacheKey]=recs",
+  "Retrying...", "placeSearchCache[cacheKey]={at:Date.now(),recs:recs", "placeSearchProgress", "Cancel search", "Create card for", "overpass-api.de/api/interpreter", "await delay(1100)", "branches found. Pick the branch",
   "connection problem, not a missing restaurant", "gasearch|search"]) {
   check(`search wiring present: ${needle}`, index.includes(needle));
 }
 if (failures) process.exit(1);
-console.log("search tests: Ginza Sushi Ichi BKK variants, Photon/Nominatim dedupe, gasearch link and full-card enrichment pass");
+console.log("search tests: Toritaro seed and close-match separation, Kazan branches, broad Thai/Japanese/English sample, Ginza variants, dedupe, gasearch link and enrichment pass");
