@@ -133,7 +133,7 @@ const timed = await sandbox.enrichRecFromOsm(
     osmType: "node", osmId: "1" }, "mine"), [], { deadlineMs: 0 });
 check("timeout returns partial labelled result", timed.timedOut === true && timed.partial === true &&
   timed.rec.cuisine === "Japanese ramen");
-for (const needle of ["enrichProgress", "Save what we have now", "Cancel search",
+for (const needle of ["enrichProgress", "Save now", "Cancel",
   "This can take a little while", "official links, menu and hours",
   "role=\"progressbar\"", "enrichCacheGet"]) {
   check(`progress feature present: ${needle}`, index.includes(needle));

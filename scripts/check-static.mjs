@@ -106,6 +106,16 @@ else {
   process.stdout.write(t.stdout || "");
   if (t.status !== 0) fail(`duplicate/theme tests failed: ${(t.stderr || "").trim()}`);
 }
+// 30 Dec 2026: spend accepts any baht (412 was invalid at step 10),
+// progress Save now/Cancel visible, view persists across refresh.
+if (!index.includes('id="placePrice" type="number" min="0" max="100000" step="1"')) fail("spend input does not accept any baht amount");
+if (index.includes('id="placePrice"') && /placePrice[^>]*step="(?!1")/.test(index)) fail("spend input step is not 1");
+for (const needle of ['id="enrichPartialBtn">Save now<', 'id="enrichCancelBtn">Cancel<',
+  "position:sticky;bottom:-14px", "panel.scrollIntoView", "Slower stages",
+  "thailandEating.view.v1", "saveViewState()", "restoreViewState();"]) {
+  if (!index.includes(needle)) fail(`index.html missing spend/progress/view fix: ${needle}`);
+}
+if (index.indexOf('id="enrichPartialBtn"') > index.indexOf('id="enrichStages"')) fail("progress Save now/Cancel are below the stage list");
 if (!existsSync("scripts/test-enrichment.mjs")) fail("scripts/test-enrichment.mjs missing");
 else {
   const t = spawnSync("node", ["scripts/test-enrichment.mjs"], { encoding: "utf8" });

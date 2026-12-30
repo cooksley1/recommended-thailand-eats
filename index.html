@@ -271,8 +271,9 @@ footer p{margin:0 0 6px}
 .enrich-spin{flex:0 0 auto;width:14px;height:14px;margin-top:2px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--red);animation:enrich-spin .8s linear infinite}
 @keyframes enrich-spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.enrich-spin{animation:none}.enrich-bar-fill{transition:none}}
-.enrich-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.enrich-actions button{flex:1 1 140px}
+.enrich-actions{position:sticky;bottom:-14px;display:flex;gap:8px;margin:10px -12px -12px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);border-radius:0 0 14px 14px;z-index:2}
+.enrich-actions button{flex:1 1 0;min-width:0;min-height:48px;white-space:nowrap}
+.enrich-actions .primary-btn{flex:1.25 1 0}
 .form-error{font-size:13px;color:var(--red);background:var(--red-soft);border-radius:8px;padding:8px 10px;margin-top:8px}
 .form-error[hidden]{display:none}
 .modal-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
@@ -368,7 +369,7 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
 
   <main class="list" id="list" aria-label="Restaurant list"></main>
 
-  <p class="section-note"><strong>Your places:</strong> tap "+ Add your place", search for the restaurant, then add an optional comment. My places and your theme choice are stored only in this browser on this device. Share a place to send someone a link or code they can import under Shared recommendations. Saved places from the checked list still live in this tab only.</p>
+  <p class="section-note"><strong>Your places:</strong> tap "+ Add your place", search for the restaurant, then add an optional comment. My places, your theme choice and your current view (for example My places) are stored only in this browser on this device, so a refresh returns to the same view. Share a place to send someone a link or code they can import under Shared recommendations. Saved places from the checked list still live in this tab only.</p>
 
   <footer>
     <p><strong>Checked over the cap and left off:</strong> the other Michelin starred places in Bangkok and nearby provinces, cheapest route checked 28 to 29 Dec 2026: Gaa ฿5,200++ festive lunch to 31 Dec, otherwise ฿6,200++; GOAT about ฿5,200++ (unverified); Wana Yook ฿5,500++; INDDEE ฿5,800++; Sushi Saito ฿5,800++; Sühring ฿5,800++ to ฿9,800++ (sources conflict); Baan Tepa ฿6,800++; Chef’s Table ฿6,800++; Nusara ฿6,990++; R-Haan ฿6,999++ (one star in the 2027 guide, down from two); Potong ฿7,800++; Mezzaluna ฿8,000++; Sorn ฿8,800++; Gaggan ฿16,000 net. Also left off: Chai Jia Chai ฿5,800++; Ore ฿6,290++ (status unverified); Gaggan at Louis Vuitton lunch ฿6,000++ in Oct 2024, current price unverified. Terroir is closed.</p>
@@ -402,14 +403,14 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
     <div class="result-list" id="placeResults" aria-live="polite"></div>
     <div class="enrich-progress" id="enrichProgress" hidden>
       <h3 id="enrichTitle">Building your card</h3>
-      <p class="form-note" id="enrichNote">This can take a little while. We check several open sources for the official site, menu, photo, hours and typical spend, rather than leaving the card nearly empty. You can save what we have at any point.</p>
+      <p class="form-note" id="enrichNote">This can take a little while. We check several open sources for the official site, menu, photo, hours and typical spend, rather than leaving the card nearly empty. Tap Save now to keep what we have, or Cancel to stop. Slower stages are listed below so you can see what is still being checked.</p>
       <div class="enrich-bar" role="progressbar" id="enrichBar" aria-label="Card details search progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="enrich-bar-fill" id="enrichBarFill"></div></div>
       <p class="form-note" id="enrichElapsed" role="status"></p>
-      <ul class="enrich-stages" id="enrichStages"></ul>
       <div class="enrich-actions">
-        <button type="button" class="secondary-btn" id="enrichPartialBtn">Save what we have now</button>
-        <button type="button" class="secondary-btn" id="enrichCancelBtn">Cancel search</button>
+        <button type="button" class="primary-btn" id="enrichPartialBtn">Save now</button>
+        <button type="button" class="secondary-btn" id="enrichCancelBtn">Cancel</button>
       </div>
+      <ul class="enrich-stages" id="enrichStages"></ul>
     </div>
 
     <form id="placeForm" novalidate>
@@ -434,8 +435,8 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
           <input id="placeCuisine" type="text" maxlength="80" placeholder="Thai seafood, noodles, cafe">
         </div>
         <div class="field">
-          <label for="placePrice">Typical spend per person, baht <span class="hint">optional. Over ฿5,000 stays private in My places and cannot be shared.</span></label>
-          <input id="placePrice" type="number" min="0" max="100000" step="10" inputmode="numeric" placeholder="500">
+          <label for="placePrice">Typical spend per person, baht <span class="hint">optional, any amount. Over ฿5,000 stays private in My places and cannot be shared.</span></label>
+          <input id="placePrice" type="number" min="0" max="100000" step="1" inputmode="numeric" placeholder="412">
         </div>
         <div class="field">
           <label for="placeMeal">Good for</label>
@@ -819,6 +820,29 @@ var PRICE_STOPS = [500,1000,2000,4000,5000];
 var PRICE_LABELS = ["Up to \u0e3f500","Up to \u0e3f1,000","Up to \u0e3f2,000","Up to \u0e3f4,000","\u0e3f4,000+"];
 var MEAL_LABEL = {lunch:"Lunch", dinner:"Dinner only", both:"Lunch and dinner"};
 var activeFilters = []; /* multi-select, empty means all places */
+var VIEW_STATE_KEY="thailandEating.view.v1";
+function saveViewState(){
+  try{ localStorage.setItem(VIEW_STATE_KEY,JSON.stringify({
+    activeFilters:activeFilters,selectedCity:selectedCity,sortMode:sortMode,maxPrice:maxPrice
+  })); }catch(e){}
+}
+function restoreViewState(){
+  var state=null;
+  try{ state=JSON.parse(localStorage.getItem(VIEW_STATE_KEY)||"null"); }catch(e){}
+  if(!state || typeof state!=="object") return false;
+  var validFilters=FILTERS.map(function(f){return f[0];}).filter(function(f){return f!=="all";});
+  if(Array.isArray(state.activeFilters)){
+    activeFilters=state.activeFilters.filter(function(f,i){
+      return validFilters.indexOf(f)>-1 && state.activeFilters.indexOf(f)===i;
+    });
+  }
+  if(state.selectedCity==="all" || CITY_CENTRES[state.selectedCity]) selectedCity=state.selectedCity;
+  if(SORT_LABEL[state.sortMode] && state.sortMode!=="nearest") sortMode=state.sortMode;
+  if(PRICE_STOPS.indexOf(state.maxPrice)>-1) maxPrice=state.maxPrice;
+  document.getElementById("city").value=selectedCity;
+  document.getElementById("sort").value=sortMode;
+  return true;
+}
 var selectedCity = "Bangkok";
 var CITY_CENTRES = {"Bangkok":[13.7563,100.5018],"Chiang Mai":[18.7883,98.9853],"Phuket":[7.8804,98.3923],"Koh Samui":[9.512,100.0136],"Krabi":[8.0863,98.9063],"Ayutthaya":[14.3692,100.5877],"Pattaya":[12.9236,100.8825],"Hua Hin":[12.5684,99.9577],"Khao Lak":[8.6426,98.2469],"Khon Kaen":[16.4322,102.8236],"Udon Thani":[17.4138,102.7872],"Korat":[14.9799,102.0978]};
 var nearCityMsg = "";
@@ -1745,6 +1769,7 @@ function renderChips(){
   }).join("");
 }
 function render(){
+  saveViewState();
   renderChips();
   var now = bangkokNow();
   DATA.forEach(function(r){
@@ -3061,7 +3086,11 @@ function photonToRec(feature){
 var enrichUi=null;
 function showEnrichProgress(name,stageKey,elapsedMs){
   var panel=document.getElementById("enrichProgress");
+  var wasHidden=panel.hidden;
   panel.hidden=false;
+  if(wasHidden) setTimeout(function(){
+    panel.scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+  },30);
   document.getElementById("enrichTitle").textContent="Building your card for "+name;
   var idx=0;
   ENRICH_STAGES.forEach(function(stage,i){ if(stage[0]===stageKey) idx=i; });
@@ -3070,7 +3099,7 @@ function showEnrichProgress(name,stageKey,elapsedMs){
   document.getElementById("enrichBarFill").style.width=pct+"%";
   document.getElementById("enrichElapsed").textContent=
     Math.max(1,Math.round((elapsedMs||0)/1000))+" seconds so far. "+
-    (stageKey==="done"?"Done.":"Still searching. This can take up to about a minute on slow sources.");
+    (stageKey==="done"?"Done.":"Still searching. Slower stages can take up to about a minute in total. Save now and Cancel stay visible below.");
   document.getElementById("enrichStages").innerHTML=ENRICH_STAGES.map(function(stage,i){
     var cls=i<idx||stageKey==="done"?"done":(i===idx?"active":"");
     var mark=i<idx||stageKey==="done"?"✓":(i===idx?'<span class="enrich-spin" aria-hidden="true"></span>':"○");
@@ -3533,7 +3562,7 @@ refreshInstallButton();
 /* Theme: system by default, visible toggle cycles System, Light,
    Dark and persists the choice on this device only. */
 var THEME_KEY="thailandEating.theme.v1";
-var APP_VERSION="2026-12-30-enrichment-6";
+var APP_VERSION="2026-12-30-spend-progress-view-7";
 function storedTheme(){
   var value=storageGet(THEME_KEY,"system");
   return ["system","light","dark"].indexOf(value)>-1?value:"system";
@@ -3709,6 +3738,7 @@ document.addEventListener("keydown",function(e){
   else if(!installModal.hidden) closeModal(installModal);
 });
 
+restoreViewState();
 if(!restoreUiStateAfterUpdate()) render();
 if(blockedSharedOverCap) showBanner(blockedSharedOverCap+" shared place"+(blockedSharedOverCap===1?" was":"s were")+" hidden because the typical spend is over ฿5,000. Over-cap places can only be kept privately in My places.",null,null,20000);
 if(!handleInitialHash() && !storageGet(LOGIC_SEEN_KEY,false)){
