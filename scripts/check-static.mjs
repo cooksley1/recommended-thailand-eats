@@ -145,7 +145,7 @@ else {
 }
 // 30 Dec 2026: Foursquare Open Source Places Thailand index.
 for (const needle of ["loadFsqShard", "fsqSearchResults", "Foursquare Thailand place index",
-  "places/NOTICE.txt", "fsq-counts-stale-16"]) {
+  "places/NOTICE.txt", "share-cards-17"]) {
   if (!index.includes(needle)) fail(`index.html missing Foursquare index feature: ${needle}`);
 }
 for (const file of ["places/NOTICE.txt", "places/o.json", "places/t.json", "places/s.json",
@@ -161,6 +161,16 @@ if (existsSync("sw.js")) {
   if (!sw.includes("places")) fail("sw.js does not cache place index shards");
   if (!sw.includes("ignoreSearch: placeShard"))
     fail("sw.js shard cache does not ignore the release query");
+}
+// 30 Dec 2026: Share on every card. Guide cards share a #place=
+// deep link that opens the exact card expanded with filters reset;
+// My places and Shared recommendations keep the RTE1 link and code;
+// over-cap My places stay private with Share blocked.
+if (!existsSync("scripts/test-share.mjs")) fail("scripts/test-share.mjs missing");
+else {
+  const t = spawnSync("node", ["scripts/test-share.mjs"], { encoding: "utf8" });
+  process.stdout.write(t.stdout || "");
+  if (t.status !== 0) fail(`share tests failed: ${(t.stderr || "").trim()}`);
 }
 if (failures.length) {
   for (const f of failures) console.error(`FAIL: ${f}`);

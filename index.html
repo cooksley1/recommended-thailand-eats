@@ -120,6 +120,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .pill.warn{background:var(--amber-soft);color:var(--amber)}
 .pill.picktag{background:var(--gold-soft);color:var(--gold)}
 .actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:5px;margin-top:5px;min-width:0}
+.actions:has(>:nth-child(6)){grid-template-columns:repeat(3,minmax(0,1fr))}
+.actions:has(>:nth-child(7)){grid-template-columns:repeat(4,minmax(0,1fr))}
 .act{display:inline-flex;align-items:center;justify-content:center;min-width:0;min-height:36px;border:1px solid var(--line);background:transparent;color:var(--ink);
   border-radius:999px;padding:4px 5px;font-weight:700;font-size:12px;line-height:1.2;cursor:pointer;text-decoration:none;white-space:nowrap;text-align:center}
 a.act{color:var(--red)}
@@ -244,6 +246,7 @@ footer p{margin:0 0 6px}
 .form-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:10px}
 @media(min-width:560px){.form-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field[hidden],.modal-actions [hidden]{display:none}
 .field label{font-size:13px;font-weight:800}
 .field .hint{font-size:12px;color:var(--muted);font-weight:400}
 .field input,.field select,.field textarea{width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:9px 10px;font:inherit;font-size:16px}
@@ -567,11 +570,11 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
       <label for="shareLink">Share link</label>
       <textarea class="share-code" id="shareLink" readonly></textarea>
     </div>
-    <div class="field" style="margin-top:10px">
+    <div class="field" id="shareCodeField" style="margin-top:10px">
       <label for="shareCode">Share code</label>
       <textarea class="share-code" id="shareCode" readonly></textarea>
     </div>
-    <p class="form-note">The place and comment are inside the link and code. Anyone with either can read, import and share them onward. There is no server copy to delete later.</p>
+    <p class="form-note" id="shareNote">The place and comment are inside the link and code. Anyone with either can read, import and share them onward. There is no server copy to delete later.</p>
     <p class="form-note" id="shareStatus" role="status"></p>
     <div class="modal-actions">
       <button type="button" class="primary-btn" id="shareNativeBtn">Share</button>
@@ -1948,11 +1951,8 @@ function render(){
         " It has not been checked against the 159-place list.</p>";
       if(isOverCap(r.userRec)) userLine += '<p class="caveat"><strong>Over the ฿5,000 cap:</strong> this place is private in My places only. Sharing is blocked while the typical spend is over ฿5,000. Edit the spend to ฿5,000 or less to enable sharing.</p>';
       userActions =
-        (isOverCap(r.userRec)
-          ? '<button type="button" class="act" disabled aria-label="Share unavailable for '+esc(r[0])+' while typical spend is over 5,000 baht">Share blocked</button>'
-          : '<button type="button" class="act" data-share-place="'+r.id+'">Share</button>')+
-        (r.userRec.source==="mine" ? '<button type="button" class="act" data-edit-place="'+r.id+'">Edit</button>' : "")+
-        '<button type="button" class="act" data-remove-place="'+r.id+'">Remove</button>';
+        (r.userRec.source==="mine" ? '<button type="button" class="act" data-edit-place="'+r.id+'" aria-label="Edit '+esc(r[0])+'">Edit</button>' : "")+
+        '<button type="button" class="act" data-remove-place="'+r.id+'" aria-label="Remove '+esc(r[0])+'">Remove</button>';
       if(r.userRec.priceEstimated && r.userRec.price) userLine += '<p class="caveat"><strong>Estimated spend:</strong> about \u0e3f'+fmt(r.userRec.price)+' per person, estimated from the type of place. It is not a checked menu price. Edit it if you know the real spend.</p>';
       if(r.userRec.enrichmentNote) userLine += "<p><strong>How details were filled:</strong> "+esc(r.userRec.enrichmentNote)+"</p>";
       if(r.userRec.description) userLine += "<p><strong>Description:</strong> "+esc(r.userRec.description)+"</p>";
@@ -1972,6 +1972,9 @@ function render(){
         ? "<p><strong>Opening hours:</strong> "+esc(r.userRec.hoursText)+". Check before going.</p>"
         : "<p><strong>Hours:</strong> not added. Check before going, and Open now leaves this place out.</p>";
     }
+    var shareBtn = (r.userRec && isOverCap(r.userRec))
+      ? '<button type="button" class="act" disabled aria-label="Share unavailable for '+esc(r[0])+' while typical spend is over 5,000 baht">Share blocked</button>'
+      : '<button type="button" class="act" data-share-card="'+r.id+'" aria-label="Share '+esc(r[0])+'">Share</button>';
     return '<article class="card '+r[1]+'" id="card-'+r.id+'">'+
       (r.img ? '<img class="card-bg" src="'+esc(r.img)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "")+
       '<div class="card-top"><div class="rank" aria-hidden="true">'+(i+1)+"</div>"+
@@ -1984,7 +1987,7 @@ function render(){
       '<a class="act" href="'+maps+'" target="_blank" rel="noopener" aria-label="Google Maps for '+esc(r[0])+'">Maps</a>'+menuBtn+igBtn+
       '<button type="button" class="act" data-details="'+r.id+'" aria-expanded="'+open+'">'+(open?"Hide":"Details")+"</button>"+
       '<button type="button" class="act" data-shortlist="'+r.id+'" aria-pressed="'+inShort+'" aria-label="'+
-        (inShort?"Remove ":"Save ")+esc(r[0])+(inShort?" from Saved places":" to Saved places")+'">'+(inShort?"\u2605 Saved":"\u2606 Save")+"</button>"+userActions+"</div>"+
+        (inShort?"Remove ":"Save ")+esc(r[0])+(inShort?" from Saved places":" to Saved places")+'">'+(inShort?"\u2605 Saved":"\u2606 Save")+"</button>"+shareBtn+userActions+"</div>"+
       '<div class="details"'+(open?"":" hidden")+">"+
       "<p>"+esc(r.userRec && r.userRec.comment ? (r.userRec.address || "User recommendation.") : r[7])+"</p>"+userLine+menuLine+igLine+imgLine+todayHours+
       "<p><strong>Guide:</strong> "+esc(r[2])+"</p>"+net+caveat+
@@ -2268,6 +2271,38 @@ function decodeShare(code){
 function shareUrlFor(rec){
   return location.origin+location.pathname+"#rte1="+encodeShare(rec);
 }
+/* share-card:start */
+/* Every card can be shared. Checked-list cards share a short deep
+   link naming the place in the list, so the link opens that exact
+   card expanded with filters reset. My places and Shared
+   recommendations keep the existing recommendation link and code,
+   which import the place on the other device. Over-cap My places
+   stay private: no payload is produced for them. */
+function cardSharePayload(row,baseUrl){
+  if(!row) return null;
+  if(row.userRec){
+    if(isOverCap(row.userRec)) return null;
+    var rec=row.userRec;
+    return {kind:"recommendation",name:rec.name,city:rec.city,
+      title:rec.name+" recommendation",
+      text:"Try "+rec.name+" in "+rec.city+(rec.comment?". "+rec.comment:""),
+      url:baseUrl+"#rte1="+encodeShare(rec),
+      code:"RTE1."+encodeShare(rec)};
+  }
+  return {kind:"guide",name:row[0],city:row.city,
+    title:row[0]+" · Recommended Thailand Eats",
+    text:"Try "+row[0]+" in "+row.city+
+      (row[5]?" ("+row[5]+" per person)":"")+
+      ", on Recommended Thailand Eats.",
+    url:baseUrl+"#place="+encodeURIComponent(row.id),
+    code:""};
+}
+function parsePlaceHash(hash){
+  var m=String(hash||"").match(/^#place=([A-Za-z0-9._~%+-]+)$/);
+  if(!m) return null;
+  try{ return decodeURIComponent(m[1]); }catch(e){ return null; }
+}
+/* share-card:end */
 /* Duplicate prevention: a place already in the checked list, My
    places or Shared recommendations is not added again. Strong matches
    go straight to the existing card. Possible matches ask same or
@@ -2477,6 +2512,22 @@ function findDuplicate(rec,opts){
 function dupSectionText(row){
   return row.userRec?(row.userRec.source==="mine"?"My places":"Shared recommendations"):"the checked list";
 }
+function jumpToCard(row,instant){
+  expanded[row.id]=true;
+  render();
+  setTimeout(function(){
+    var el=document.getElementById("card-"+row.id);
+    if(!el) return;
+    var controls=document.getElementById("controls");
+    var y=el.getBoundingClientRect().top+window.scrollY-(controls?controls.offsetHeight:0)-8;
+    window.scrollTo({top:Math.max(0,y),
+      behavior:(instant||window.matchMedia("(prefers-reduced-motion: reduce)").matches)?"auto":"smooth"});
+    el.classList.add("flash");
+    setTimeout(function(){ el.classList.remove("flash"); },2200);
+    el.setAttribute("tabindex","-1");
+    el.focus({preventScroll:true});
+  },60);
+}
 function showExistingCard(row,candidateName){
   var duplicateModal=document.getElementById("duplicateModal");
   if(duplicateModal) duplicateModal.hidden=true;
@@ -2492,20 +2543,7 @@ function showExistingCard(row,candidateName){
   activeFilters=[]; openNowOn=false; nearOn=false; nearError=""; nearCityMsg="";
   maxPrice=5000;
   document.getElementById("search").value="";
-  expanded[row.id]=true;
-  render();
-  setTimeout(function(){
-    var el=document.getElementById("card-"+row.id);
-    if(!el) return;
-    var controls=document.getElementById("controls");
-    var y=el.getBoundingClientRect().top+window.scrollY-(controls?controls.offsetHeight:0)-8;
-    window.scrollTo({top:Math.max(0,y),
-      behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
-    el.classList.add("flash");
-    setTimeout(function(){ el.classList.remove("flash"); },2200);
-    el.setAttribute("tabindex","-1");
-    el.focus({preventScroll:true});
-  },60);
+  jumpToCard(row);
 }
 var pendingDuplicate=null;
 function promptDuplicate(match,rec,onDifferent,onCancel){
@@ -2566,22 +2604,27 @@ function showUserSection(source,row){
   maxPrice=5000;
   var mainSearch=document.getElementById("search");
   if(mainSearch) mainSearch.value="";
-  if(row) expanded[row.id]=true;
-  render();
-  if(row){
-    setTimeout(function(){
-      var el=document.getElementById("card-"+row.id);
-      if(!el) return;
-      var controls=document.getElementById("controls");
-      var y=el.getBoundingClientRect().top+window.scrollY-(controls?controls.offsetHeight:0)-8;
-      window.scrollTo({top:Math.max(0,y),
-        behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
-      el.classList.add("flash");
-      setTimeout(function(){ el.classList.remove("flash"); },2200);
-      el.setAttribute("tabindex","-1");
-      el.focus({preventScroll:true});
-    },60);
+  if(row) jumpToCard(row); else render();
+}
+function openGuideCardById(id){
+  var row=null;
+  for(var i=0;i<DATA.length;i++){
+    if(!DATA[i].userRec && DATA[i].id===id){ row=DATA[i]; break; }
   }
+  if(!row){
+    showBanner("That place link could not be found in the checked list. It may have been renamed or removed. Search for the place instead.",null,null,20000);
+    return false;
+  }
+  /* A shared card link opens the exact card, expanded, whatever
+     filters, city, price or search the reader had set before. */
+  selectedCity=row.city;
+  document.getElementById("city").value=row.city;
+  activeFilters=[]; openNowOn=false; nearOn=false; nearError=""; nearCityMsg="";
+  maxPrice=5000;
+  document.getElementById("search").value="";
+  expanded={};
+  jumpToCard(row,true); /* deep link: land on the card, no long scroll */
+  return true;
 }
 function importSharedRec(rec){
   if(!rec) return false;
@@ -4621,19 +4664,35 @@ function openEditPlace(row,focusId){
   document.getElementById("placeSaveBtn").textContent="Save changes";
   openModal(addPlaceModal,focusId||"placeComment");
 }
-var currentShareRec=null;
-function openShare(rec){
-  if(isOverCap(rec)){
-    showBanner(rec.name+" cannot be shared while its typical spend is over ฿5,000. It stays private in My places. Edit the spend to ฿5,000 or less to enable sharing.",null,null,20000);
+var currentShare=null, shareReturnFocus=null;
+function openShareRow(row,trigger){
+  var payload=cardSharePayload(row,location.origin+location.pathname);
+  if(!payload){
+    showBanner(row[0]+" cannot be shared while its typical spend is over ฿5,000. It stays private in My places. Edit the spend to ฿5,000 or less to enable sharing.",null,null,20000);
     return;
   }
-  currentShareRec=rec;
-  document.getElementById("shareTitle").textContent="Share "+rec.name;
-  document.getElementById("shareLink").value=shareUrlFor(rec);
-  document.getElementById("shareCode").value="RTE1."+encodeShare(rec);
+  currentShare=payload;
+  shareReturnFocus=trigger||null;
+  document.getElementById("shareTitle").textContent="Share "+payload.name;
+  document.getElementById("shareIntro").textContent=payload.kind==="guide"
+    ? "Send this link. It opens this exact card, expanded, with filters reset. No account is needed."
+    : "Send this link or code. The other person can import it into Shared recommendations. No account is needed.";
+  document.getElementById("shareLink").value=payload.url;
+  document.getElementById("shareCode").value=payload.code;
+  document.getElementById("shareCodeField").hidden=!payload.code;
+  document.getElementById("shareCopyCodeBtn").hidden=!payload.code;
+  document.getElementById("shareNote").textContent=payload.kind==="guide"
+    ? "This is a checked-list place, so the link only names it in the list. No personal details are included."
+    : "The place and comment are inside the link and code. Anyone with either can read, import and share them onward. There is no server copy to delete later.";
   document.getElementById("shareStatus").textContent="";
   document.getElementById("shareNativeBtn").hidden=!navigator.share;
-  openModal(shareModal,"shareCopyLinkBtn");
+  openModal(shareModal,navigator.share?"shareNativeBtn":"shareCopyLinkBtn");
+}
+function closeShareModal(){
+  closeModal(shareModal);
+  if(shareReturnFocus && document.contains(shareReturnFocus))
+    shareReturnFocus.focus({preventScroll:true});
+  shareReturnFocus=null;
 }
 function copyText(text,label){
   var done=function(){ document.getElementById("shareStatus").textContent=label+" copied."; };
@@ -4647,8 +4706,8 @@ function copyText(text,label){
     document.getElementById("shareStatus").textContent="The text is selected, so copy it manually.";
   }
 }
-document.getElementById("shareClose").addEventListener("click",function(){ closeModal(shareModal); });
-shareModal.addEventListener("click",function(e){ if(e.target===shareModal) closeModal(shareModal); });
+document.getElementById("shareClose").addEventListener("click",closeShareModal);
+shareModal.addEventListener("click",function(e){ if(e.target===shareModal) closeShareModal(); });
 document.getElementById("shareCopyLinkBtn").addEventListener("click",function(){
   copyText(document.getElementById("shareLink").value,"Share link");
 });
@@ -4656,13 +4715,18 @@ document.getElementById("shareCopyCodeBtn").addEventListener("click",function(){
   copyText(document.getElementById("shareCode").value,"Share code");
 });
 document.getElementById("shareNativeBtn").addEventListener("click",function(){
-  if(!currentShareRec || !navigator.share) return;
+  if(!currentShare || !navigator.share) return;
   navigator.share({
-    title:currentShareRec.name+" recommendation",
-    text:"Try "+currentShareRec.name+" in "+currentShareRec.city+
-      (currentShareRec.comment?". "+currentShareRec.comment:""),
-    url:document.getElementById("shareLink").value
-  }).catch(function(){});
+    title:currentShare.title,
+    text:currentShare.text,
+    url:currentShare.url
+  }).then(function(){
+    document.getElementById("shareStatus").textContent="Shared.";
+  }).catch(function(err){
+    if(err && err.name==="AbortError") return;
+    document.getElementById("shareStatus").textContent=
+      "Sharing did not work here. Copy the link instead.";
+  });
 });
 var removeModal=document.getElementById("removeModal");
 var pendingRemoveRow=null, removeReturnFocus=null;
@@ -4689,10 +4753,11 @@ document.getElementById("removeConfirmBtn").addEventListener("click",function(){
   document.getElementById("addPlaceBtn").focus({preventScroll:true});
 });
 document.addEventListener("click",function(e){
-  var shareBtn=e.target.closest("[data-share-place]");
+  var shareBtn=e.target.closest("[data-share-card]");
   if(shareBtn){
-    var row=userPlaces.filter(function(r){return r.id===shareBtn.getAttribute("data-share-place");})[0];
-    if(row) openShare(row.userRec);
+    var shareId=shareBtn.getAttribute("data-share-card");
+    var row=DATA.filter(function(r){return r.id===shareId;})[0];
+    if(row) openShareRow(row,shareBtn);
     return;
   }
   var editBtn=e.target.closest("[data-edit-place]");
@@ -4786,7 +4851,7 @@ refreshInstallButton();
 /* Theme: system by default, visible toggle cycles System, Light,
    Dark and persists the choice on this device only. */
 var THEME_KEY="thailandEating.theme.v1";
-var APP_VERSION="2026-12-30-fsq-counts-stale-16";
+var APP_VERSION="2026-12-30-share-cards-17";
 function storedTheme(){
   var value=storageGet(THEME_KEY,"system");
   return ["system","light","dark"].indexOf(value)>-1?value:"system";
@@ -4934,6 +4999,13 @@ if("serviceWorker" in navigator && location.protocol!=="file:"){
 /* Share-link import and manifest shortcuts. */
 function handleInitialHash(){
   var hash=location.hash||"";
+  var placeId=parsePlaceHash(hash);
+  if(placeId!==null){
+    /* Keep the hash, so a refresh or a re-share opens the same card. */
+    if(!openGuideCardById(placeId))
+      history.replaceState(null,"",location.pathname+location.search);
+    return true;
+  }
   if(/^#(?:rte1|rec)=/i.test(hash)){
     var rec=decodeShare(hash);
     history.replaceState(null,"",location.pathname+location.search);
@@ -4959,10 +5031,11 @@ document.addEventListener("keydown",function(e){
   else if(!document.getElementById("duplicateModal").hidden) closeDuplicatePrompt(true);
   else if(!removeModal.hidden) closeRemoveModal();
   else if(!addPlaceModal.hidden) closeModal(addPlaceModal);
-  else if(!shareModal.hidden) closeModal(shareModal);
+  else if(!shareModal.hidden) closeShareModal();
   else if(!installModal.hidden) closeModal(installModal);
 });
 
+window.addEventListener("hashchange",function(){ handleInitialHash(); });
 restoreViewState();
 if(!restoreUiStateAfterUpdate()) render();
 if(blockedSharedOverCap) showBanner(blockedSharedOverCap+" shared place"+(blockedSharedOverCap===1?" was":"s were")+" hidden because the typical spend is over ฿5,000. Over-cap places can only be kept privately in My places.",null,null,20000);
