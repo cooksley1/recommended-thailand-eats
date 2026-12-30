@@ -143,6 +143,22 @@ else {
   process.stdout.write(t.stdout || "");
   if (t.status !== 0) fail(`enrichment tests failed: ${(t.stderr || "").trim()}`);
 }
+// 30 Dec 2026: Foursquare Open Source Places Thailand index.
+for (const needle of ["loadFsqShard", "fsqSearchResults", "Foursquare Thailand place index",
+  "places/NOTICE.txt", "fsq-index-13"]) {
+  if (!index.includes(needle)) fail(`index.html missing Foursquare index feature: ${needle}`);
+}
+for (const file of ["places/NOTICE.txt", "places/o.json", "places/t.json", "places/s.json",
+  "scripts/build-fsq-index.py"]) {
+  if (!existsSync(file)) fail(`${file} missing`);
+}
+if (existsSync("places/NOTICE.txt") &&
+    !readFileSync("places/NOTICE.txt", "utf8").includes("Apache License, Version 2.0")) {
+  fail("places/NOTICE.txt missing Apache licence notice");
+}
+if (existsSync("sw.js") && !readFileSync("sw.js", "utf8").includes("places")) {
+  fail("sw.js does not cache place index shards");
+}
 if (failures.length) {
   for (const f of failures) console.error(`FAIL: ${f}`);
   process.exit(1);

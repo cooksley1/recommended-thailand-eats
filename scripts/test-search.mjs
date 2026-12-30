@@ -216,5 +216,24 @@ for (const needle of ["google.cidOnly","pendingCidUrl","place ID, with no name o
   check(`cid fallback wiring: ${needle}`, index.includes(needle));
 }
 
+/* Foursquare index, 30 Dec 2026: OXBO random test missed by OSM.
+   Real shard rows from places/, Apache 2.0 release 2025-02-06. */
+check("fsq shard keys first and longest", JSON.stringify(sandbox.fsqShardKeysForQuery("OXBO Bangkok","Bangkok"))===JSON.stringify(["o","b"])||JSON.stringify(sandbox.fsqShardKeysForQuery("OXBO Bangkok","Bangkok"))===JSON.stringify(["o"]));
+check("fsq shard keys Ginza", sandbox.fsqShardKeysForQuery("Ginza Sushi Ichi BKK","Bangkok")[0]==="g");
+const fsqRows=(key)=>JSON.parse(readFileSync(`places/${key}.json`,"utf8"));
+const oxboFsq=sandbox.fsqSearchResults(fsqRows("o"),"OXBO Bangkok","Bangkok");
+check("fsq OXBO found exact", oxboFsq.length>=1&&/^Oxbo$/i.test(oxboFsq[0].name)&&/Charoen Nakhon/.test(oxboFsq[0].address)&&/Foursquare/.test(oxboFsq[0]._searchSource));
+const ginzaFsq=sandbox.fsqSearchResults(fsqRows("g"),"Ginza Sushi Ichi BKK","Bangkok");
+check("fsq Ginza Gaysorn found", ginzaFsq.length>=1&&/Ginza Sushi Ichi/.test(ginzaFsq[0].name)&&/Gaysorn/.test(ginzaFsq[0].address)&&/250 0014/.test(ginzaFsq[0].phone));
+const kazanFsq=sandbox.fsqSearchResults(fsqRows("t").concat(fsqRows("k")),"Tonkotsu Kazan","Bangkok");
+check("fsq Kazan branches at least five", kazanFsq.filter(r=>/Kazan/.test(r.name)).length>=5);
+check("fsq Kazan Siam and Chamchuri", kazanFsq.some(r=>/Siam Center/.test(r.address))&&kazanFsq.some(r=>/Chamchuri/.test(r.address)));
+const toritaroFsq=sandbox.fsqSearchResults(fsqRows("t"),"Toritaro Bangkok","Bangkok");
+check("fsq Toritaro absent, seed still needed", !toritaroFsq.some(r=>/Toritaro/i.test(r.name)&&r._fsqScore>=1.28));
+check("fsq notice present", readFileSync("places/NOTICE.txt","utf8").includes("Apache License, Version 2.0"));
+for (const needle of ["loadFsqShard","fsqSearchResults(fsqRows,query,selectedCity)","Foursquare Thailand place index","places/NOTICE.txt"]) {
+  check(`fsq wiring present: ${needle}`, index.includes(needle));
+}
+
 if (failures) process.exit(1);
-console.log("search tests: Toritaro seed and close-match separation, Kazan branches, broad Thai/Japanese/English sample, Ginza variants, dedupe, gasearch link and enrichment pass");
+console.log("search tests: Toritaro seed and close-match separation, Kazan branches, broad Thai/Japanese/English sample, Ginza variants, dedupe, gasearch link, Foursquare index and enrichment pass");

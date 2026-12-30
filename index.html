@@ -386,7 +386,7 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
     <p><strong>Menus:</strong> checked 28 to 30 Dec 2026. "Menu ฿" means the linked menu shows prices: official menu first choice, then booking page, then a menu site. Plain "Menu" means no food prices shown. No Menu button means no menu link found (not found), stated in Details. Some official menus are the dinner menu, priced above the lunch figure on the card; Details says so where that applies. The Source link for each price is in Details.</p>
     <p>Prices change. Treat every figure as indicative and confirm at booking, in particular where a card is flagged as unverified or conflicting.</p>
     <p><strong>Who runs this list:</strong> The Slow Travel Planner, ABN 83 769 682 696. Corrections and removal requests: <a href="mailto:admin@theslowtravelplanner.com">admin@theslowtravelplanner.com</a>. Full detail: <a href="legal.html">privacy and terms</a>.</p>
-    <p><strong>Privacy:</strong> no account, cookies, analytics or advertising trackers on this page. My places and Shared recommendations are stored in this browser on this device, not sent to the operator. Place search sends your search words to Photon, Nominatim and Overpass, all OpenStreetMap services, only when you search. Checked branch seeds are stored in the page. Picking a match sends its OpenStreetMap place ID, name and coordinates to Overpass, Wikidata and Wikimedia Commons to fill card details. Estimates from the name are labelled on the card. A share link or code contains the place and comment in the link itself, so anyone with that link can read it. Your saved places and any location you allow for Near me stay in this tab and are not sent to the operator. This list is hosted on GitHub Pages and fonts load from Google Fonts, so those hosts see connection details such as your IP address. Card background photos load faded from the photo source named in each card Details, so that host sees connection details such as your IP address. Menu, map and Instagram buttons open those sites, which have their own privacy terms. Guide names and scores belong to their owners and are shown with a source link, not as an endorsement.</p>
+    <p><strong>Privacy:</strong> no account, cookies, analytics or advertising trackers on this page. My places and Shared recommendations are stored in this browser on this device, not sent to the operator. Place search first checks a Foursquare Open Source Places index stored with this page on your device, then sends your search words to Photon, Nominatim and Overpass, all OpenStreetMap services, only when you search. Checked branch seeds are stored in the page. Place index data: Foursquare Labs, Apache License 2.0, see places/NOTICE.txt. Picking a match sends its OpenStreetMap place ID, name and coordinates to Overpass, Wikidata and Wikimedia Commons to fill card details. Estimates from the name are labelled on the card. A share link or code contains the place and comment in the link itself, so anyone with that link can read it. Your saved places and any location you allow for Near me stay in this tab and are not sent to the operator. This list is hosted on GitHub Pages and fonts load from Google Fonts, so those hosts see connection details such as your IP address. Card background photos load faded from the photo source named in each card Details, so that host sees connection details such as your IP address. Menu, map and Instagram buttons open those sites, which have their own privacy terms. Guide names and scores belong to their owners and are shown with a source link, not as an endorsement.</p>
   </footer>
 </div>
 
@@ -402,7 +402,7 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
         <input id="placeSearch" type="search" autocomplete="off" placeholder="Restaurant name and area" aria-describedby="placeSearchHint">
         <button type="button" class="primary-btn" id="placeSearchBtn">Search</button>
       </div>
-      <span class="hint" id="placeSearchHint">Search checks the checked list and checked branches first, then Photon, Nominatim and Overpass in OpenStreetMap. It tries split, joined and transliteration spellings and groups branches, so branch searches can take a little while. BKK is read as Bangkok. A Google Maps or gasearch link pasted here is read as a link. A cid-only Google link keeps the link and asks for the name, because it contains no readable name or address. Picking a match creates your card straight away and fills every detail it can find from OpenStreetMap, same-name branches, the venue, Wikidata and Wikimedia Commons, then clearly labelled estimates from the name. No Google API key or account is needed. No Google data is scraped. If no exact match is in open data, create the card from your search or add it manually below.</span>
+      <span class="hint" id="placeSearchHint">Search checks the checked list, checked branches and a free Foursquare Thailand place index stored with this page first, then Photon, Nominatim and Overpass in OpenStreetMap. The index is the February 2025 Foursquare Open Source Places release, filtered to dining near the listed cities, so a newer place may not be in it yet and each result shows when its record was refreshed. It tries split, joined and transliteration spellings and groups branches, so branch searches can take a little while. BKK is read as Bangkok. A Google Maps or gasearch link pasted here is read as a link. A cid-only Google link keeps the link and asks for the name, because it contains no readable name or address. Picking a match creates your card straight away and fills every detail it can find from OpenStreetMap, same-name branches, the venue, Wikidata and Wikimedia Commons, then clearly labelled estimates from the name. No Google API key or account is needed. No Google data is scraped. If no exact match is in open data, create the card from your search or add it manually below.</span>
     </div>
     <p class="form-note" id="placeSearchStatus" role="status"></p>
     <div id="placeSearchProgress" class="search-progress" hidden>
@@ -3501,6 +3501,93 @@ function seedSearchResults(query,city){
       "Checked branch list",seed.aliases,seed.branchLabel);
   });
 }
+
+/* Foursquare Open Source Places Thailand index, 30 Dec 2026.
+   Why: Google found OXBO Bangkok and other random restaurants that
+   OpenStreetMap search missed entirely, and Google Places needs a
+   billed key with storage limits. Foursquare OS Places is Apache 2.0.
+   The 2025-02-06 release was filtered on a computer to dining places
+   within 60km of the 12 listed cities, not marked closed, refreshed
+   since 2022, with a Latin-script name: 90,421 places in 36 static
+   shard files under places/, sharded by the first letter of the first
+   and longest name words. A search downloads only the one or two
+   shards it needs (largest about 470KB compressed, then cached), and
+   fuzzy matching runs on the device, so search words are not sent to
+   Foursquare. Coverage checked 30 Dec 2026: OXBO, Ginza Sushi Ichi
+   at Gaysorn and seven Bangkok Tonkotsu Kazan branches are present.
+   Toritaro is absent because it opened after this release, so its
+   checked seed stays. Rows can be stale, so each result is labelled
+   with its refresh month and OpenStreetMap stages still run after. */
+var FSQ_INDEX_RELEASE="2025-02-06";
+function fsqShardKeysForQuery(query,city){
+  var base=searchBaseName(query,city||"all").base;
+  var toks=searchTokens(base).filter(function(t){ return /[a-z0-9]/.test(t); });
+  if(!toks.length) toks=searchTokens(base,true);
+  var keys=[];
+  function add(tok){ if(tok && /[a-z0-9]/.test(tok[0]) && keys.indexOf(tok[0])<0) keys.push(tok[0]); }
+  add(toks[0]);
+  var longest=toks.slice().sort(function(a,b){ return b.length-a.length; })[0];
+  if(longest && longest.length>=4) add(longest);
+  return keys.slice(0,2);
+}
+function fsqCuisine(category){
+  var c=String(category||"").trim();
+  if(!c || /^(Restaurant|Diner|Food Truck|Food Court)$/i.test(c)) return "";
+  return c.replace(/\s+Restaurant$/i,"").replace(/\s+Joint$/i,"")
+    .replace(/^Café$/i,"Cafe").toLowerCase();
+}
+function fsqRowToRec(row){
+  if(!Array.isArray(row) || !row[0]) return null;
+  var lat=Number(row[1]), lng=Number(row[2]);
+  if(!validCoord(lat,lng)) return null;
+  var address=[row[3],row[4]].filter(Boolean).join(", ");
+  var refreshed=String(row[9]||"");
+  return attachSearchMeta(normalizeRec({
+    name:row[0],city:nearestListedCity(lat,lng),cuisine:fsqCuisine(row[8]),
+    address:address,lat:lat,lng:lng,phone:row[5]||"",
+    website:typeof safeUrl==="function"?safeUrl(row[6]||""):(row[6]||""),
+    instagram:instagramFromValue(row[7]||""),
+    sourceUrl:"places/NOTICE.txt",
+    enrichmentNote:"Foursquare Open Source Places "+FSQ_INDEX_RELEASE+
+      " release"+(refreshed?", record refreshed "+refreshed:"")+
+      "; check address and hours before going"
+  },"mine"),"Foursquare open places"+(refreshed?", refreshed "+refreshed:""),
+    [row[0]],row[4]||row[3]||"");
+}
+function fsqSearchResults(rows,query,city){
+  var centre=city && city!=="all"?CITY_CENTRES[city]:null;
+  var qToks=searchTokens(searchBaseName(query,"all").base);
+  var seen={}, out=[];
+  (rows||[]).forEach(function(row){
+    if(!Array.isArray(row) || !row[0]) return;
+    var key=searchCompact(row[0])+"|"+row[1]+"|"+row[2];
+    if(seen[key]) return; seen[key]=1;
+    var compact=searchCompact(row[0]);
+    /* Cheap prefilter before edit-distance scoring of a whole shard. */
+    var plausible=qToks.some(function(t){
+      return compact.indexOf(t)>-1 || compact.indexOf(t.slice(0,3))>-1;
+    });
+    if(!plausible) return;
+    if(centre && haversine(Number(row[1]),Number(row[2]),centre[0],centre[1])>70000) return;
+    var score=searchNameScore(query,row[0],[row[0]]);
+    if(score<0.72) return;
+    var rec=fsqRowToRec(row);
+    if(rec){ rec._fsqScore=score; out.push(rec); }
+  });
+  return out.sort(function(a,b){ return b._fsqScore-a._fsqScore; }).slice(0,60);
+}
+var fsqShardCache={};
+function loadFsqShard(key,signal){
+  if(!fsqShardCache[key]){
+    fsqShardCache[key]=fetch("places/"+key+".json",{signal:signal})
+      .then(function(response){
+        if(!response.ok) throw new Error("place index "+response.status);
+        return response.json();
+      }).catch(function(error){ delete fsqShardCache[key]; throw error; });
+  }
+  return fsqShardCache[key];
+}
+
 function guideSearchResults(query,city){
   if(typeof DATA==="undefined" || !Array.isArray(DATA)) return [];
   return DATA.filter(function(row){
@@ -3676,7 +3763,7 @@ function renderPlaceResults(recs,opts){
     if(!recs.length){
       document.getElementById("placeSearchStatus").textContent=opts.failures&&opts.failures.length?
         "Place search could not reach "+opts.failures.join(", ")+". It may be a connection problem, not a missing restaurant. Try again, create the card from your search, paste a Google Maps or Google search link below, or add it manually.":
-        "No exact OpenStreetMap match found after checking name variants and branches. Create the card from your search, try the name plus suburb or venue, paste a Google Maps or Google search link below, or add it manually.";
+        "No exact match found in the Foursquare index or OpenStreetMap after checking name variants and branches. Create the card from your search, try the name plus suburb or venue, paste a Google Maps or Google search link below, or add it manually.";
     }else if(!strong.length){
       document.getElementById("placeSearchStatus").textContent=
         "No exact match found. The close matches below may be a different place, so check carefully. You can also create the card from your search.";
@@ -3950,7 +4037,21 @@ async function searchPlaces(){
     failures.push("Overpass");
   }
   try{
-    progress("Checking the checked list and checked branch list first...",8);
+    progress("Checking the checked list, checked branches and the free Foursquare Thailand place index first...",8);
+    try{
+      var fsqKeys=fsqShardKeysForQuery(query,selectedCity);
+      var fsqRows=[];
+      for(var fk=0;fk<fsqKeys.length && isCurrent();fk++){
+        fsqRows=fsqRows.concat(await loadFsqShard(fsqKeys[fk],outerSignal));
+      }
+      if(isCurrent()){
+        found=found.concat(fsqSearchResults(fsqRows,query,selectedCity));
+        progress("Foursquare index checked on this device. Now checking OpenStreetMap for hours, photos and more branches...",14);
+      }
+    }catch(error){
+      if(error && error.name==="AbortError" && outerSignal && outerSignal.aborted) throw error;
+      if(failures.indexOf("Foursquare index")<0) failures.push("Foursquare index");
+    }
     var photonCore=Math.min(3,variants.length);
     for(var p=0;p<photonCore && isCurrent();p++) await tryPhoton(p);
     var nominatimCore=Math.min(2,variants.length);
@@ -4343,7 +4444,7 @@ refreshInstallButton();
 /* Theme: system by default, visible toggle cycles System, Light,
    Dark and persists the choice on this device only. */
 var THEME_KEY="thailandEating.theme.v1";
-var APP_VERSION="2026-12-30-oxbo-cid-12";
+var APP_VERSION="2026-12-30-fsq-index-13";
 function storedTheme(){
   var value=storageGet(THEME_KEY,"system");
   return ["system","light","dark"].indexOf(value)>-1?value:"system";

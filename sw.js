@@ -5,7 +5,7 @@
    are stale-while-revalidate. Cross-origin search, fonts, photos and
    map requests are left alone, so no user recommendation or search
    query is cached here. */
-const VERSION = "2026-12-30-oxbo-cid-12";
+const VERSION = "2026-12-30-fsq-index-13";
 const CACHE = "thailand-eating-" + VERSION;
 const SHELL = [
   "./",
@@ -72,7 +72,8 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  const shellPath = SHELL.some((path) => new URL(path, self.registration.scope).pathname === url.pathname);
+  const shellPath = SHELL.some((path) => new URL(path, self.registration.scope).pathname === url.pathname) ||
+    /\/places\/[a-z0-9]\.json$/.test(url.pathname);
   if (!shellPath) return;
   const networkFirst = /\.(html|webmanifest)$/.test(url.pathname) || url.pathname.endsWith("/");
   event.respondWith(
