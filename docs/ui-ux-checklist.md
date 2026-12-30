@@ -5,11 +5,11 @@ commits without it.
 
 ## This change
 
-- Date: 2026-12-30 legal and accessibility fixes
-- Commit scope: gold contrast token, focus-visible outline, footer operator, contact, storage and legal link, new legal.html privacy and terms page, minimal gate and ui-ux checker installed (scripts/pre-push-gate.mjs, scripts/ui-ux-check.mjs, scripts/check-static.mjs, baseline, census), checklist, AGENTS.md, README legal note
-- Census regenerated: yes, index.html exclusive-group, button, input/slider, select
-- Checker counts before/after: none installed before, counts {} after
-- Evidence: local 412px step-through of footer and legal page links, light and dark legal page by colour scheme, no sideways scroll. Live browser step-through at 412px owed by parent: this list has no login, so the signed-out live check is the remaining proof.
+- Date: 2026-12-30 daily data update
+- Commit scope: price corrections (Blue by Alain Ducasse, Liana, AKKEE, Haoma), New Year caveats, Sushi Masato dated Open Now closure, Peng Duck and Mun scores, Dao Rung official menu link, Daily check 30 Dec 2026 stamps, README date, this checklist. Legal and accessibility footer, focus ring and gold token re-synced from the GitHub copy into the space export so both surfaces match.
+- Census regenerated: no new control groups; same controls as the 2026-12-30 legal change
+- Checker counts before/after: counts {} after
+- Evidence: space audit at 390px, zero overflow, logic pop-up opens at title with 30 Dec stamp, city switch Bangkok to Chiang Mai and back, Open now filter, corrected price cards checked. Live GitHub Pages step-through at about 412px after push, recorded in the rotation log.
 
 ## Step-through, about 412px, light and dark
 

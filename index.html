@@ -34,6 +34,7 @@ body{margin:0;max-width:100%;overflow-x:clip;background:var(--bg);color:var(--in
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 button,input,select{min-height:40px;font:inherit}
 a{color:var(--red)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 16px 48px}
 .controls{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0;margin-top:0;border-bottom:1px solid var(--line)}
 .toolbar{display:flex;flex-direction:row;gap:6px;min-width:0}
@@ -107,7 +108,6 @@ a.act{color:var(--red)}
 .section-note{font-size:14px;color:var(--muted);margin:34px 0 0}
 footer{overflow-wrap:anywhere;margin-top:36px;border-top:1px solid var(--line);padding-top:16px;font-size:13.5px;color:var(--muted)}
 footer p{margin:0 0 6px}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .price-row{display:flex;align-items:center;gap:5px;margin-top:6px;min-width:0}
 .price-row .plabel{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
 .pchip{flex:1 1 0;min-width:0;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;
@@ -242,7 +242,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,[t
     <div class="chips" id="chips" role="group" aria-label="Filters"></div>
     <div class="count-row2">
       <p class="count-line" id="count" aria-live="polite"></p>
-      <p class="daily-stamp">Daily check 29 Dec 2026</p>
+      <p class="daily-stamp">Daily check 30 Dec 2026</p>
       <button type="button" class="map-btn" id="mapBtn">View on map</button>
     </div>
     <div class="radius-row" id="radiusRow" hidden>
@@ -264,12 +264,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,[t
     <p><strong>Checked over the cap and left off:</strong> the other Michelin starred places in Bangkok and nearby provinces, cheapest route checked 28 to 29 Dec 2026: Gaa ฿5,200++ festive lunch to 31 Dec, otherwise ฿6,200++; GOAT about ฿5,200++ (unverified); Wana Yook ฿5,500++; INDDEE ฿5,800++; Sushi Saito ฿5,800++; Sühring ฿5,800++ to ฿9,800++ (sources conflict); Baan Tepa ฿6,800++; Chef’s Table ฿6,800++; Nusara ฿6,990++; R-Haan ฿6,999++ (one star in the 2027 guide, down from two); Potong ฿7,800++; Mezzaluna ฿8,000++; Sorn ฿8,800++; Gaggan ฿16,000 net. Also left off: Chai Jia Chai ฿5,800++; Ore ฿6,290++ (status unverified); Gaggan at Louis Vuitton lunch ฿6,000++ in Oct 2024, current price unverified. Terroir is closed.</p>
     <p><strong>Other cities, checked over the cap and left off, 29 Dec 2026:</strong> Chiang Mai: Belen by Paulo Airaudo, the city only Michelin star, ฿5,500++. Phuket and Phang Nga: Aulis ฿7,500++, The Smokaccia Laboratory ฿5,500++, PRU dinner ฿7,500++ (lunch qualifies), Omemo tasting routes over cap (a la carte qualifies). Koh Samui has no Michelin starred place in 2027. Places dropped for no verified price are named in the research notes, not guessed onto the list.</p>
     <p><strong>Sources:</strong> Michelin Guide Thailand 2027, Asia's 50 Best, BK Magazine, Tatler, Koktail, La Liste, OAD, LINE MAN Wongnai Users' Choice, GrabThumbsUp, Time Out and local city guides, named on each card. Bangkok prices checked 28 Dec 2026, other cities 29 Dec 2026, each from the source link on its card. Michelin 2027 star labels audited 29 Dec 2026: Mia and Blue by Alain Ducasse are two stars, the seven new Bangkok one-stars are all on this list, and R-Haan is one star and over the cap.</p>
-    <p><strong>Google scores:</strong> checked 28 to 29 Dec 2026 from web sources citing Google where found; review counts are approximate and scores move over time. * means unverified. No score on a card means not found.</p>
-    <p><strong>Near me and Open now:</strong> Near me uses your device location in this tab only, straight-line distance, and switches to the nearest listed city within 100km, saying which city results are from. Open now uses Thailand time, whatever timezone your phone is in. Opening hours are now found for all 159 places, checked 28 to 29 Dec 2026, with conflict notes in Details where sources disagree. Five places still have coordinates not found and stay out of Near me. View on map pins only the currently filtered places, counts and names any without checked coordinates, and never asks for location on its own. Daily check 29 Dec 2026: no closure or new qualifying place found, and no cheapest route in the 23 Bangkok places rechecked was confirmed over ฿5,000. Cards flagged Note carry the caveats.</p>
+    <p><strong>Google scores:</strong> checked 28 to 30 Dec 2026 from web sources citing Google where found; review counts are approximate and scores move over time. * means unverified. No score on a card means not found.</p>
+    <p><strong>Near me and Open now:</strong> Near me uses your device location in this tab only, straight-line distance, and switches to the nearest listed city within 100km, saying which city results are from. Open now uses Thailand time, whatever timezone your phone is in. Opening hours are now found for all 159 places, checked 28 to 29 Dec 2026, with conflict notes in Details where sources disagree. Five places still have coordinates not found and stay out of Near me. View on map pins only the currently filtered places, counts and names any without checked coordinates, and never asks for location on its own. Daily check 30 Dec 2026: no new guide entry, permanent closure or new qualifying place found; 23 Bangkok places rechecked, with price corrections for Blue by Alain Ducasse, Liana, AKKEE and Haoma, and New Year notes on the cards flagged Note.</p>
     <p><strong>Instagram:</strong> official handles checked 28 to 29 Dec 2026 where found. No Instagram button means no official account found (not found), stated in Details. That includes Rung Rueang, Charoen Saeng Silom, Som Tam Jay So and Sushi Masato in Bangkok. Took Lae Dee links to its parent, Foodland Supermarket. Some Samui handles are the resort account, as no separate restaurant handle was found.</p>
-    <p><strong>Menus:</strong> checked 28 to 29 Dec 2026. "Menu ฿" means the linked menu shows prices: official menu first choice, then booking page, then a menu site. Plain "Menu" means no food prices shown. No Menu button means no menu link found (not found), stated in Details, including Dao Rung in Bangkok. Some official menus are the dinner menu, priced above the lunch figure on the card; Details says so where that applies. The Source link for each price is in Details.</p>
+    <p><strong>Menus:</strong> checked 28 to 30 Dec 2026. "Menu ฿" means the linked menu shows prices: official menu first choice, then booking page, then a menu site. Plain "Menu" means no food prices shown. No Menu button means no menu link found (not found), stated in Details. Some official menus are the dinner menu, priced above the lunch figure on the card; Details says so where that applies. The Source link for each price is in Details.</p>
     <p>Prices change. Treat every figure as indicative and confirm at booking, in particular where a card is flagged as unverified or conflicting.</p>
-    <p><strong>Who runs this list:</strong> The Slow Travel Planner, ABN 83 769 682 696. Corrections and removal requests: <a href="mailto:admin@theslowtravelplanner.com">admin@theslowtravelplanner.com</a>. Full detail: <a href="legal.html">privacy and terms</a>.</p><p><strong>Privacy:</strong> no account, form, cookies, analytics or advertising trackers on this page, and no web storage. Your shortlist and any location you allow for Near me stay in this tab and are not sent to the operator. This list is hosted on GitHub Pages and fonts load from Google Fonts, so those hosts see connection details such as your IP address. Menu, map and Instagram buttons open those sites, which have their own privacy terms. Guide names and scores belong to their owners and are shown with a source link, not as an endorsement.</p>
+    <p><strong>Who runs this list:</strong> The Slow Travel Planner, ABN 83 769 682 696. Corrections and removal requests: <a href="mailto:admin@theslowtravelplanner.com">admin@theslowtravelplanner.com</a>. Full detail: <a href="legal.html">privacy and terms</a>.</p>
+    <p><strong>Privacy:</strong> no account, form, cookies, analytics or advertising trackers on this page, and no web storage. Your shortlist and any location you allow for Near me stay in this tab and are not sent to the operator. This list is hosted on GitHub Pages and fonts load from Google Fonts, so those hosts see connection details such as your IP address. Menu, map and Instagram buttons open those sites, which have their own privacy terms. Guide names and scores belong to their owners and are shown with a source link, not as an endorsement.</p>
   </footer>
 </div>
 
@@ -296,8 +297,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,[t
   <div class="modal" id="logicDialog" role="dialog" aria-modal="true" aria-labelledby="logicTitle">
     <button type="button" class="close-x" id="logicClose" aria-label="Close">✕</button>
     <h2 id="logicTitle">How this list works</h2>
-    <p>159 places across Thailand where you can eat lunch or dinner for ฿5,000 per person or less, checked 28 to 29 Dec 2026, with a daily check on 29 Dec 2026. Pick your city at the top: Bangkok 69, Chiang Mai 15, Phuket 14, Koh Samui 14, Pattaya 7, Krabi 6, Ayutthaya 6, Hua Hin 6, Khon Kaen 6, Korat 6, Udon Thani 5, Khao Lak 5, or All Thailand. Tap the <strong>?</strong> button any time to read this again.</p>
-    <p class="daily-stamp">Daily check 29 Dec 2026</p>
+    <p>159 places across Thailand where you can eat lunch or dinner for ฿5,000 per person or less, checked 28 to 29 Dec 2026, with a daily check on 30 Dec 2026. Pick your city at the top: Bangkok 69, Chiang Mai 15, Phuket 14, Koh Samui 14, Pattaya 7, Krabi 6, Ayutthaya 6, Hua Hin 6, Khon Kaen 6, Korat 6, Udon Thani 5, Khao Lak 5, or All Thailand. Tap the <strong>?</strong> button any time to read this again.</p>
+    <p class="daily-stamp">Daily check 30 Dec 2026</p>
     <h3>Who gets on the list</h3>
     <ul>
       <li><strong>Michelin starred:</strong> 37 starred places from the Michelin Guide Thailand 2027, 34 in Bangkok and 3 in Phuket. Chiang Mai has one star, Belen, and it is over the cap, so it is left off. Koh Samui and the other cities here have no starred places in 2027. Bib Gourmand and Selected places are labelled as such and sit under Other guides or Everyday.</li>
@@ -362,31 +363,31 @@ var DATA = [
  ["Clara","other","Koktail listed, La Liste 81 in 2026","",2740,"about ฿2,740 to ฿3,220++",false,"Yen Akat Italian. Set menus are under the cap: 6-course ฿3,880++, 8-course ฿4,880++ per official site reporting Dec 2026. Seasonal white truffle menu ฿8,880++ is over the cap.","",[],"Monday opening conflicts between sources, Open now keeps Mon to Fri dinner. Check before going.","http://www.clarabangkok.com/"],
  ["Sra Bua by Num Weerawat","other","Tatler Best 20, OAD Highly Recommended","both",2900,"฿2,900++",true,"Siam Kempinski. Lunch ฿2,900++ Wed to Sun. Dinner ฿4,900++ daily, also under the cap.","Lunch Wed to Sun, dinner daily",["weekend"],"Festive menus override: 31 Dec dinner ฿7,500++, 1 Jan lunch ฿6,500++ and dinner ฿7,500++.","https://www.kempinski.com/en/siam-hotel/restaurants-bars/sra-bua-by-num-weerawat/contemporary-thai-fine-dining-in-bangkok"],
  ["Suan Thip","michelin","Michelin 1 star, Pak Kret","lunch",500,"฿500 to ฿1,000",false,"Typical spend on shared Thai dishes a la carte. Pak Kret, outside central Bangkok.","Daily from 11:00am",["weekend","daily"],"Google score sources conflict (4.5 from about 1,230 on this card, 4.1 from 142 in a Dec 2026 source) and closing time 21:00 versus 21:30 conflicts. Check before going.","https://thailandaddict.com/en/michelin-suan-thip"],
- ["Jay Fai","michelin","Michelin 1 star","lunch",600,"about ฿600",false,"A la carte, one plate. Walk-in queue, cash only. Crab omelette ฿1,500 a plate, shareable.","Wed to Sat",["weekend"],"Cheapest starred lunch, but not a set lunch.","https://thailandlifetools.com/bangkok/michelin/jay-fai/"],
- ["Saneh Jaan","michelin","Michelin 1 star","lunch",1200,"฿1,200++",true,"3-course lunch set. Best value proper set lunch on this list.","Daily, 11:30am to 2:00pm",["weekend","daily","pick"],"","https://sanehjaan.com/contact"],
+ ["Jay Fai","michelin","Michelin 1 star","lunch",600,"about ฿600",false,"A la carte, one plate. Walk-in queue, cash only. Crab omelette ฿1,500 a plate, shareable.","Wed to Sat",["weekend"],"Cheapest starred lunch, but not a set lunch. Reported closed 27 Dec 2026 to 12 Jan 2027, reopening 13 Jan, from a single secondary source. Unverified, check before going.","https://thailandlifetools.com/bangkok/michelin/jay-fai/"],
+ ["Saneh Jaan","michelin","Michelin 1 star","lunch",1200,"฿1,200++",true,"3-course lunch set. Best value proper set lunch on this list.","Daily, 11:30am to 2:00pm",["weekend","daily","pick"],"The lunch set price is not shown on the official menu page. The ฿1,200++ figure is from a secondary source checked 27 Dec 2026, so confirm at booking.","https://sanehjaan.com/contact"],
  ["Sartoria by Paulo Airaudo","michelin","Michelin 1 star","lunch",1800,"฿1,800++",true,"4-course business lunch.","Wed to Sun",["weekend","pick"],"","https://starredbill.com/restaurants/sartoria-by-paulo-airaudo/"],
- ["Cannubi by Umberto Bombana","michelin","Michelin 1 star","lunch",1950,"฿1,950++",true,"3-course lunch set. One pasta dish from ฿980++ a la carte if you skip the set.","Tue to Sun",["weekend"],"","http://www.cannubibangkok.com/wp-content/uploads/2026/09/Autumn-Lunch-34-Course-2026.pdf"],
+ ["Cannubi by Umberto Bombana","michelin","Michelin 1 star","lunch",1950,"฿1,950++",true,"3-course lunch set. One pasta dish from ฿980++ a la carte if you skip the set.","Tue to Sun",["weekend"],"Price confirmed. Opening days conflict between sources, Tue to Sun versus Wed to Sun. Check before going.","http://www.cannubibangkok.com/wp-content/uploads/2026/09/Autumn-Lunch-34-Course-2026.pdf"],
  ["The China House by Chef Fei","michelin","Michelin 1 star","lunch",1200,"about ฿1,200++",true,"A la carte dim sum lunch. Baskets run about ฿200++ to ฿690++ on a menu site, so a few baskets land near this figure. Set lunch is about ฿4,100++ to ฿4,200++.","Daily",["weekend","daily"],"Basket and set prices are from aggregators and conflict. The old ฿2,100++ set could not be verified. Confirm at booking.","https://www.mandarinoriental.com/en/bangkok/chao-phraya-river/dine/the-china-house-by-chef-fei"],
- ["Liana","michelin","Michelin 1 star","lunch",2200,"฿2,200++",true,"4-course lunch.","Fri to Sun",["weekend"],"","https://starredbill.com/restaurants/liana/"],
- ["AKKEE","michelin","Michelin 1 star, Pak Kret","lunch",2450,"฿2,450++",true,"6-course weekend lunch. Pak Kret, outside central Bangkok.","Weekend lunch",["weekend"],"","https://www.erestaurants.co/modules/booking/book_form_section.php?bkdate&bkextra&bkpromo&bkrestaurant=TH_BK_R_Akkee&bktitle&bktracking=WEBSITE&city&clientid&country&data&hideimage&language&notestext&redirect=1&restaurantselected&type"],
- ["IGNIV","michelin","Michelin 1 star","lunch",2800,"฿2,800++",true,"Vegetarian lunch set ฿2,800++, standard set ฿3,200++. Weekend brunch at the standard price.","Mon to Fri lunch, weekend brunch",["weekend"],"","https://www.ignivbangkok.com/our-menus"],
- ["Mia","michelin","Michelin 2 stars","lunch",2850,"฿2,850++",true,"Weekend lunch set. Cheapest two-star lunch in Bangkok.","Sat to Sun",["weekend","pick"],"","https://miarestaurantbkk.com/faq"],
+ ["Liana","michelin","Michelin 1 star","lunch",3750,"฿3,750++",true,"5-course menu at this price in a Dec 2026 listing. The old ฿2,200++ lunch could not be verified.","Fri to Sun",["weekend"],"Another listing gives ฿3,900++ to ฿6,500++, and hours conflict, lunch Fri to Sun versus dinner only. Check before going.","https://readmach.com/en/a/2026-12-13-five-newly-starred-bangkok-restaurants-for-a-date-from-6700-baht"],
+ ["AKKEE","michelin","Michelin 1 star, Pak Kret","both",3850,"฿3,850",false,"Dinner set at this price in a 10 Dec 2026 check, with weekend lunch also served. Pak Kret, outside central Bangkok.","Dinner, plus weekend lunch",["weekend"],"Plus-plus treatment is unverified, and the old ฿2,450++ weekend lunch price could not be verified on the official site, which lists hours only.","https://thailandaddict.com/en/michelin-nonthaburi"],
+ ["IGNIV","michelin","Michelin 1 star","lunch",2800,"฿2,800++",true,"Vegetarian lunch set ฿2,800++, standard set ฿3,200++. Weekend brunch at the standard price.","Mon to Fri lunch, weekend brunch",["weekend"],"The official FAQ claims a Lunch Break from ฿1,600++, unverified. The card price is the corroborated vegetarian lunch set.","https://www.ignivbangkok.com/our-menus"],
+ ["Mia","michelin","Michelin 2 stars","lunch",2850,"฿2,850++",true,"Weekend lunch set. Cheapest two-star lunch in Bangkok.","Sat to Sun",["weekend","pick"],"Festive lunch ฿3,250++ from 14 Dec 2026 to 7 Jan 2027. The card price is the standard weekend lunch price otherwise.","https://miarestaurantbkk.com/faq"],
  ["Bo.lan","michelin","Michelin 1 star","lunch",2880,"฿2,880++",true,"Luncheon set.","Fri to Sun",["weekend"],"","https://www.bolan.co.th/food-detail.php?lang=en&cate=1"],
  ["Resonance","michelin","Michelin 1 star","lunch",2900,"฿2,900++",true,"7-course lunch.","Saturday lunch only",["weekend"],"","https://www.resonancebkk.com/"],
- ["Blue by Alain Ducasse","michelin","Michelin 2 stars","lunch",2950,"฿2,950++",true,"3-course business lunch. A two-star lunch without dinner prices.","Thu to Mon",["weekend"],"","https://starredbill.com/restaurants/blue-by-alain-ducasse/"],
- ["Maison Dunand","michelin","Michelin 1 star","lunch",2950,"฿2,950++",true,"5-dish lunch.","Fri to Sat",["weekend"],"","https://thailandaddict.com/en/michelin-maison-dunand"],
+ ["Blue by Alain Ducasse","michelin","Michelin 2 stars","lunch",4500,"฿4,500++",true,"Decouverte 3 courses on the official menu dated 20 Oct 2026. The old ฿2,950++ business lunch price appears withdrawn, and this is the cheapest menu on the current official menu, still under the cap before plus-plus, about ฿5,297 all-in.","Thu to Mon",["weekend"],"New Year Eve countdown menu ฿15,000++.","https://www.blue-alainducasse.com/wp-content/uploads/2026/10/2026.10.20-AUTUMM-SIGNATURE-MENU.pdf"],
+ ["Maison Dunand","michelin","Michelin 1 star","lunch",2950,"฿2,950++",true,"5-dish lunch.","Fri to Sat",["weekend"],"Price is from a guide updated 14 Dec 2026 and is not verifiable on the official site.","https://thailandaddict.com/en/michelin-maison-dunand"],
  ["THARN","michelin","Michelin 1 star","both",2990,"฿2,990++",true,"13-course menu ฿2,990++ per the official site, served at lunch and dinner.","Lunch Wed to Sun, dinner Tue to Sun",[],"Tuesday lunch and the lunch start time conflict between sources. A claimed ฿1,990++ seven-course menu is unverified.","https://www.tharnbkk.com/"],
- ["Nahm","michelin","Michelin 1 star","dinner",3200,"฿3,200++",true,"Dinner only. Vegan set at this price.","Dinner only",[],"","https://www.comohotels.com/thailand/como-metropolitan-bangkok/nahm-bangkok"],
- ["Chim by Siam Wisdom","michelin","Michelin 1 star","lunch",3250,"฿3,250++",true,"Lunch set.","Wed to Mon",["weekend"],"","https://www.chimbysiamwisdombkk.com/menu"],
- ["Haoma","michelin","Michelin 1 star","lunch",3290,"฿3,290++",true,"6-course weekend lunch.","Weekend lunch",["weekend"],"May be festive pricing.","https://www.instagram.com/p/DgcALAEn5fj/"],
+ ["Nahm","michelin","Michelin 1 star","dinner",3200,"฿3,200++",true,"Dinner only. Vegan set at this price.","Dinner only",[],"31 Dec New Year Eve tasting is ฿5,999 per person, so the regular vegan set price may not apply that night.","https://www.comohotels.com/thailand/como-metropolitan-bangkok/nahm-bangkok"],
+ ["Chim by Siam Wisdom","michelin","Michelin 1 star","lunch",3250,"฿3,250++",true,"Lunch set.","Wed to Mon",["weekend"],"New Year celebration 31 Dec to 1 Jan, price not stated. The normal price is confirmed on the official 2026 menu.","https://www.chimbysiamwisdombkk.com/menu"],
+ ["Haoma","michelin","Michelin 1 star","lunch",2850,"฿2,850++",true,"Regular 6-course weekend lunch at this price. The ฿3,290++ figure was festive pricing.","Weekend lunch",["weekend"],"Booking terms list ฿3,250++, so sources conflict. Confirm at booking.","https://above.guide/bangkok/food-and-drink/fine-dining/haoma"],
  ["Coda","michelin","Michelin 1 star","lunch",3490,"about ฿3,490++",true,"Same tasting menu served at lunch. Just under the cap before ++.","Fri to Sun",["weekend"],"Lunch price unverified.","https://monster-gourmet.com/bangkok/coda/"],
- ["Elements Inspired by Ciel Bleu","michelin","Michelin 1 star","dinner",3700,"฿3,700++",true,"Dinner tasting menu at the Okura.","Dinner, Wed to Sun",["weekend"],"","https://restaurantsforkings.com/city/bangkok/elements-inspired-by-ciel-bleu"],
- ["Côte by Mauro Colagreco","michelin","Michelin 2 stars","lunch",3800,"฿3,800++",true,"4-course lunch. A two-star lunch under the cap.","Lunch, Wed to Sun",["weekend"],"Festive lunch was ฿6,500 net to 3 Jan 2027. Confirm the normal lunch price is back.","https://above.guide/bangkok/food-and-drink/fine-dining/cote-by-mauro-colagreco"],
+ ["Elements Inspired by Ciel Bleu","michelin","Michelin 1 star","dinner",3700,"฿3,700++",true,"Dinner tasting menu at the Okura.","Dinner, Wed to Sun",["weekend"],"31 Dec and 1 Jan special menu is ฿9,500++. Whether the normal menu runs those nights is unverified.","https://restaurantsforkings.com/city/bangkok/elements-inspired-by-ciel-bleu"],
+ ["Côte by Mauro Colagreco","michelin","Michelin 2 stars","lunch",3800,"฿3,800++",true,"4-course lunch. A two-star lunch under the cap.","Lunch, Wed to Sun",["weekend"],"Festive lunch about ฿6,500 net to 3 Jan 2027 is over the cap. Whether the normal ฿3,800++ lunch returns after 3 Jan is unverified.","https://above.guide/bangkok/food-and-drink/fine-dining/cote-by-mauro-colagreco"],
  ["Khaan","other","Tatler Best 20, Koktail","dinner",3850,"฿3,850++",true,"Dinner tasting menu.","Dinner daily",["weekend","daily"],"Opening hours conflict between sources.","https://www.khaanbkk.com/"],
- ["Adhoc","other","Koktail Thailand Best","both",3900,"฿3,900++",true,"Weekend lunch and dinner at this price.","Weekend lunch, plus dinner",["weekend"],"","https://adhocbangkok.com/menu/"],
- ["I-SANG","michelin","Michelin 1 star","dinner",3980,"฿3,980++",true,"Dinner tasting menu.","Dinner, Mon to Sat",["weekend"],"","https://readmach.com/en/a/2026-12-13-five-newly-starred-bangkok-restaurants-for-a-date-from-6700-baht"],
+ ["Adhoc","other","Koktail Thailand Best","both",3900,"฿3,900++",true,"Weekend lunch and dinner at this price.","Weekend lunch, plus dinner",["weekend"],"The official menu does not print the base price, so ฿3,900++ is unverified.","https://adhocbangkok.com/menu/"],
+ ["I-SANG","michelin","Michelin 1 star","dinner",3980,"฿3,980++",true,"Dinner tasting menu.","Dinner, Mon to Sat",["weekend"],"The booking page lists an undated festive tasting menu at ฿5,500++. Whether it replaces the normal menu around New Year is unverified.","https://readmach.com/en/a/2026-12-13-five-newly-starred-bangkok-restaurants-for-a-date-from-6700-baht"],
  ["MACHRI","michelin","Michelin 1 star","dinner",3990,"฿3,990++",true,"Dinner tasting menu.","Dinner, Tue to Sat",["weekend"],"Google score is from a very small sample of reviews.","https://www.pullmanbangkokkingpower.com/restaurant-bar/machri/"],
- ["Sushi Masato","other","BK Top Tables 2026 No.12","both",4000,"฿4,000++",true,"Omakase at lunch and dinner.","Lunch and dinner, Tue to Sun",["weekend"],"","https://www.sushimasato.com/q-a"],
+ ["Sushi Masato","other","BK Top Tables 2026 No.12","both",4000,"฿4,000++",true,"Omakase at lunch and dinner.","Lunch and dinner, Tue to Sun",["weekend"],"Closed 31 Dec 2026 to 7 Jan 2027 for the New Year break, resumes 8 Jan, per its booking page.","https://www.sushimasato.com/q-a"],
  ["Aksorn","michelin","Michelin 1 star","dinner",4150,"฿4,150++",true,"Dinner set menu, daily.","Dinner daily",["weekend","daily"],"","https://starredbill.com/restaurants/aksorn/"],
  ["Juksunchae","michelin","Michelin 1 star","dinner",4190,"฿4,190++",true,"Dinner tasting menu.","Dinner, Wed to Sun",["weekend"],"","http://juksunchae.com/menu.pdf"],
  ["AVANT","michelin","Michelin 1 star","lunch",4200,"฿4,200++",true,"7-course lunch.","Lunch, Fri to Sat",["weekend"],"Current lunch price unverified.","https://supperclubme.com/product/carte-blanche/complimentary-drink-avant-thailand"],
@@ -544,7 +545,7 @@ var EXTRA = {
 "Suan Thip":["Traditional royal Thai",4.5,1230,"Suan Thip Pak Kret"],
 "Jay Fai":["Thai seafood street food",3.6,5167],
 "Saneh Jaan":["Refined royal Thai",4.4,1011],
-"Sartoria by Paulo Airaudo":["Modern Tuscan Italian",4.8,114],
+"Sartoria by Paulo Airaudo":["Modern Tuscan Italian",4.8,119],
 "Cannubi by Umberto Bombana":["Northern Italian fine dining",4.6,168],
 "The China House by Chef Fei":["Cantonese Chaoshan Chinese",4.5,224],
 "Liana":["Contemporary French tasting",4.9,41],
@@ -553,15 +554,15 @@ var EXTRA = {
 "Mia":["Modern European, Asian influences",4.8,579],
 "Bo.lan":["Traditional sustainable Thai",4.1,797],
 "Resonance":["Modern Japanese-Thai fusion",4.7,166],
-"Blue by Alain Ducasse":["Contemporary French",4.5,534],
-"Maison Dunand":["Alpine French fine dining",4.8,369],
+"Blue by Alain Ducasse":["Contemporary French",4.5,608],
+"Maison Dunand":["Alpine French fine dining",4.8,376],
 "THARN":["Thai heritage tasting",4.9,98],
 "Nahm":["Regional Thai fine dining",4.0,1191],
 "Chim by Siam Wisdom":["Rattanakosin-inspired Thai set",4.4,342],
 "Haoma":["Sustainable contemporary Indian",4.6,540],
 "Coda":["Modern Thai fine dining",4.7,401],
-"Elements Inspired by Ciel Bleu":["French technique, Japanese produce",4.7,358],
-"Côte by Mauro Colagreco":["French-Italian Riviera tasting",4.8,697],
+"Elements Inspired by Ciel Bleu":["French technique, Japanese produce",4.7,394],
+"Côte by Mauro Colagreco":["French-Italian Riviera tasting",4.8,711],
 "Khaan":["Contemporary Thai fine dining",4.7,785],
 "Adhoc":["Modern Thai farm-to-fork",4.8,141],
 "I-SANG":["Contemporary Korean, Thai produce",4.7,60],
@@ -655,7 +656,7 @@ var EXTRA = {
 "Kao.Piak.Sen":["Vietnamese Thai noodles", 4.5, 2134, "Kao.Piak.Sen Udon Thani Thailand", true],
 "Khao Soi Thai Yai":["Northern Thai", 4.5, 373, "Khao Soi Thai Yai Udon Thani Thailand", true],
 "Pad Thai Bua Dang":["Pad thai", null, null, "Pad Thai Bua Dang Udon Thani Thailand", true],
-"Peng Duck Noodles":["Duck noodles", null, null, "Peng Duck Noodles Udon Thani Thailand", true],
+"Peng Duck Noodles":["Duck noodles", 4.4, 1029, "Peng Duck Noodles Udon Thani Thailand", true],
 "VT Nam Nueng Mak Khaeng":["Vietnamese Thai", 4.4, 4652, "VT Nam Nueng Mak Khaeng Udon Thani Thailand", true],
 "Kai Yang Saeng Thai":["Grilled chicken", 4.0, 16, "Kai Yang Saeng Thai Nakhon Ratchasima (Korat) Thailand", true],
 "Laab Somphit":["Isan", 4.4, 797, "Laab Somphit Nakhon Ratchasima (Korat) Thailand", true],
@@ -667,7 +668,7 @@ var EXTRA = {
 "Krachang Khao Lak":["Seafood", 4.6, 8, "Krachang Khao Lak Phang-Nga / Khao Lak Thailand", true],
 "Roe Dang":["Southern Thai seafood", 4.3, 72, "Roe Dang Phang-Nga / Khao Lak Thailand", true],
 "Tonfon Bistro":["Southern Thai", 4.3, 9, "Tonfon Bistro Phang-Nga / Khao Lak Thailand", true],
-"Mun":["Southern Thai", null, null, "Mun Phang-Nga / Khao Lak Thailand", true]
+"Mun":["Southern Thai", 4.3, 524, "Mun Phang-Nga / Khao Lak Thailand", true]
 };
 /* Official Instagram handles, checked 28 Dec 2026. Absent: no official account. */
 var IG = {
@@ -731,7 +732,7 @@ var IG = {
 "Chiffon Cafe Hua Hin":"chiffon.cafe"
 };
 
-/* Menu links checked 28 Dec 2026: [url, label, pricesShown, note]. Dao Rung: none found. */
+/* Menu links checked 28 to 30 Dec 2026: [url, label, pricesShown, note]. */
 var MENU = {
 "Jay Fai":["https://www.fravel.sg/raan-jay-fai/","Menu site prices",true],
 "Suan Thip":["https://thailandaddict.com/en/michelin-suan-thip","Menu site prices",true],
@@ -745,7 +746,7 @@ var MENU = {
 "Mia":["https://miarestaurantbkk.com/menus/mia-taste-of-mia-menu.pdf","Official priced menu (PDF)",true,"Dinner tasting menu, priced above the weekend lunch figure on this card."],
 "Bo.lan":["https://www.bolan.co.th/food-detail.php?lang=en&cate=2","Official priced menu",true,"Dinner menu, priced above the luncheon figure on this card."],
 "Resonance":["https://www.resonancebkk.com/","Official priced menu",true],
-"Blue by Alain Ducasse":["https://www.blue-alainducasse.com/wp-content/uploads/2026/10/2026.10.20-AUTUMM-SIGNATURE-MENU.pdf","Official priced menu (PDF)",true,"Dinner signature menu, priced above the business lunch figure on this card."],
+"Blue by Alain Ducasse":["https://www.blue-alainducasse.com/wp-content/uploads/2026/10/2026.10.20-AUTUMM-SIGNATURE-MENU.pdf","Official priced menu (PDF)",true,"Official menu dated 20 Oct 2026, with the Decouverte menu at ฿4,500++."],
 "Maison Dunand":["https://above.guide/bangkok/food-and-drink/fine-dining/maison-dunand","Menu site prices",true],
 "THARN":["https://www.tharnbkk.com/","Official priced menu",true],
 "Nahm":["https://www.opentable.co.th/restaurant/profile/30251","Booking prices",true],
@@ -782,6 +783,7 @@ var MENU = {
 "Here Hai":["https://above.guide/bangkok/food-and-drink/local-favourites/here-hai","Guide prices",true],
 "BURNT Bangkok":["https://360escapes.com/best-restaurants-bangkok/","Review prices",true],
 "Somsak":["https://tabu.social/venues/somsak","Official priced menus",true],
+"Dao Rung":["https://www.daorungbkk.com/_files/ugd/0a0dc1_7c3ec753fc9e4b0f9ca8ac0567fa507a.pdf","Official menu (PDF)",true],
 "Kanori Hand Roll Bar":["https://menufans.com/place/kanori-sukhumvit-49-019b6791289773209f626f3362e53fe9","Menu site prices",true],
 "Elements Inspired by Ciel Bleu":["https://www.okurabangkok.com/offers/autumn-guestronomic-dining-journey","Official priced menu",true],
 "Côte by Mauro Colagreco":["https://www.cotebkk.com/","Official priced menu",true],
@@ -1023,6 +1025,7 @@ function parseHours(spec){
 function bangkokNow(){
   var b=new Date(Date.now()+7*3600*1000); /* Bangkok is UTC+7 year round */
   return {day:b.getUTCDay(), mins:b.getUTCHours()*60+b.getUTCMinutes(),
+    year:b.getUTCFullYear(), month:b.getUTCMonth()+1, date:b.getUTCDate(),
     label:("0"+b.getUTCHours()).slice(-2)+":"+("0"+b.getUTCMinutes()).slice(-2)};
 }
 function openState(hours,now){
@@ -1061,11 +1064,17 @@ DATA.forEach(function(r,i){ r.rank=i+1; r.id=r[0].toLowerCase().replace(/[^a-z0-
 
 function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function fmt(n){return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,",");}
+function datedClosed(r,now){
+  /* Sushi Masato: closed 31 Dec 2026 to 7 Jan 2027 inclusive, per its booking page. */
+  if(r[0]!=="Sushi Masato") return false;
+  var d=now.year*10000+now.month*100+now.date;
+  return d>=20261231 && d<=20270107;
+}
 function matches(r,q,now){
   if(activeFilter!=="shortlist" && selectedCity!=="all" && r.city!==selectedCity) return false;
   if(r[4]>maxPrice) return false;
   if(q && (r[0]+" "+r[2]+" "+r.cuisine+" "+CAT_LABEL[r[1]]+" "+(r.ig||"")+" "+r.city).toLowerCase().indexOf(q)===-1) return false;
-  if(openNowOn && (r.maybeClosed || !r.hours || !openState(r.hours,now).open)) return false;
+  if(openNowOn && (r.maybeClosed || datedClosed(r,now) || !r.hours || !openState(r.hours,now).open)) return false;
   if(nearOn && userPos && (r.dist==null || r.dist>radius)) return false;
   switch(activeFilter){
     case "all": return true;
@@ -1092,7 +1101,7 @@ function render(){
   var now = bangkokNow();
   DATA.forEach(function(r){
     r.dist = (userPos && r.lat!=null) ? haversine(userPos.lat,userPos.lng,r.lat,r.lng) : null;
-    r.state = r.hours ? openState(r.hours,now) : null;
+    r.state = datedClosed(r,now) ? {open:false, opens:null} : (r.hours ? openState(r.hours,now) : null);
   });
   var nearBtn=document.getElementById("nearBtn"), openBtn=document.getElementById("openBtn");
   nearBtn.setAttribute("aria-pressed",nearOn);
