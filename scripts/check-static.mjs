@@ -124,7 +124,7 @@ for (const needle of ["placeSearchVariants", "nominatim.openstreetmap.org/search
   "Cancel search", "Create card for", "branches found. Pick the branch",
   "Close matches, check carefully", "await delay(1100)",
   "Ginza Sushi Ichi", "4503888089", "gasearch|search",
-  "connection problem, not a missing restaurant"]) {
+  "Search could not reach"]) {
   if (!index.includes(needle)) fail(`index.html missing search recall fix: ${needle}`);
 }
 if (!existsSync("scripts/test-search.mjs")) fail("scripts/test-search.mjs missing");
@@ -145,7 +145,7 @@ else {
 }
 // 30 Dec 2026: Foursquare Open Source Places Thailand index.
 for (const needle of ["loadFsqShard", "fsqSearchResults", "Foursquare Thailand place index",
-  "places/NOTICE.txt", "fsq-index-13"]) {
+  "places/NOTICE.txt", "fsq-label-counts-14"]) {
   if (!index.includes(needle)) fail(`index.html missing Foursquare index feature: ${needle}`);
 }
 for (const file of ["places/NOTICE.txt", "places/o.json", "places/t.json", "places/s.json",

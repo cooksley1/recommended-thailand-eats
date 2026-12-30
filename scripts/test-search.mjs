@@ -128,7 +128,8 @@ const maps = sandbox.parseGoogleMapsLink(
   "Bangkok");
 check("maps place link reads name and coords",
   maps && maps.name === "Ginza Sushi Ichi BKK" && Math.abs(maps.lat - 13.744688) < 1e-9);
-check("short maps link flagged", sandbox.parseGoogleMapsLink("https://maps.app.goo.gl/abc123", "Bangkok").short === true);
+const shortLink=sandbox.parseGoogleMapsLink("https://maps.app.goo.gl/8AN68MAAdDAgT4Tz9", "Bangkok");
+check("short maps link flagged and kept", shortLink.short === true && shortLink.sourceUrl.includes("8AN68MAAdDAgT4Tz9"));
 check("non-google link rejected", sandbox.parseGoogleMapsLink("https://example.com/gasearch?q=x", "Bangkok") === null);
 
 /* Regression: live Ginza card kept generic est. 700 and stale Erawan
@@ -200,7 +201,7 @@ check("Overpass pattern catches Kazan token",/kazan/i.test(overpassQuery));
 /* Search wiring guards: retries, fallback, no empty-result caching. */
 for (const needle of ["placeSearchVariants(query,selectedCity)", "nominatim.openstreetmap.org/search",
   "Retrying...", "placeSearchCache[cacheKey]={at:Date.now(),recs:recs", "placeSearchProgress", "Cancel search", "Create card for", "overpass-api.de/api/interpreter", "await delay(1100)", "branches found. Pick the branch", "Explicit Search or Enter only", "SEARCH_SHOP_TYPES",
-  "connection problem, not a missing restaurant", "gasearch|search"]) {
+  "Search could not reach", "gasearch|search"]) {
   check(`search wiring present: ${needle}`, index.includes(needle));
 }
 
@@ -234,6 +235,38 @@ check("fsq notice present", readFileSync("places/NOTICE.txt","utf8").includes("A
 for (const needle of ["loadFsqShard","fsqSearchResults(fsqRows,query,selectedCity)","Foursquare Thailand place index","places/NOTICE.txt"]) {
   check(`fsq wiring present: ${needle}`, index.includes(needle));
 }
+
+/* Provisional label and branch counts, 30 Dec 2026: live Sushiro, MK
+   and After You searches showed no clear provisional Foursquare label,
+   and MK heading said 61 branches while only 24 rows were shown. */
+for (const [query,key] of [["Sushiro Bangkok","s"],["MK Restaurant Bangkok","m"],["After You Bangkok","a"]]) {
+  const fsq=sandbox.fsqSearchResults(fsqRows(key),query,"Bangkok");
+  const rankedFsq=sandbox.rankPlaceResults(fsq,query,"Bangkok");
+  check(`fsq provisional label visible: ${query}`,
+    rankedFsq.length>0 && rankedFsq.every(r=>!/Foursquare/.test(r._searchSource||"") ||
+      /^(Provisional Foursquare result|Foursquare open places), refreshed \d{4}-\d{2}/.test(sandbox.searchSourceLabel(r,true))) &&
+    rankedFsq.some(r=>/Provisional Foursquare result, refreshed \d{4}-\d{2}/.test(sandbox.searchSourceLabel(r,true))));
+  check(`fsq source label collapsed: ${query}`,
+    rankedFsq.every(r=>(sandbox.searchSourceLabel(r,false).match(/Foursquare/g)||[]).length<=1));
+  check(`branch counts shown and total: ${query}`,
+    rankedFsq.length<=24 && rankedFsq[0]._shownStrong<=24 &&
+    rankedFsq[0]._totalStrong>=rankedFsq[0]._shownStrong &&
+    rankedFsq.every(r=>r._branchShownCount<=r._branchCount));
+}
+const mkRanked=sandbox.rankPlaceResults(
+  sandbox.fsqSearchResults(fsqRows("m"),"MK Restaurant Bangkok","Bangkok"),
+  "MK Restaurant Bangkok","Bangkok");
+check("MK total exceeds shown rows honestly", mkRanked[0]._totalStrong>mkRanked[0]._shownStrong);
+for (const needle of ["Provisional Foursquare results", "showing \"+shownInGroup+\" of",
+  "strong matches found, showing", "searchHelpModal", "searchHelpBtn",
+  "handleShortGoogleLink", "Open it", "No exact match. Create the card",
+  "places/\"+key+\".json?v=", "if(!failures.length){"]) {
+  check(`label/count/help wiring: ${needle}`, index.includes(needle));
+}
+check("long search hint moved to help popup",
+  index.includes("Tap ? for sources and short-link help") &&
+  index.includes("How place search works") &&
+  index.includes('<span class="hint" id="placeSearchHint">Name and area, or paste a Google link.'));
 
 if (failures) process.exit(1);
 console.log("search tests: Toritaro seed and close-match separation, Kazan branches, broad Thai/Japanese/English sample, Ginza variants, dedupe, gasearch link, Foursquare index and enrichment pass");

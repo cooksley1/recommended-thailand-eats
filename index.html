@@ -397,12 +397,14 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
     <h2 id="addPlaceTitle">Add your recommendation</h2>
     <p>Search for the place, pick the match, then tell people why they should go. It stays in <strong>My places</strong> on this device unless you share it.</p>
     <div class="field">
-      <label for="placeSearch">Search restaurants in Thailand</label>
+      <label for="placeSearch">Search restaurants in Thailand
+        <button type="button" class="help-btn" id="searchHelpBtn" aria-label="How place search works">?</button>
+      </label>
       <div class="search-row">
         <input id="placeSearch" type="search" autocomplete="off" placeholder="Restaurant name and area" aria-describedby="placeSearchHint">
         <button type="button" class="primary-btn" id="placeSearchBtn">Search</button>
       </div>
-      <span class="hint" id="placeSearchHint">Search checks the checked list, checked branches and a free Foursquare Thailand place index stored with this page first, then Photon, Nominatim and Overpass in OpenStreetMap. The index is the February 2025 Foursquare Open Source Places release, filtered to dining near the listed cities, so a newer place may not be in it yet and each result shows when its record was refreshed. It tries split, joined and transliteration spellings and groups branches, so branch searches can take a little while. BKK is read as Bangkok. A Google Maps or gasearch link pasted here is read as a link. A cid-only Google link keeps the link and asks for the name, because it contains no readable name or address. Picking a match creates your card straight away and fills every detail it can find from OpenStreetMap, same-name branches, the venue, Wikidata and Wikimedia Commons, then clearly labelled estimates from the name. No Google API key or account is needed. No Google data is scraped. If no exact match is in open data, create the card from your search or add it manually below.</span>
+      <span class="hint" id="placeSearchHint">Name and area, or paste a Google link. Tap ? for sources and short-link help.</span>
     </div>
     <p class="form-note" id="placeSearchStatus" role="status"></p>
     <div id="placeSearchProgress" class="search-progress" hidden>
@@ -415,7 +417,7 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
     <div class="result-list" id="placeResults" aria-live="polite"></div>
     <div class="enrich-progress" id="enrichProgress" hidden>
       <h3 id="enrichTitle">Building your card</h3>
-      <p class="form-note" id="enrichNote">This can take a little while. We check several open sources for the official site, menu, photo, hours and typical spend, rather than leaving the card nearly empty. Tap Save now to keep what we have, or Cancel to stop. Slower stages are listed below so you can see what is still being checked.</p>
+      <p class="form-note" id="enrichNote">Checking open sources. Save now keeps what we have.</p>
       <div class="enrich-bar" role="progressbar" id="enrichBar" aria-label="Card details search progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="enrich-bar-fill" id="enrichBarFill"></div></div>
       <p class="form-note" id="enrichElapsed" role="status"></p>
       <div class="enrich-actions">
@@ -528,7 +530,7 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
         <div class="field">
           <label for="placeImport">Paste a Google Maps link, share link or share code</label>
           <textarea id="placeImport" placeholder="Paste the full Google or share link, or code, here"></textarea>
-          <span class="hint">Paste a full Google Maps or Google search place link, including a gasearch link. The name is read on this device, the form is filled, and OpenStreetMap search runs so you can pick the match. A cid-only link has no readable name, so the link is kept and you type the name. Short maps.app.goo.gl links cannot be read by this page. A Recommended Thailand Eats share link imports straight into Shared recommendations.</span>
+          <span class="hint">Full Google link, share link or code. Tap ? above for short-link help.</span>
         </div>
       </div>
       <div class="modal-actions">
@@ -537,6 +539,22 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
       </div>
     </details>
     <p class="form-note">Your recommendation is not published to a public feed and there is no account or moderation queue. Anyone you send the share link or code to can read and import it, then share it onward. Check the place, price and hours before going.</p>
+  </div>
+</div>
+
+<div class="modal-back" id="searchHelpModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="searchHelpTitle">
+    <button type="button" class="close-x" id="searchHelpClose" aria-label="Close search help">✕</button>
+    <h2 id="searchHelpTitle">How place search works</h2>
+    <p>Search checks the checked list, checked branches and a free Foursquare Thailand place index stored with this page first, then Photon, Nominatim and Overpass in OpenStreetMap. Foursquare results appear provisionally while OpenStreetMap checks run, and each shows its record refresh month.</p>
+    <p>The index is the February 2025 Foursquare Open Source Places release, filtered to dining near the listed cities. A newer place may not be in it yet. Search tries split, joined and transliteration spellings and groups branches, so branch searches can take a little while. BKK is read as Bangkok.</p>
+    <h3>Google links</h3>
+    <p>A full Google Maps or gasearch link pasted in search is read on this device for its name and coordinates. A cid-only link contains only a place ID, so the link is kept and you type the name.</p>
+    <p>A short maps.app.goo.gl link hides its destination. This page tries to follow it, but browsers block reading Google's redirect target from another site (CORS), and Google data is not scraped. If that fails, open the short link, copy the full browser link, and paste that here. Or type the restaurant name and search. The short link is kept on your card either way.</p>
+    <h3>No exact match</h3>
+    <p>No exact match means the checked list, Foursquare index and OpenStreetMap did not return a strong name match. It does not prove the restaurant does not exist. Try the name plus suburb or venue, paste a full Google link, create the card from your search, or add it manually.</p>
+    <p>Picking a match creates your card straight away and fills details from OpenStreetMap, same-name branches, the venue, Wikidata and Wikimedia Commons, then clearly labelled estimates from the name. No Google API key or account is needed.</p>
+    <button type="button" class="got-it" id="searchHelpGotIt">Got it</button>
   </div>
 </div>
 
@@ -3542,7 +3560,7 @@ function fsqRowToRec(row){
   if(!validCoord(lat,lng)) return null;
   var address=[row[3],row[4]].filter(Boolean).join(", ");
   var refreshed=String(row[9]||"");
-  return attachSearchMeta(normalizeRec({
+  var rec=attachSearchMeta(normalizeRec({
     name:row[0],city:nearestListedCity(lat,lng),cuisine:fsqCuisine(row[8]),
     address:address,lat:lat,lng:lng,phone:row[5]||"",
     website:typeof safeUrl==="function"?safeUrl(row[6]||""):(row[6]||""),
@@ -3553,6 +3571,8 @@ function fsqRowToRec(row){
       "; check address and hours before going"
   },"mine"),"Foursquare open places"+(refreshed?", refreshed "+refreshed:""),
     [row[0]],row[4]||row[3]||"");
+  rec._fsqRefreshed=refreshed;
+  return rec;
 }
 function fsqSearchResults(rows,query,city){
   var centre=city && city!=="all"?CITY_CENTRES[city]:null;
@@ -3572,18 +3592,37 @@ function fsqSearchResults(rows,query,city){
     var score=searchNameScore(query,row[0],[row[0]]);
     if(score<0.72) return;
     var rec=fsqRowToRec(row);
-    if(rec){ rec._fsqScore=score; out.push(rec); }
+    if(rec){
+      rec._fsqScore=score;
+      rec._fsqDistance=centre?haversine(Number(row[1]),Number(row[2]),centre[0],centre[1]):0;
+      out.push(rec);
+    }
   });
-  return out.sort(function(a,b){ return b._fsqScore-a._fsqScore; }).slice(0,60);
+  return out.sort(function(a,b){
+    if(b._fsqScore!==a._fsqScore) return b._fsqScore-a._fsqScore;
+    if(a._fsqDistance!==b._fsqDistance) return a._fsqDistance-b._fsqDistance;
+    return String(b._fsqRefreshed||"").localeCompare(String(a._fsqRefreshed||""));
+  }).slice(0,60);
 }
 var fsqShardCache={};
 function loadFsqShard(key,signal){
   if(!fsqShardCache[key]){
-    fsqShardCache[key]=fetch("places/"+key+".json",{signal:signal})
-      .then(function(response){
-        if(!response.ok) throw new Error("place index "+response.status);
-        return response.json();
-      }).catch(function(error){ delete fsqShardCache[key]; throw error; });
+    var url="places/"+key+".json?v="+encodeURIComponent(FSQ_INDEX_RELEASE);
+    var attempt=function(left){
+      return fetch(url,{signal:signal,cache:"no-cache"})
+        .then(function(response){
+          if(!response.ok) throw new Error("place index "+response.status);
+          return response.json();
+        }).catch(function(error){
+          if(left>0 && !(signal&&signal.aborted)){
+            return new Promise(function(resolve){ setTimeout(resolve,450); })
+              .then(function(){ return attempt(left-1); });
+          }
+          throw error;
+        });
+    };
+    fsqShardCache[key]=attempt(1)
+      .catch(function(error){ delete fsqShardCache[key]; throw error; });
   }
   return fsqShardCache[key];
 }
@@ -3604,6 +3643,26 @@ function guideSearchResults(query,city){
     },"mine"),"Checked list",[row.mapsQ],row.city);
   });
 }
+function searchSourceLabel(rec,searching){
+  var parts=String(rec&&rec._searchSource||"").split(" + ").filter(Boolean);
+  var refreshed=String(rec&&rec._fsqRefreshed||"");
+  var labels=[];
+  parts.forEach(function(part){
+    var m=part.match(/Foursquare[^,]*, refreshed (\d{4}-\d{2})/);
+    if(m && m[1]>refreshed) refreshed=m[1];
+  });
+  parts.forEach(function(part){
+    var label=part;
+    if(/^Foursquare/.test(part)){
+      label=(searching?"Provisional Foursquare result":"Foursquare open places")+
+        (refreshed?", refreshed "+refreshed:"");
+    }else if(/OpenStreetMap/.test(part)){
+      label="OpenStreetMap";
+    }
+    if(labels.indexOf(label)<0) labels.push(label);
+  });
+  return labels.join(" + ");
+}
 function mergeSearchRec(base,extra){
   var out={}, key;
   for(key in base) out[key]=base[key];
@@ -3613,11 +3672,13 @@ function mergeSearchRec(base,extra){
    .forEach(function(k){ if(!out[k] && extra[k]) out[k]=extra[k]; });
   if(extra.priceEstimated && out.price===extra.price) out.priceEstimated=true;
   var merged=normalizeRec(out,"mine");
-  var sources=[base._searchSource,extra._searchSource].filter(Boolean);
   var aliases=(base._aliases||[]).concat(extra._aliases||[],[extra.name]);
-  return attachSearchMeta(merged,
-    sources.filter(function(s,i){ return sources.indexOf(s)===i; }).join(" + "),
+  var rec=attachSearchMeta(merged,
+    [base._searchSource,extra._searchSource].filter(Boolean).join(" + "),
     aliases,base._branchLabel||extra._branchLabel||"");
+  rec._fsqRefreshed=[base._fsqRefreshed||"",extra._fsqRefreshed||""].sort().pop()||"";
+  rec._searchSource=searchSourceLabel(rec,false);
+  return rec;
 }
 function sameSearchPlace(a,b){
   if(a.osmType && a.osmId && a.osmType===b.osmType && String(a.osmId)===String(b.osmId)) return true;
@@ -3625,8 +3686,17 @@ function sameSearchPlace(a,b){
   var dist=validCoord(a.lat,a.lng)&&validCoord(b.lat,b.lng)?haversine(a.lat,a.lng,b.lat,b.lng):null;
   if(nameSim>=1.28 && dist!==null && dist<=300) return true;
   var aAddr=dupNorm(a.address), bAddr=dupNorm(b.address);
-  return nameSim>=1.28 && aAddr && bAddr && (aAddr===bAddr ||
-    (aAddr.indexOf(bAddr)>-1 || bAddr.indexOf(aAddr)>-1));
+  if(nameSim>=1.28 && aAddr && bAddr && (aAddr===bAddr ||
+    (aAddr.indexOf(bAddr)>-1 || bAddr.indexOf(aAddr)>-1))) return true;
+  if(nameSim<1.28 || dist===null || dist>1500) return false;
+  var stop={bangkok:1,thailand:1,road:1,soi:1,district:1,floor:1,fl:1,
+    center:1,centre:1,central:1,plaza:1,mall:1,pathum:1,wan:1};
+  var bToks={};
+  dupTokens(b.address).forEach(function(t){ if(t.length>2 && !stop[t]) bToks[t]=1; });
+  var shared=dupTokens(a.address).filter(function(t){
+    return t.length>2 && !stop[t] && bToks[t];
+  });
+  return shared.length>=2;
 }
 function mergePlaceResults(recs){
   var out=[];
@@ -3671,7 +3741,8 @@ function rankPlaceResults(recs,query,city){
     rec._branchCount=groupCounts[rec._branchGroup]||1;
     rec._groupScore=groupBest[rec._branchGroup]||rec._searchScore;
   });
-  return merged.filter(function(rec){ return rec._nameScore>=0.72; })
+  var totalStrong=merged.filter(function(rec){ return rec._nameScore>=1.28; }).length;
+  var shown=merged.filter(function(rec){ return rec._nameScore>=0.72; })
     .sort(function(a,b){
       var aStrong=a._nameScore>=1.28, bStrong=b._nameScore>=1.28;
       if(aStrong!==bStrong) return aStrong?-1:1;
@@ -3681,6 +3752,18 @@ function rankPlaceResults(recs,query,city){
         return (a._distance==null?1e12:a._distance)-(b._distance==null?1e12:b._distance);
       return b._searchScore-a._searchScore;
     }).slice(0,24);
+  var shownStrong=shown.filter(function(rec){ return rec._nameScore>=1.28; }).length;
+  var shownByGroup={};
+  shown.forEach(function(rec){
+    if(rec._nameScore>=1.28)
+      shownByGroup[rec._branchGroup]=(shownByGroup[rec._branchGroup]||0)+1;
+  });
+  shown.forEach(function(rec){
+    rec._totalStrong=totalStrong;
+    rec._shownStrong=shownStrong;
+    rec._branchShownCount=shownByGroup[rec._branchGroup]||1;
+  });
+  return shown;
 }
 /* place-search:end */
 var enrichUi=null;
@@ -3762,31 +3845,45 @@ function renderPlaceResults(recs,opts){
   if(!opts.searching){
     if(!recs.length){
       document.getElementById("placeSearchStatus").textContent=opts.failures&&opts.failures.length?
-        "Place search could not reach "+opts.failures.join(", ")+". It may be a connection problem, not a missing restaurant. Try again, create the card from your search, paste a Google Maps or Google search link below, or add it manually.":
-        "No exact match found in the Foursquare index or OpenStreetMap after checking name variants and branches. Create the card from your search, try the name plus suburb or venue, paste a Google Maps or Google search link below, or add it manually.";
+        "Search could not reach "+opts.failures.join(", ")+". Try again, or tap ? for other options.":
+        "No exact match. Create the card, try name plus area, or tap ? for help.";
     }else if(!strong.length){
       document.getElementById("placeSearchStatus").textContent=
-        "No exact match found. The close matches below may be a different place, so check carefully. You can also create the card from your search.";
+        "No exact match. Check close matches carefully, or create the card.";
     }else{
-      var branchText=strong.length>1?" "+strong.length+" branches or strong matches are grouped below.":"";
+      var totalStrong=recs.length&&recs[0]._totalStrong?recs[0]._totalStrong:strong.length;
+      var countText=totalStrong>strong.length?
+        totalStrong+" strong matches found, showing "+strong.length+
+          ". Add an area or venue to narrow the branch list.":
+        strong.length+" strong match"+(strong.length===1?"":"es")+" found."+
+          (strong.length>1?" Branches or strong matches are grouped below.":"");
       document.getElementById("placeSearchStatus").textContent=
-        strong.length+" strong match"+(strong.length===1?"":"es")+" found."+branchText+
-        " Pick the branch and its card is created straight away."+
+        countText+" Pick the branch and its card is created straight away."+
         (opts.failures&&opts.failures.length?" One source did not answer: "+opts.failures.join(", ")+".":"");
     }
   }
   var html="", lastGroup="", closeHeadingShown=false;
+  if(opts.searching && recs.some(function(r){ return /Foursquare/.test(r._searchSource||""); })){
+    html+='<div class="result-heading">Provisional Foursquare results. '+
+      "OpenStreetMap checks are still running, so branches and details may change. "+
+      "Each Foursquare result shows its record refresh month.</div>";
+  }
   recs.forEach(function(rec,i){
     if(rec._nameScore>=1.28 && rec._branchCount>1 && rec._branchGroup!==lastGroup){
-      html+='<div class="result-heading">'+esc(rec.name)+": "+rec._branchCount+
-        " branches found. Pick the branch.</div>";
+      var shownInGroup=rec._branchShownCount||rec._branchCount;
+      html+='<div class="result-heading">'+esc(rec.name)+": "+
+        (shownInGroup<rec._branchCount?
+          "showing "+shownInGroup+" of "+rec._branchCount+" branches found. "+
+          "Pick the branch, or add an area or venue to narrow it.":
+          rec._branchCount+" branches found. Pick the branch.")+"</div>";
       lastGroup=rec._branchGroup;
     }
     if(rec._nameScore<1.28 && !closeHeadingShown){
       html+='<div class="result-heading">Close matches, check carefully</div>';
       closeHeadingShown=true;
     }
-    var meta=[rec._matchLabel,rec._branchLabel,rec.address,rec.city,rec._searchSource]
+    var meta=[rec._matchLabel,searchSourceLabel(rec,opts.searching),
+      rec._branchLabel,rec.address,rec.city]
       .filter(Boolean).join(" · ");
     html+='<button type="button" class="result-btn" data-place-result="'+i+'" aria-label="Add '+
       esc(rec.name)+' to My places"><strong>'+esc(rec.name)+"</strong><span>"+
@@ -3795,7 +3892,7 @@ function renderPlaceResults(recs,opts){
   if(opts.query && !strong.length && !opts.searching){
     html+='<button type="button" class="result-btn create-result" data-create-search="1">'+
       "<strong>Create card for "+esc(searchBaseName(opts.query,selectedCity).base)+"</strong>"+
-      "<span>No exact open-data match. Fill the card from your search and check the address before saving.</span></button>";
+      "<span>Check the address before saving.</span></button>";
   }
   box.innerHTML=html;
   var createBtn=box.querySelector("[data-create-search]");
@@ -4073,7 +4170,7 @@ async function searchPlaces(){
     if(!isCurrent()) return;
     progress("Grouping branches and ranking exact matches before close matches...",96);
     var recs=ranked();
-    if(recs.some(function(r){ return r._nameScore>=1.28; }) || !failures.length){
+    if(!failures.length){
       placeSearchCache[cacheKey]={at:Date.now(),recs:recs,failures:failures.slice()};
     }
     hideSearchProgress();
@@ -4130,7 +4227,9 @@ function googlePlaceName(rawName){
 function parseGoogleMapsLink(text,fallbackCity){
   var raw=String(text||"").trim();
   if(!/(google\.[^/]+\/(maps|gasearch|search)|maps\.google\.|goo\.gl\/maps|maps\.app\.goo\.gl)/i.test(raw)) return null;
-  if(/maps\.app\.goo\.gl|goo\.gl\/maps/i.test(raw)) return {short:true};
+  if(/maps\.app\.goo\.gl|goo\.gl\/maps/i.test(raw))
+    return {short:true,sourceUrl:raw,
+      city:(fallbackCity&&fallbackCity!=="all"?fallbackCity:"Bangkok")};
   var name="", lat=null, lng=null;
   try{
     var u=new URL(raw);
@@ -4165,6 +4264,39 @@ function parseGoogleMapsLink(text,fallbackCity){
   }catch(e){ return null; }
 }
 /* google-link:end */
+function handleShortGoogleLink(google){
+  /* A short maps.app.goo.gl link hides its destination. Browsers block
+     reading Google's redirect target from this site (CORS), and an
+     opaque no-cors response hides the final URL by design, so this
+     lawful fetch attempt only succeeds if Google ever allows it.
+     Google content is never scraped. Fallback: keep the short link on
+     the card, offer to open it, and ask for the full link or the name. */
+  selectedSearchPlace={name:"",city:google.city,sourceUrl:google.sourceUrl,
+    enrichmentNote:"Google Maps short link supplied by the user; destination could not be read in the browser because Google blocks cross-origin redirect reading, so name and details were entered or searched by the user"};
+  document.getElementById("placeCity").value=google.city;
+  setFormError("");
+  var status=document.getElementById("placeSearchStatus");
+  status.textContent="Opening that short Google link to read its destination...";
+  var finish=function(){
+    status.innerHTML="That short Google link hides its destination from this page. "+
+      '<a href="'+esc(google.sourceUrl)+'" target="_blank" rel="noopener">Open it</a>'+
+      ", copy the full browser link, then paste that here. Or type the restaurant name above and search. The short link is kept for your card.";
+    document.getElementById("placeSearch").value="";
+    document.getElementById("placeName").value="";
+    document.getElementById("placeSearch").focus();
+  };
+  if(typeof fetch!=="function"){ finish(); return; }
+  fetch(google.sourceUrl,{redirect:"follow",mode:"cors",credentials:"omit"})
+    .then(function(response){
+      var finalUrl=response&&response.url?response.url:"";
+      var parsed=finalUrl&&finalUrl!==google.sourceUrl?
+        parseGoogleMapsLink(finalUrl,selectedCity):null;
+      if(parsed && !parsed.short && !parsed.cidOnly){
+        document.getElementById("placeImport").value=finalUrl;
+        usePlaceImport(finalUrl);
+      }else finish();
+    }).catch(finish);
+}
 function usePlaceImport(text){
   var shared=decodeShare(text);
   if(shared){
@@ -4174,7 +4306,7 @@ function usePlaceImport(text){
   }
   var google=parseGoogleMapsLink(text,selectedCity);
   if(google && google.short){
-    setFormError("That is a short Google Maps link. Open it, copy the full browser link, then paste that here.");
+    handleShortGoogleLink(google);
     return;
   }
   if(google && google.cidOnly){
@@ -4211,6 +4343,20 @@ function usePlaceImport(text){
 }
 document.getElementById("placeImportBtn").addEventListener("click",function(){
   usePlaceImport(document.getElementById("placeImport").value.trim());
+});
+var searchHelpModal=document.getElementById("searchHelpModal");
+function closeSearchHelp(){
+  searchHelpModal.hidden=true;
+  document.getElementById("searchHelpBtn").focus({preventScroll:true});
+}
+document.getElementById("searchHelpBtn").addEventListener("click",function(){
+  searchHelpModal.hidden=false;
+  document.getElementById("searchHelpClose").focus({preventScroll:true});
+});
+document.getElementById("searchHelpClose").addEventListener("click",closeSearchHelp);
+document.getElementById("searchHelpGotIt").addEventListener("click",closeSearchHelp);
+searchHelpModal.addEventListener("click",function(e){
+  if(e.target===searchHelpModal) closeSearchHelp();
 });
 
 document.getElementById("placeForm").addEventListener("submit",function(e){
@@ -4444,7 +4590,7 @@ refreshInstallButton();
 /* Theme: system by default, visible toggle cycles System, Light,
    Dark and persists the choice on this device only. */
 var THEME_KEY="thailandEating.theme.v1";
-var APP_VERSION="2026-12-30-fsq-index-13";
+var APP_VERSION="2026-12-30-fsq-label-counts-14";
 function storedTheme(){
   var value=storageGet(THEME_KEY,"system");
   return ["system","light","dark"].indexOf(value)>-1?value:"system";
@@ -4515,7 +4661,7 @@ function restoreUiStateAfterUpdate(){
   }catch(e){ return false; }
 }
 function updateReloadIsSafe(){
-  var modalIds=["addPlaceModal","shareModal","removeModal","installModal","logicModal","duplicateModal","mapModal"];
+  var modalIds=["addPlaceModal","shareModal","removeModal","installModal","logicModal","duplicateModal","mapModal","searchHelpModal"];
   for(var i=0;i<modalIds.length;i++){
     var el=document.getElementById(modalIds[i]);
     if(el && !el.hidden) return false;
@@ -4613,7 +4759,8 @@ function handleInitialHash(){
 }
 document.addEventListener("keydown",function(e){
   if(e.key!=="Escape") return;
-  if(!document.getElementById("duplicateModal").hidden) closeDuplicatePrompt(true);
+  if(!searchHelpModal.hidden) closeSearchHelp();
+  else if(!document.getElementById("duplicateModal").hidden) closeDuplicatePrompt(true);
   else if(!removeModal.hidden) closeRemoveModal();
   else if(!addPlaceModal.hidden) closeModal(addPlaceModal);
   else if(!shareModal.hidden) closeModal(shareModal);
