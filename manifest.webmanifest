@@ -4,7 +4,7 @@
     "food",
     "travel"
   ],
-  "description": "Restaurants across Thailand with lunch or dinner under 5,000 baht per person, plus your own saved recommendations.",
+  "description": "Recommended Thailand Eats: restaurants across Thailand with lunch or dinner under 5,000 baht per person, plus your own saved recommendations.",
   "display": "standalone",
   "icons": [
     {
@@ -22,10 +22,10 @@
   ],
   "id": "./",
   "lang": "en-AU",
-  "name": "Thailand Eating Under ฿5,000",
+  "name": "Recommended Thailand Eats",
   "orientation": "portrait",
   "scope": "./",
-  "short_name": "Thai Eating",
+  "short_name": "Thailand Eats",
   "shortcuts": [
     {
       "icons": [

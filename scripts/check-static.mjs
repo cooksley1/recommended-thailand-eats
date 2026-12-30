@@ -46,7 +46,7 @@ if (/\.count(-line)?\{[^}]*text-overflow:ellipsis/.test(index)) fail("count line
 if (!index.includes("<span>฿1k</span>")) fail("price tick labels not shortened");
 // 30 Dec 2026: user recommendations, sharing, PWA and Logo 3.
 for (const needle of [
-  "Thailand Eating Under ฿5,000", "icon.svg", "manifest.webmanifest",
+  "Recommended Thailand Eats", "Thailand Eating Under ฿5,000", "icon.svg", "manifest.webmanifest",
   "Add your place", "My places", "Shared recommendations",
   "Tell people why they should go here", "Save to home screen",
   "photon.komoot.io", "TE1.", "serviceWorker"

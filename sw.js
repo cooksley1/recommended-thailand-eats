@@ -5,7 +5,7 @@
    are stale-while-revalidate. Cross-origin search, fonts, photos and
    map requests are left alone, so no user recommendation or search
    query is cached here. */
-const VERSION = "2026-12-30-user-places-1";
+const VERSION = "2026-12-30-user-places-2";
 const CACHE = "thailand-eating-" + VERSION;
 const SHELL = [
   "./",
@@ -60,7 +60,7 @@ self.addEventListener("fetch", (event) => {
           const cache = await caches.open(CACHE);
           return (await cache.match("./index.html")) ||
             (await cache.match("./")) ||
-            new Response("Thailand Eating is offline and has not been saved on this device yet. Reconnect once, then it will open offline.", {
+            new Response("Recommended Thailand Eats is offline and has not been saved on this device yet. Reconnect once, then it will open offline.", {
               status: 503,
               headers: { "Content-Type": "text/plain; charset=utf-8" }
             });

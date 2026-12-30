@@ -1,4 +1,6 @@
-# Thailand Eating Under ฿5,000
+# Recommended Thailand Eats
+
+Thailand Eating Under ฿5,000.
 
 159 restaurants across Thailand with lunch or dinner under 5,000 baht per person, food only, with a city selector, a stepped maximum price slider (฿500, ฿1,000, ฿2,000, ฿4,000, ฿4,000+) and an expandable Filters menu in the same row. Bangkok checked 28 December 2026, other cities 29 December 2026, daily check 30 December 2026.
 

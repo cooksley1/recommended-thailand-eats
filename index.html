@@ -10,9 +10,9 @@
 <meta name="theme-color" content="#1f4a3c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Thai Eating">
+<meta name="apple-mobile-web-app-title" content="Recommended Thailand Eats">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Thailand Eating Under ฿5,000</title>
+<title>Recommended Thailand Eats</title>
 <meta name="description" content="Restaurants across Thailand with lunch or dinner under 5,000 baht per person, by city, from Michelin and local guides.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -259,8 +259,8 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
   <header class="app-head">
     <img class="app-logo" src="icon.svg" alt="" width="46" height="46">
     <div class="app-head-text">
-      <h1>Thailand Eating Under ฿5,000</h1>
-      <p>Checked places across Thailand, plus your own recommendations.</p>
+      <h1>Recommended Thailand Eats</h1>
+      <p>Thailand Eating Under ฿5,000, plus your own recommendations.</p>
     </div>
   </header>
 
@@ -446,7 +446,7 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
         <div class="field">
           <label for="placeImport">Paste a Google Maps link, share link or share code</label>
           <textarea id="placeImport" placeholder="Paste the full link or code here"></textarea>
-          <span class="hint">For Google Maps, open the place first and copy the full browser link. Short maps.app.goo.gl links cannot be read by this page. A Thailand Eating share link imports straight into Shared recommendations.</span>
+          <span class="hint">For Google Maps, open the place first and copy the full browser link. Short maps.app.goo.gl links cannot be read by this page. A Recommended Thailand Eats share link imports straight into Shared recommendations.</span>
         </div>
       </div>
       <div class="modal-actions">
@@ -2462,10 +2462,10 @@ window.addEventListener("beforeinstallprompt",function(e){
 window.addEventListener("appinstalled",function(){
   deferredInstallPrompt=null;
   refreshInstallButton();
-  showBanner("Thailand Eating is saved to your home screen.");
+  showBanner("Recommended Thailand Eats is saved to your home screen.");
 });
 function installInstructionsHtml(){
-  if(isStandalone()) return "<p>Thailand Eating is already open as a home-screen app.</p>";
+  if(isStandalone()) return "<p>Recommended Thailand Eats is already open as a home-screen app.</p>";
   if(isIos()){
     return "<p>iPhone and iPad do not show an install prompt. Use Safari:</p>"+
       '<ol class="install-steps"><li>Tap <strong>Share</strong>.</li>'+
@@ -2518,7 +2518,7 @@ if("serviceWorker" in navigator && location.protocol!=="file:"){
         if(!worker) return;
         worker.addEventListener("statechange",function(){
           if(worker.state==="installed" && navigator.serviceWorker.controller){
-            showBanner("A Thailand Eating update is ready.","Reload",function(){
+            showBanner("A Recommended Thailand Eats update is ready.","Reload",function(){
               refreshingForUpdate=true;
               worker.postMessage({type:"SKIP_WAITING"});
               setTimeout(function(){ window.location.reload(); },800);
