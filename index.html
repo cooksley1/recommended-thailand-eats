@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<link rel="icon" href="data:,">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f4a3c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Thai Eating">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Thailand Eating Under ฿5,000</title>
 <meta name="description" content="Restaurants across Thailand with lunch or dinner under 5,000 baht per person, by city, from Michelin and local guides.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -198,10 +205,64 @@ footer p{margin:0 0 6px}
 .map-fallback .mf-name{flex:1 1 auto;min-width:0;font-weight:700;font-size:14px;overflow-wrap:anywhere}
 .map-fallback .mf-meta{flex:0 0 auto;font-size:12.5px;color:var(--muted);white-space:nowrap}
 @media(max-width:480px){.wrap{padding:0 12px 40px}.price{font-size:15px}.card h3{font-size:16px}.rank{width:26px;height:26px;font-size:13px}.map-sheet{padding:8px 10px;padding-bottom:max(8px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}.map-head h2{font-size:17px}}
+
+.app-head{display:flex;align-items:center;gap:10px;padding:14px 0 10px;min-width:0}
+.app-logo{width:46px;height:46px;flex:0 0 auto;border-radius:12px;box-shadow:var(--shadow)}
+.app-head-text{min-width:0;flex:1 1 auto}
+.app-head h1{font-family:Fraunces,Georgia,serif;font-size:23px;line-height:1.05;margin:0;overflow-wrap:anywhere}
+.app-head p{margin:3px 0 0;font-size:12.5px;color:var(--muted);line-height:1.25}
+@media(max-width:480px){.app-head{padding:10px 0 8px;gap:9px}.app-logo{width:42px;height:42px;border-radius:11px}.app-head h1{font-size:21px}.app-head p{font-size:12px}}
+.add-btn,.install-btn{flex:0 0 auto;border-radius:999px;font-weight:800;font-size:12px;line-height:1.2;cursor:pointer;min-height:32px;padding:5px 9px;white-space:nowrap}
+.add-btn{border:1px solid var(--green);background:var(--green);color:#fff}
+.install-btn{border:1px solid var(--gold);background:var(--gold-soft);color:var(--gold)}
+.install-btn[hidden],.add-btn[hidden]{display:none}
+.status-banner{margin:8px 0 0;border:1px solid var(--line);background:var(--green-soft);color:var(--ink);border-radius:10px;padding:9px 11px;font-size:13px}
+.status-banner[hidden]{display:none}
+.status-banner button{margin-left:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:4px 9px;font-weight:800;cursor:pointer;min-height:30px}
+.card.mine .rank{background:var(--green);color:#fff}
+.card.shared .rank{background:var(--gold-soft);color:var(--gold)}
+.pill.mine{background:var(--green-soft);color:var(--green)}
+.pill.shared{background:var(--gold-soft);color:var(--gold)}
+.why-go{border-left:4px solid var(--green);background:var(--green-soft);border-radius:8px;padding:8px 10px}
+.form-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:10px}
+@media(min-width:560px){.form-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:13px;font-weight:800}
+.field .hint{font-size:12px;color:var(--muted);font-weight:400}
+.field input,.field select,.field textarea{width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:9px 10px;font:inherit;font-size:16px}
+.field textarea{min-height:92px;resize:vertical}
+.search-row{display:flex;gap:6px;min-width:0}
+.search-row input{flex:1 1 auto;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:9px 10px;font-size:16px}
+.primary-btn,.secondary-btn{border-radius:999px;font-weight:800;cursor:pointer;min-height:42px;padding:9px 14px}
+.primary-btn{border:0;background:var(--red);color:#fff}
+@media (prefers-color-scheme:dark){.primary-btn{background:#c92f36}}
+.secondary-btn{border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.result-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.result-btn{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 11px;cursor:pointer;min-height:48px}
+.result-btn strong{display:block;overflow-wrap:anywhere}
+.result-btn span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+.result-btn[aria-pressed="true"]{border-color:var(--green);box-shadow:inset 0 0 0 2px var(--green)}
+.form-note{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+.form-error{font-size:13px;color:var(--red);background:var(--red-soft);border-radius:8px;padding:8px 10px;margin-top:8px}
+.form-error[hidden]{display:none}
+.modal-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.modal-actions .primary-btn{flex:1 1 180px}
+.share-code{width:100%;min-height:76px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--ink);padding:9px;font-size:12px;overflow-wrap:anywhere}
+details.import-box{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
+.install-steps{margin:8px 0;padding-left:22px}
+.install-steps li{margin:6px 0}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <header class="app-head">
+    <img class="app-logo" src="icon.svg" alt="" width="46" height="46">
+    <div class="app-head-text">
+      <h1>Thailand Eating Under ฿5,000</h1>
+      <p>Checked places across Thailand, plus your own recommendations.</p>
+    </div>
+  </header>
 
   <div class="controls" id="controls">
     <div class="toolbar">
@@ -256,6 +317,8 @@ footer p{margin:0 0 6px}
       <p class="count-line" id="count" aria-live="polite"></p>
       <p class="daily-stamp">Daily check 30 Dec 2026</p>
       <button type="button" class="map-btn" id="mapBtn">View on map</button>
+      <button type="button" class="add-btn" id="addPlaceBtn">+ Add your place</button>
+      <button type="button" class="install-btn" id="installBtn">Save to home screen</button>
     </div>
     <div class="radius-row" id="radiusRow" hidden>
       <span>Within</span>
@@ -266,11 +329,12 @@ footer p{margin:0 0 6px}
       <span id="nearInfo"></span>
     </div>
     <p class="near-status" id="nearStatus" hidden></p>
+    <p class="status-banner" id="statusBanner" role="status" hidden></p>
   </div>
 
   <main class="list" id="list" aria-label="Restaurant list"></main>
 
-  <p class="section-note"><strong>Saved places:</strong> tap "☆ Save" on any card, then open Filters and choose Saved places to see just those places. Saved places live in this tab only and clears when you close it.</p>
+  <p class="section-note"><strong>Your places:</strong> tap "+ Add your place", search for the restaurant, then add an optional comment. My places are stored only in this browser on this device. Share a place to send someone a link or code they can import under Shared recommendations. Saved places from the checked list still live in this tab only.</p>
 
   <footer>
     <p><strong>Checked over the cap and left off:</strong> the other Michelin starred places in Bangkok and nearby provinces, cheapest route checked 28 to 29 Dec 2026: Gaa ฿5,200++ festive lunch to 31 Dec, otherwise ฿6,200++; GOAT about ฿5,200++ (unverified); Wana Yook ฿5,500++; INDDEE ฿5,800++; Sushi Saito ฿5,800++; Sühring ฿5,800++ to ฿9,800++ (sources conflict); Baan Tepa ฿6,800++; Chef’s Table ฿6,800++; Nusara ฿6,990++; R-Haan ฿6,999++ (one star in the 2027 guide, down from two); Potong ฿7,800++; Mezzaluna ฿8,000++; Sorn ฿8,800++; Gaggan ฿16,000 net. Also left off: Chai Jia Chai ฿5,800++; Ore ฿6,290++ (status unverified); Gaggan at Louis Vuitton lunch ฿6,000++ in Oct 2024, current price unverified. Terroir is closed.</p>
@@ -282,8 +346,152 @@ footer p{margin:0 0 6px}
     <p><strong>Menus:</strong> checked 28 to 30 Dec 2026. "Menu ฿" means the linked menu shows prices: official menu first choice, then booking page, then a menu site. Plain "Menu" means no food prices shown. No Menu button means no menu link found (not found), stated in Details. Some official menus are the dinner menu, priced above the lunch figure on the card; Details says so where that applies. The Source link for each price is in Details.</p>
     <p>Prices change. Treat every figure as indicative and confirm at booking, in particular where a card is flagged as unverified or conflicting.</p>
     <p><strong>Who runs this list:</strong> The Slow Travel Planner, ABN 83 769 682 696. Corrections and removal requests: <a href="mailto:admin@theslowtravelplanner.com">admin@theslowtravelplanner.com</a>. Full detail: <a href="legal.html">privacy and terms</a>.</p>
-    <p><strong>Privacy:</strong> no account, form, cookies, analytics or advertising trackers on this page, and no web storage. Your saved places and any location you allow for Near me stay in this tab and are not sent to the operator. This list is hosted on GitHub Pages and fonts load from Google Fonts, so those hosts see connection details such as your IP address. Card background photos load faded from the photo source named in each card Details, so that host sees connection details such as your IP address. Menu, map and Instagram buttons open those sites, which have their own privacy terms. Guide names and scores belong to their owners and are shown with a source link, not as an endorsement.</p>
+    <p><strong>Privacy:</strong> no account, cookies, analytics or advertising trackers on this page. My places and Shared recommendations are stored in this browser on this device, not sent to the operator. Place search sends your search words to Photon, an OpenStreetMap search service run by komoot, only when you search. A share link or code contains the place and comment in the link itself, so anyone with that link can read it. Your saved places and any location you allow for Near me stay in this tab and are not sent to the operator. This list is hosted on GitHub Pages and fonts load from Google Fonts, so those hosts see connection details such as your IP address. Card background photos load faded from the photo source named in each card Details, so that host sees connection details such as your IP address. Menu, map and Instagram buttons open those sites, which have their own privacy terms. Guide names and scores belong to their owners and are shown with a source link, not as an endorsement.</p>
   </footer>
+</div>
+
+
+<div class="modal-back" id="addPlaceModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addPlaceTitle">
+    <button type="button" class="close-x" id="addPlaceClose" aria-label="Close">✕</button>
+    <h2 id="addPlaceTitle">Add your recommendation</h2>
+    <p>Search for the place, pick the match, then tell people why they should go. It stays in <strong>My places</strong> on this device unless you share it.</p>
+    <div class="field">
+      <label for="placeSearch">Search restaurants in Thailand</label>
+      <div class="search-row">
+        <input id="placeSearch" type="search" autocomplete="off" placeholder="Restaurant name and area" aria-describedby="placeSearchHint">
+        <button type="button" class="primary-btn" id="placeSearchBtn">Search</button>
+      </div>
+      <span class="hint" id="placeSearchHint">Search uses OpenStreetMap data through Photon. No Google API key or account is needed. Results can be incomplete, so manual adding is below.</span>
+    </div>
+    <p class="form-note" id="placeSearchStatus" role="status"></p>
+    <div class="result-list" id="placeResults" aria-live="polite"></div>
+
+    <form id="placeForm" novalidate>
+      <div class="form-grid">
+        <div class="field">
+          <label for="placeName">Place name</label>
+          <input id="placeName" type="text" maxlength="100" autocomplete="off" required>
+        </div>
+      </div>
+      <div class="form-grid two">
+        <div class="field">
+          <label for="placeCity">City</label>
+          <select id="placeCity">
+            <option>Bangkok</option><option>Chiang Mai</option><option>Phuket</option><option>Koh Samui</option>
+            <option>Krabi</option><option>Ayutthaya</option><option>Pattaya</option><option>Hua Hin</option>
+            <option>Khao Lak</option><option>Khon Kaen</option><option>Udon Thani</option><option>Korat</option>
+            <option>Other Thailand</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="placeCuisine">Food or cuisine <span class="hint">optional</span></label>
+          <input id="placeCuisine" type="text" maxlength="80" placeholder="Thai seafood, noodles, cafe">
+        </div>
+        <div class="field">
+          <label for="placePrice">Typical spend per person, baht <span class="hint">optional</span></label>
+          <input id="placePrice" type="number" min="0" max="100000" step="10" inputmode="numeric" placeholder="500">
+        </div>
+        <div class="field">
+          <label for="placeMeal">Good for</label>
+          <select id="placeMeal">
+            <option value="">Not sure</option><option value="lunch">Lunch</option>
+            <option value="dinner">Dinner</option><option value="both">Lunch and dinner</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="placeAddress">Address or area <span class="hint">optional</span></label>
+          <input id="placeAddress" type="text" maxlength="180" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="placeComment">Tell people why they should go here <span class="hint">optional</span></label>
+          <textarea id="placeComment" maxlength="500" placeholder="Try the crab omelette. Friendly staff, great view, book before sunset."></textarea>
+          <span class="hint">A dish, friendly staff, the view, price, booking tip, or anything else. Do not add phone numbers, home addresses or other private details.</span>
+        </div>
+      </div>
+      <details class="import-box">
+        <summary>More card details, optional</summary>
+        <div class="form-grid">
+          <div class="field">
+            <label for="placeWebsite">Website or menu link</label>
+            <input id="placeWebsite" type="url" inputmode="url" placeholder="https://">
+          </div>
+          <div class="field">
+            <label for="placeInstagram">Instagram handle</label>
+            <input id="placeInstagram" type="text" maxlength="40" placeholder="@restaurant">
+          </div>
+          <div class="field">
+            <label for="placePhoto">Background photo link</label>
+            <input id="placePhoto" type="url" inputmode="url" placeholder="https://">
+            <span class="hint">Only use a photo you own or have permission to share. It loads faded behind the card.</span>
+          </div>
+          <div class="field">
+            <label for="placeHours">Opening hours</label>
+            <input id="placeHours" type="text" maxlength="120" placeholder="Daily 11:00am to 10:00pm">
+          </div>
+        </div>
+      </details>
+      <p class="form-error" id="placeFormError" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button type="submit" class="primary-btn" id="placeSaveBtn">Save to My places</button>
+        <button type="button" class="secondary-btn" id="placeManualBtn">Add manually</button>
+      </div>
+    </form>
+
+    <details class="import-box">
+      <summary>Can't find it, or someone shared a place with you?</summary>
+      <div class="form-grid">
+        <div class="field">
+          <label for="placeImport">Paste a Google Maps link, share link or share code</label>
+          <textarea id="placeImport" placeholder="Paste the full link or code here"></textarea>
+          <span class="hint">For Google Maps, open the place first and copy the full browser link. Short maps.app.goo.gl links cannot be read by this page. A Thailand Eating share link imports straight into Shared recommendations.</span>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="secondary-btn" id="placeImportBtn">Use this link or code</button>
+        <a class="secondary-btn" id="googleMapsSearchLink" href="https://www.google.com/maps/search/restaurants+Thailand" target="_blank" rel="noopener">Search Google Maps</a>
+      </div>
+    </details>
+    <p class="form-note">Your recommendation is not published to a public feed and there is no account or moderation queue. Anyone you send the share link or code to can read and import it, then share it onward. Check the place, price and hours before going.</p>
+  </div>
+</div>
+
+<div class="modal-back" id="shareModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <button type="button" class="close-x" id="shareClose" aria-label="Close">✕</button>
+    <h2 id="shareTitle">Share this recommendation</h2>
+    <p id="shareIntro">Send this link or code. The other person can import it into Shared recommendations. No account is needed.</p>
+    <div class="field">
+      <label for="shareLink">Share link</label>
+      <textarea class="share-code" id="shareLink" readonly></textarea>
+    </div>
+    <div class="field" style="margin-top:10px">
+      <label for="shareCode">Share code</label>
+      <textarea class="share-code" id="shareCode" readonly></textarea>
+    </div>
+    <p class="form-note">The place and comment are inside the link and code. Anyone with either can read, import and share them onward. There is no server copy to delete later.</p>
+    <p class="form-note" id="shareStatus" role="status"></p>
+    <div class="modal-actions">
+      <button type="button" class="primary-btn" id="shareNativeBtn">Share</button>
+      <button type="button" class="secondary-btn" id="shareCopyLinkBtn">Copy link</button>
+      <button type="button" class="secondary-btn" id="shareCopyCodeBtn">Copy code</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-back" id="installModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+    <button type="button" class="close-x" id="installClose" aria-label="Close">✕</button>
+    <h2 id="installTitle">Save to home screen</h2>
+    <div id="installInstructions"></div>
+    <p class="form-note">After one online visit, the checked list, My places and Shared recommendations open offline. Place search, background photos, menus and maps need internet.</p>
+    <div class="modal-actions">
+      <button type="button" class="primary-btn" id="installNativeBtn" hidden>Install app</button>
+      <button type="button" class="secondary-btn" id="installDoneBtn">Done</button>
+    </div>
+  </div>
 </div>
 
 <div class="map-back" id="mapModal" hidden>
@@ -332,6 +540,8 @@ footer p{margin:0 0 6px}
       <li><strong>Near me</strong> picks the nearest city on this list to you and shows its places within 500m by default, with 1km, 2km and 5km options. It tells you which city results are from. Distances are straight-line, 5 places still have coordinates not found and are left out of Near me, and your location stays in this tab.</li>
       <li><strong>Open now</strong> uses Thailand time, whatever timezone your phone is in, and handles lunch breaks and closed days. Opening hours are now found for all 159 places, with conflict notes in Details where sources disagree.</li>
       <li><strong>Saved places:</strong> tap "☆ Save" on a card, then open Filters and choose Saved places. It lives in this tab only and clears when you close it.</li>
+      <li><strong>My places and Shared recommendations:</strong> tap "+ Add your place" and search OpenStreetMap, paste a Google Maps link, or add the place manually. It gets the same card layout, but it is not checked by this list and stays in My places on this device unless you share its link or code. Someone who opens that link can import it under Shared recommendations. Use Filters to see My places or Shared recommendations.</li>
+      <li><strong>Save to home screen:</strong> tap "Save to home screen". Android Chrome can install it when the browser offers the prompt. On iPhone or iPad, use Safari Share, then Add to Home Screen. After the first online visit, the checked list and your places open offline. Search, photos, menus and maps still need internet.</li>
       <li><strong>View on map</strong> pins only the places your current city, search, filters, max price, Open now, Near me radius or Saved places already show. Places without checked coordinates are counted and named above the map, not pinned. Tap a pin to open its card. Your own position is pinned only when Near me is already on.</li>
     </ul>
     <p>Prices and hours change, and festive menus can override normal prices. Treat every figure as indicative and confirm at booking, in particular where a card is flagged as unverified or conflicting. The Source link for each price is in Details.</p>
@@ -506,10 +716,11 @@ var DATA = [
 var FILTERS = [
  ["all","All places"],["michelin","Michelin starred"],["other","Other guides"],["everyday","Casual local"],
  ["lunch","Lunch"],["dinner","Dinner"],
- ["weekend","Open weekends"],["daily","Open daily"],["pick","Top picks"],["shortlist","Saved places"]
+ ["weekend","Open weekends"],["daily","Open daily"],["pick","Top picks"],["shortlist","Saved places"],
+ ["mine","My places"],["shared","Shared recommendations"]
 ];
 var maxPrice = 5000;
-var CAT_LABEL = {michelin:"Michelin starred", other:"Other guides", everyday:"Casual local"};
+var CAT_LABEL = {michelin:"Michelin starred", other:"Other guides", everyday:"Casual local", mine:"My place", shared:"Shared recommendation"};
 var PRICE_STOPS = [500,1000,2000,4000,5000];
 var PRICE_LABELS = ["Up to \u0e3f500","Up to \u0e3f1,000","Up to \u0e3f2,000","Up to \u0e3f4,000","\u0e3f4,000+"];
 var MEAL_LABEL = {lunch:"Lunch", dinner:"Dinner only", both:"Lunch and dinner"};
@@ -1229,8 +1440,147 @@ function fmtDist(m){
 }
 /*GEO-END*/
 
+
+/* User recommendations: local only, no account, no backend.
+   Search uses Photon/OpenStreetMap. Sharing encodes one place in a
+   URL hash or code, so the recipient imports it on their own device.
+   Nothing is published to a public feed. */
+var MY_PLACES_KEY="thailandEating.myPlaces.v1";
+var SHARED_PLACES_KEY="thailandEating.sharedPlaces.v1";
+var LOGIC_SEEN_KEY="thailandEating.logicSeen.v1";
+var userPlaces=[]; /* rows merged into DATA, each with .userRec */
+function storageGet(key,fallback){
+  try{ var raw=localStorage.getItem(key); return raw?JSON.parse(raw):fallback; }
+  catch(e){ return fallback; }
+}
+function storageSet(key,value){
+  try{ localStorage.setItem(key,JSON.stringify(value)); return true; }
+  catch(e){ return false; }
+}
+function cleanText(value,max){
+  return String(value==null?"":value).replace(/[\u0000-\u001f\u007f]/g," ").replace(/\s+/g," ").trim().slice(0,max||200);
+}
+function cleanComment(value){
+  return String(value==null?"":value).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,"").trim().slice(0,500);
+}
+function safeUrl(value){
+  var raw=cleanText(value,500);
+  if(!raw) return "";
+  try{
+    var u=new URL(raw);
+    if(u.protocol!=="https:" && u.protocol!=="http:") return "";
+    return u.href;
+  }catch(e){ return ""; }
+}
+function validCoord(lat,lng){
+  return typeof lat==="number" && typeof lng==="number" && isFinite(lat) && isFinite(lng) &&
+    lat>=-90 && lat<=90 && lng>=-180 && lng<=180 && !(lat===0 && lng===0);
+}
+function recKey(rec){
+  if(rec.osmType && rec.osmId) return "osm:"+rec.osmType+":"+rec.osmId;
+  return "place:"+cleanText(rec.name,100).toLowerCase()+"|"+cleanText(rec.city,60).toLowerCase()+"|"+
+    (validCoord(rec.lat,rec.lng)?rec.lat.toFixed(5)+","+rec.lng.toFixed(5):cleanText(rec.address,180).toLowerCase());
+}
+function normalizeRec(input,source){
+  if(!input || typeof input!=="object") return null;
+  var name=cleanText(input.name,100);
+  if(!name) return null;
+  var lat=Number(input.lat), lng=Number(input.lng);
+  var price=Number(input.price);
+  if(!isFinite(price) || price<0 || price>100000) price=0;
+  var meal=["lunch","dinner","both"].indexOf(input.meal)>-1?input.meal:"";
+  var rec={
+    v:1,
+    id:cleanText(input.id,80) || ("u"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)),
+    source:source==="shared"?"shared":"mine",
+    name:name,
+    city:cleanText(input.city,60)||"Other Thailand",
+    cuisine:cleanText(input.cuisine,80),
+    price:Math.round(price),
+    meal:meal,
+    address:cleanText(input.address,180),
+    comment:cleanComment(input.comment),
+    website:safeUrl(input.website),
+    instagram:cleanText(input.instagram,40).replace(/^@/,"").replace(/[^A-Za-z0-9._]/g,""),
+    photo:safeUrl(input.photo),
+    hoursText:cleanText(input.hoursText,120),
+    lat:validCoord(lat,lng)?lat:null,
+    lng:validCoord(lat,lng)?lng:null,
+    osmType:["node","way","relation"].indexOf(input.osmType)>-1?input.osmType:"",
+    osmId:cleanText(input.osmId,30).replace(/[^0-9]/g,""),
+    sourceUrl:safeUrl(input.sourceUrl),
+    createdAt:cleanText(input.createdAt,40)||new Date().toISOString()
+  };
+  rec.key=recKey(rec);
+  return rec;
+}
+function loadRecs(key,source,limit){
+  var raw=storageGet(key,[]);
+  if(!Array.isArray(raw)) return [];
+  var seen={}, out=[];
+  raw.slice(0,limit).forEach(function(item){
+    var rec=normalizeRec(item,source);
+    if(rec && !seen[rec.key]){ seen[rec.key]=true; out.push(rec); }
+  });
+  return out;
+}
+function saveRecs(){
+  var mine=userPlaces.filter(function(r){return r.userRec.source==="mine";}).map(function(r){return r.userRec;});
+  var shared=userPlaces.filter(function(r){return r.userRec.source==="shared";}).map(function(r){return r.userRec;});
+  return storageSet(MY_PLACES_KEY,mine) && storageSet(SHARED_PLACES_KEY,shared);
+}
+function recToRow(rec){
+  var guide=rec.source==="mine"?"Your recommendation, not checked by this list":"Shared recommendation, not checked by this list";
+  var detail=rec.comment || rec.address || "Added by a user. Check price, hours and booking before going.";
+  var row=[rec.name,rec.source,guide,rec.meal,rec.price||0,
+    rec.price?("about \u0e3f"+fmt(rec.price)):"Price not added",false,detail,
+    rec.hoursText||"",[],"User recommendation. It is not part of the checked 159-place list.",
+    rec.sourceUrl || rec.website || ("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(rec.name+" "+rec.city)),
+    rec.city];
+  row.id="user-"+rec.id.replace(/[^A-Za-z0-9_-]/g,"-");
+  row.cuisine=rec.cuisine || "User recommendation";
+  row.score=null; row.reviews=null; row.city=rec.city;
+  row.mapsQ=validCoord(rec.lat,rec.lng)?(rec.lat+","+rec.lng):(rec.name+" "+(rec.address||rec.city));
+  row.scoreUnv=false; row.lat=rec.lat; row.lng=rec.lng; row.hours=null; row.hoursNote="";
+  row.maybeClosed=false; row.ig=rec.instagram||"";
+  row.img=rec.photo||""; row.imgCredit=rec.photo||"";
+  row.menuUrl=rec.website||""; row.menuLabel=rec.website?"Website or menu added by user":"";
+  row.menuPriced=false; row.menuNote="";
+  row.userRec=rec; row.priceUnknown=!rec.price;
+  return row;
+}
+function refreshUserRows(){
+  for(var i=DATA.length-1;i>=0;i--){ if(DATA[i].userRec) DATA.splice(i,1); }
+  userPlaces.forEach(function(row){ DATA.push(row); });
+}
+function setUserPlaces(recs){
+  userPlaces=recs.map(recToRow);
+  refreshUserRows();
+}
+function findUserRow(key){
+  for(var i=0;i<userPlaces.length;i++){ if(userPlaces[i].userRec.key===key) return userPlaces[i]; }
+  return null;
+}
+function upsertRec(rec){
+  var existing=findUserRow(rec.key);
+  if(existing){
+    if(existing.userRec.source==="mine" && rec.source==="shared") return {row:existing,state:"mine"};
+    rec.id=existing.userRec.id;
+    rec.createdAt=existing.userRec.createdAt;
+    var replacement=recToRow(rec);
+    userPlaces[userPlaces.indexOf(existing)]=replacement;
+    refreshUserRows();
+    return {row:replacement,state:"updated"};
+  }
+  var row=recToRow(rec);
+  userPlaces.push(row);
+  refreshUserRows();
+  return {row:row,state:"added"};
+}
+setUserPlaces(loadRecs(MY_PLACES_KEY,"mine",100).concat(loadRecs(SHARED_PLACES_KEY,"shared",200)));
+
 DATA.sort(function(a,b){ return a[4]-b[4]; });
-DATA.forEach(function(r,i){ r.rank=i+1; r.id=r[0].toLowerCase().replace(/[^a-z0-9]+/g,"-"); var ex=EXTRA[r[0]]||[]; r.cuisine=ex[0]||""; r.score=ex[1]; r.reviews=ex[2]; r.city=r[12]||"Bangkok"; r.mapsQ=ex[3]||(r[0]+" "+r.city); r.scoreUnv=!!ex[4];
+DATA.forEach(function(r,i){ r.rank=i+1; if(r.userRec) return; r.id=r[0].toLowerCase().replace(/[^a-z0-9]+/g,"-"); var ex=EXTRA[r[0]]||[]; r.cuisine=ex[0]||""; r.score=ex[1]; r.reviews=ex[2]; r.city=r[12]||"Bangkok"; r.mapsQ=ex[3]||(r[0]+" "+r.city); r.scoreUnv=!!ex[4];
   var g=GEO[r[0]]||[]; r.lat=g[0]; r.lng=g[1]; r.hours=g[2]?parseHours(g[2]):null; r.hoursNote=g[3]||""; r.maybeClosed=!!g[4];
   r.ig=IG[r[0]]||""; var im=IMG[r[0]]||null; r.img=im?im[0]:""; r.imgCredit=im?(im[1]||""):""; var mn=MENU[r[0]]||null; r.menuUrl=mn?mn[0]:""; r.menuLabel=mn?mn[1]:""; r.menuPriced=mn?!!mn[2]:false; r.menuNote=mn?(mn[3]||""):""; });
 
@@ -1244,16 +1594,19 @@ function datedClosed(r,now){
 }
 function matches(r,q,now){
   var savedOnly = activeFilters.indexOf("shortlist")>-1;
-  if(!savedOnly && selectedCity!=="all" && r.city!==selectedCity) return false;
-  if(r[4]>maxPrice) return false;
-  if(q && (r[0]+" "+r[2]+" "+r.cuisine+" "+CAT_LABEL[r[1]]+" "+(r.ig||"")+" "+r.city).toLowerCase().indexOf(q)===-1) return false;
+  var userSections = activeFilters.filter(function(f){ return f==="mine"||f==="shared"; });
+  if(r.userRec && !userSections.length && !savedOnly) return false;
+  if(userSections.length && (!r.userRec || userSections.indexOf(r.userRec.source)===-1)) return false;
+  if(!savedOnly && !userSections.length && selectedCity!=="all" && r.city!==selectedCity) return false;
+  if(!r.priceUnknown && r[4]>maxPrice) return false;
+  if(q && (r[0]+" "+r[2]+" "+r.cuisine+" "+CAT_LABEL[r[1]]+" "+(r.ig||"")+" "+r.city+" "+(r.userRec?(r.userRec.address+" "+r.userRec.comment):"")).toLowerCase().indexOf(q)===-1) return false;
   if(openNowOn && (r.maybeClosed || datedClosed(r,now) || !r.hours || !openState(r.hours,now).open)) return false;
   if(nearOn && userPos && (r.dist==null || r.dist>radius)) return false;
   /* Combinations: guide types combine as OR, meals as OR, and each
      extra requirement (weekends, daily, top picks, saved) must also
      hold. Example: Michelin starred + Casual local + Lunch + Open
      weekends = starred or casual, serving lunch, open weekends. */
-  var guides = activeFilters.filter(function(f){ return f==="michelin"||f==="other"||f==="everyday"; });
+  var guides = activeFilters.filter(function(f){ return f==="michelin"||f==="other"||f==="everyday"||f==="mine"||f==="shared"; });
   if(guides.length && guides.indexOf(r[1])===-1) return false;
   var meals = activeFilters.filter(function(f){ return f==="lunch"||f==="dinner"; });
   if(meals.length && !(r[3]==="both" || meals.indexOf(r[3])>-1)) return false;
@@ -1266,8 +1619,12 @@ function matches(r,q,now){
 function renderChips(){
   document.getElementById("chips").innerHTML = FILTERS.map(function(f){
     var label = f[1];
-    if(f[0]==="all") label="All places "+DATA.filter(function(r){return selectedCity==="all"||r.city===selectedCity;}).length;
+    if(f[0]==="all") label="All places "+DATA.filter(function(r){return !r.userRec && (selectedCity==="all"||r.city===selectedCity);}).length;
     if(f[0]==="shortlist"){ var n=Object.keys(shortlist).length; label="Saved places"+(n?" ("+n+")":""); }
+    if(f[0]==="mine" || f[0]==="shared"){
+      var un=userPlaces.filter(function(r){return r.userRec.source===f[0];}).length;
+      label=f[1]+(un?" ("+un+")":"");
+    }
     return '<button type="button" class="chip" data-filter="'+f[0]+'" aria-pressed="'+(f[0]==='all' ? activeFilters.length===0 : activeFilters.indexOf(f[0])>-1)+'">'+esc(label)+"</button>";
   }).join("");
 }
@@ -1307,14 +1664,14 @@ function render(){
   var rows = DATA.filter(function(r){return matches(r,q,now);});
   rows.sort(function(a,b){
     switch(sortMode){
-      case "price-desc": return b[4]-a[4] || a[0].localeCompare(b[0]);
+      case "price-desc": return (b.priceUnknown?0:b[4])-(a.priceUnknown?0:a[4]) || a[0].localeCompare(b[0]);
       case "name-asc": return a[0].localeCompare(b[0]);
       case "name-desc": return b[0].localeCompare(a[0]);
       case "score-desc": return (b.score||0)-(a.score||0) || a[4]-b[4] || a[0].localeCompare(b[0]);
-      case "category": var order={michelin:0,other:1,everyday:2};
+      case "category": var order={michelin:0,other:1,everyday:2,mine:3,shared:4};
         return order[a[1]]-order[b[1]] || a[4]-b[4] || a[0].localeCompare(b[0]);
       case "nearest": return (a.dist==null?1e12:a.dist)-(b.dist==null?1e12:b.dist) || a[4]-b[4];
-      default: return a[4]-b[4] || a[0].localeCompare(b[0]);
+      default: return (a.priceUnknown?999999:a[4])-(b.priceUnknown?999999:b[4]) || a[0].localeCompare(b[0]);
     }
   });
   var label = FILTERS.filter(function(f){ return activeFilters.indexOf(f[0])>-1; }).map(function(f){ return f[1]; }).join(" + ") || "All places";
@@ -1344,7 +1701,9 @@ function render(){
       wider='<div class="wider"><button type="button" id="resetBtn">Show Bangkok list</button></div>';
     } else {
       msg="No places match. "+
-        (activeFilters.indexOf("shortlist")>-1 ? "Tap \"☆ Save\" on a card first." : "Try a different search or filter.");
+        (activeFilters.indexOf("mine")>-1 ? "Tap \"+ Add your place\" to add your first recommendation." :
+        activeFilters.indexOf("shared")>-1 ? "Open a share link or paste a share code in Add your place." :
+        activeFilters.indexOf("shortlist")>-1 ? "Tap \"☆ Save\" on a card first." : "Try a different search or filter.");
       wider='<div class="wider"><button type="button" id="resetBtn">Show Bangkok list</button></div>';
     }
     list.innerHTML = '<div class="empty"><p style="margin:0">'+msg+"</p>"+wider+"</div>";
@@ -1406,6 +1765,29 @@ function render(){
         (r.menuNote ? ". "+esc(r.menuNote) : "")+"</p>"
       : "<p><strong>Menu:</strong> no menu link found (not found).</p>";
     var imgLine = r.img ? '<p><strong>Background photo:</strong> <a href="'+esc(r.imgCredit||r.img)+'" target="_blank" rel="noopener">photo source</a>. Faded for readability. Removal requests: admin@theslowtravelplanner.com.</p>' : "";
+    var userLine="", userActions="";
+    if(r.userRec){
+      if(r.userRec.comment) userLine += '<p class="why-go"><strong>Why go:</strong> '+esc(r.userRec.comment)+"</p>";
+      if(r.userRec.address) userLine += "<p><strong>Address or area:</strong> "+esc(r.userRec.address)+"</p>";
+      userLine += "<p><strong>"+(r.userRec.source==="mine"?"My place":"Shared recommendation")+":</strong> "+
+        (r.userRec.source==="mine"
+          ? "stored only in this browser on this device unless you share it."
+          : "imported from a share link or code and stored only in this browser on this device.")+
+        " It has not been checked against the 159-place list.</p>";
+      userActions =
+        '<button type="button" class="act" data-share-place="'+r.id+'">Share</button>'+
+        (r.userRec.source==="mine" ? '<button type="button" class="act" data-edit-place="'+r.id+'">Edit</button>' : "")+
+        '<button type="button" class="act" data-remove-place="'+r.id+'">Remove</button>';
+      if(r.userRec.photo) imgLine='<p><strong>Background photo:</strong> added by the person who shared this place. Faded for readability.</p>';
+      igLine = r.ig ? '<p><strong>Instagram:</strong> <a href="'+igUrl+'" target="_blank" rel="noopener">@'+esc(r.ig)+"</a></p>"
+        : "<p><strong>Instagram:</strong> not added.</p>";
+      menuLine = r.menuUrl
+        ? '<p><strong>Website or menu:</strong> <a href="'+esc(r.menuUrl)+'" target="_blank" rel="noopener">'+esc(r.menuUrl)+"</a></p>"
+        : "<p><strong>Website or menu:</strong> not added.</p>";
+      todayHours = r.userRec.hoursText
+        ? "<p><strong>Hours added by user:</strong> "+esc(r.userRec.hoursText)+". Check before going.</p>"
+        : "<p><strong>Hours:</strong> not added. Check before going, and Open now leaves this place out.</p>";
+    }
     return '<article class="card '+r[1]+'" id="card-'+r.id+'">'+
       (r.img ? '<img class="card-bg" src="'+esc(r.img)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "")+
       '<div class="card-top"><div class="rank" aria-hidden="true">'+(i+1)+"</div>"+
@@ -1418,11 +1800,12 @@ function render(){
       '<a class="act" href="'+maps+'" target="_blank" rel="noopener" aria-label="Google Maps for '+esc(r[0])+'">Maps</a>'+menuBtn+igBtn+
       '<button type="button" class="act" data-details="'+r.id+'" aria-expanded="'+open+'">'+(open?"Hide":"Details")+"</button>"+
       '<button type="button" class="act" data-shortlist="'+r.id+'" aria-pressed="'+inShort+'" aria-label="'+
-        (inShort?"Remove ":"Save ")+esc(r[0])+' to shortlist">'+(inShort?"\u2605 Saved":"\u2606 Save")+"</button></div>"+
+        (inShort?"Remove ":"Save ")+esc(r[0])+' to shortlist">'+(inShort?"\u2605 Saved":"\u2606 Save")+"</button>"+userActions+"</div>"+
       '<div class="details"'+(open?"":" hidden")+">"+
-      "<p>"+esc(r[7])+"</p>"+menuLine+igLine+imgLine+todayHours+
+      "<p>"+esc(r.userRec && r.userRec.comment ? (r.userRec.address || "User recommendation.") : r[7])+"</p>"+userLine+menuLine+igLine+imgLine+todayHours+
       "<p><strong>Guide:</strong> "+esc(r[2])+"</p>"+net+caveat+
-      '<p class="src-full"><strong>Source:</strong> <a href="'+esc(r[11])+'" target="_blank" rel="noopener">'+esc(r[11])+"</a></p>"+
+      '<p class="src-full"><strong>Source:</strong> <a href="'+esc(r[11])+'" target="_blank" rel="noopener">'+esc(r[11])+"</a>"+
+        (r.userRec && r.userRec.osmType ? " Place data: OpenStreetMap contributors." : "")+"</p>"+
       "</div></article>";
   }).join("");
 }
@@ -1652,8 +2035,538 @@ document.addEventListener("keydown",function(e){
   if(!mapModal.hidden) closeMap(null);
   else if(!logicModal.hidden) closeLogic();
 });
+/* User recommendations, sharing, install and offline update flow. */
+var statusBanner=document.getElementById("statusBanner");
+var bannerTimer=null;
+function showBanner(message,actionLabel,action){
+  statusBanner.innerHTML=esc(message);
+  if(actionLabel && action){
+    var b=document.createElement("button");
+    b.type="button"; b.textContent=actionLabel;
+    b.addEventListener("click",action);
+    statusBanner.appendChild(b);
+  }
+  statusBanner.hidden=false;
+  clearTimeout(bannerTimer);
+  bannerTimer=setTimeout(function(){ statusBanner.hidden=true; },9000);
+}
+function encodeShare(rec){
+  var payload={
+    v:1,name:rec.name,city:rec.city,cuisine:rec.cuisine,price:rec.price,meal:rec.meal,
+    address:rec.address,comment:rec.comment,website:rec.website,instagram:rec.instagram,
+    photo:rec.photo,hoursText:rec.hoursText,lat:rec.lat,lng:rec.lng,
+    osmType:rec.osmType,osmId:rec.osmId,sourceUrl:rec.sourceUrl
+  };
+  var bytes=new TextEncoder().encode(JSON.stringify(payload));
+  var binary="";
+  bytes.forEach(function(b){ binary+=String.fromCharCode(b); });
+  return btoa(binary).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function decodeShare(code){
+  var raw=String(code||"").trim();
+  var match=raw.match(/(?:#rec=|TE1\.)([A-Za-z0-9_-]+)/);
+  if(match) raw=match[1];
+  if(!/^[A-Za-z0-9_-]{20,12000}$/.test(raw)) return null;
+  try{
+    var base64=raw.replace(/-/g,"+").replace(/_/g,"/");
+    while(base64.length%4) base64+="=";
+    var binary=atob(base64);
+    var bytes=new Uint8Array(binary.length);
+    for(var i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
+    var payload=JSON.parse(new TextDecoder().decode(bytes));
+    if(!payload || payload.v!==1) return null;
+    return normalizeRec(payload,"shared");
+  }catch(e){ return null; }
+}
+function shareUrlFor(rec){
+  return location.origin+location.pathname+"#rec="+encodeShare(rec);
+}
+function showUserSection(source,row){
+  activeFilters=[source];
+  if(row) expanded[row.id]=true;
+  render();
+  if(row){
+    setTimeout(function(){
+      var el=document.getElementById("card-"+row.id);
+      if(el){
+        el.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+        el.classList.add("flash");
+        setTimeout(function(){ el.classList.remove("flash"); },1800);
+      }
+    },60);
+  }
+}
+function importSharedRec(rec){
+  if(!rec) return false;
+  var result=upsertRec(rec);
+  if(!saveRecs()){
+    showBanner("This browser could not save the shared place. Check private browsing or storage settings, then try again.");
+    return false;
+  }
+  if(result.state==="mine"){
+    showBanner(rec.name+" is already in My places.");
+    showUserSection("mine",result.row);
+  }else{
+    showBanner((result.state==="updated"?"Updated ":"Added ")+rec.name+" in Shared recommendations.");
+    showUserSection("shared",result.row);
+  }
+  return true;
+}
+
+var addPlaceModal=document.getElementById("addPlaceModal");
+var shareModal=document.getElementById("shareModal");
+var installModal=document.getElementById("installModal");
+var selectedSearchPlace=null;
+var editingPlaceId="";
+var placeSearchTimer=null;
+var placeSearchAbort=null;
+var placeSearchCache={};
+function openModal(modal,focusId){
+  modal.hidden=false;
+  var target=focusId?document.getElementById(focusId):modal.querySelector("button,input,select,textarea,a");
+  if(target) target.focus({preventScroll:true});
+}
+function closeModal(modal){ modal.hidden=true; }
+function setFormError(message){
+  var el=document.getElementById("placeFormError");
+  el.textContent=message||"";
+  el.hidden=!message;
+}
+function nearestListedCity(lat,lng){
+  var best="Other Thailand", bestDist=1e12;
+  Object.keys(CITY_CENTRES).forEach(function(city){
+    var d=haversine(lat,lng,CITY_CENTRES[city][0],CITY_CENTRES[city][1]);
+    if(d<bestDist){ bestDist=d; best=city; }
+  });
+  return bestDist<=120000?best:"Other Thailand";
+}
+function fillPlaceForm(rec){
+  document.getElementById("placeName").value=rec.name||"";
+  document.getElementById("placeCity").value=rec.city||"Bangkok";
+  document.getElementById("placeCuisine").value=rec.cuisine||"";
+  document.getElementById("placePrice").value=rec.price||"";
+  document.getElementById("placeMeal").value=rec.meal||"";
+  document.getElementById("placeAddress").value=rec.address||"";
+  document.getElementById("placeComment").value=rec.comment||"";
+  document.getElementById("placeWebsite").value=rec.website||"";
+  document.getElementById("placeInstagram").value=rec.instagram?("@"+rec.instagram):"";
+  document.getElementById("placePhoto").value=rec.photo||"";
+  document.getElementById("placeHours").value=rec.hoursText||"";
+}
+function resetPlaceForm(){
+  selectedSearchPlace=null;
+  editingPlaceId="";
+  document.getElementById("placeForm").reset();
+  document.getElementById("placeCity").value=selectedCity==="all"?"Bangkok":selectedCity;
+  document.getElementById("placeResults").innerHTML="";
+  document.getElementById("placeSearchStatus").textContent="";
+  document.getElementById("placeImport").value="";
+  document.getElementById("addPlaceTitle").textContent="Add your recommendation";
+  document.getElementById("placeSaveBtn").textContent="Save to My places";
+  setFormError("");
+}
+function openAddPlace(){
+  resetPlaceForm();
+  openModal(addPlaceModal,"placeSearch");
+}
+function photonAddress(p){
+  return [p.housenumber,p.street,p.district,p.city,p.state,p.postcode]
+    .filter(Boolean).join(", ");
+}
+function photonToRec(feature){
+  var p=feature.properties||{};
+  var coords=feature.geometry&&feature.geometry.coordinates;
+  if(!p.name || !coords) return null;
+  var lng=Number(coords[0]), lat=Number(coords[1]);
+  if(!validCoord(lat,lng)) return null;
+  if(p.countrycode && String(p.countrycode).toUpperCase()!=="TH") return null;
+  var typeMap={N:"node",W:"way",R:"relation"};
+  var osmType=typeMap[p.osm_type]||"";
+  var osmId=p.osm_id?String(p.osm_id):"";
+  var city=p.city && CITY_CENTRES[p.city]?p.city:nearestListedCity(lat,lng);
+  var kind=cleanText(String(p.osm_value||"restaurant").replace(/_/g," "),40);
+  return normalizeRec({
+    name:p.name,city:city,cuisine:kind==="restaurant"?"":kind,
+    address:photonAddress(p),lat:lat,lng:lng,osmType:osmType,osmId:osmId,
+    sourceUrl:osmType&&osmId?("https://www.openstreetmap.org/"+osmType+"/"+osmId):""
+  },"mine");
+}
+function renderPlaceResults(recs){
+  var box=document.getElementById("placeResults");
+  if(!recs.length){
+    box.innerHTML="";
+    document.getElementById("placeSearchStatus").textContent=
+      "No OpenStreetMap match found. Try the name plus suburb or city, paste a Google Maps link below, or add it manually.";
+    return;
+  }
+  document.getElementById("placeSearchStatus").textContent=
+    recs.length+" match"+(recs.length===1?"":"es")+" found. Pick the right place.";
+  box.innerHTML=recs.map(function(rec,i){
+    return '<button type="button" class="result-btn" data-place-result="'+i+'" aria-pressed="false">'+
+      "<strong>"+esc(rec.name)+"</strong><span>"+
+      esc([rec.address,rec.city].filter(Boolean).join(" · "))+"</span></button>";
+  }).join("");
+  box.querySelectorAll("[data-place-result]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      box.querySelectorAll("[data-place-result]").forEach(function(b){ b.setAttribute("aria-pressed","false"); });
+      btn.setAttribute("aria-pressed","true");
+      selectedSearchPlace=recs[+btn.getAttribute("data-place-result")];
+      fillPlaceForm(selectedSearchPlace);
+      setFormError("");
+      document.getElementById("placeComment").focus({preventScroll:false});
+    });
+  });
+}
+function searchPlaces(){
+  var query=document.getElementById("placeSearch").value.trim();
+  var status=document.getElementById("placeSearchStatus");
+  if(query.length<3){
+    status.textContent="Type at least 3 letters, for example the restaurant name and area.";
+    return;
+  }
+  var cacheKey=query.toLowerCase()+"|"+selectedCity;
+  if(placeSearchCache[cacheKey]){
+    renderPlaceResults(placeSearchCache[cacheKey]);
+    return;
+  }
+  if(placeSearchAbort) placeSearchAbort.abort();
+  placeSearchAbort=window.AbortController?new AbortController():null;
+  status.textContent="Searching OpenStreetMap...";
+  var centre=CITY_CENTRES[selectedCity]||CITY_CENTRES.Bangkok;
+  var params=new URLSearchParams({
+    q:query+(selectedCity!=="all" && query.toLowerCase().indexOf(selectedCity.toLowerCase())===-1?" "+selectedCity:" Thailand"),
+    limit:"8",lang:"en",lat:String(centre[0]),lon:String(centre[1]),zoom:"12",
+    bbox:"97.3,5.6,105.7,20.5"
+  });
+  ["amenity:restaurant","amenity:cafe","amenity:fast_food","amenity:food_court","amenity:bar","amenity:pub"]
+    .forEach(function(tag){ params.append("osm_tag",tag); });
+  fetch("https://photon.komoot.io/api/?"+params.toString(),{
+    signal:placeSearchAbort?placeSearchAbort.signal:undefined,
+    headers:{"Accept":"application/geo+json, application/json"}
+  }).then(function(response){
+    if(!response.ok) throw new Error("search failed");
+    return response.json();
+  }).then(function(data){
+    var seen={}, recs=[];
+    (data.features||[]).forEach(function(feature){
+      var rec=photonToRec(feature);
+      if(rec && !seen[rec.key]){ seen[rec.key]=true; recs.push(rec); }
+    });
+    placeSearchCache[cacheKey]=recs;
+    renderPlaceResults(recs);
+  }).catch(function(error){
+    if(error && error.name==="AbortError") return;
+    document.getElementById("placeResults").innerHTML="";
+    status.textContent="Place search is unavailable right now. You can paste a Google Maps link below or add the place manually.";
+  });
+}
+document.getElementById("addPlaceBtn").addEventListener("click",openAddPlace);
+document.getElementById("addPlaceClose").addEventListener("click",function(){ closeModal(addPlaceModal); });
+addPlaceModal.addEventListener("click",function(e){ if(e.target===addPlaceModal) closeModal(addPlaceModal); });
+document.getElementById("placeSearchBtn").addEventListener("click",searchPlaces);
+document.getElementById("placeSearch").addEventListener("keydown",function(e){
+  if(e.key==="Enter"){ e.preventDefault(); searchPlaces(); }
+});
+document.getElementById("placeSearch").addEventListener("input",function(){
+  clearTimeout(placeSearchTimer);
+  var value=this.value.trim();
+  document.getElementById("googleMapsSearchLink").href=
+    "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent((value||"restaurants")+" Thailand");
+  if(value.length>=3) placeSearchTimer=setTimeout(searchPlaces,550);
+});
+document.getElementById("placeManualBtn").addEventListener("click",function(){
+  selectedSearchPlace=null;
+  document.getElementById("placeName").focus();
+  document.getElementById("placeSearchStatus").textContent="Add the name and any details you know, then save.";
+});
+
+function parseGoogleMapsLink(text){
+  var raw=String(text||"").trim();
+  if(!/(google\.[^/]+\/maps|maps\.google\.|goo\.gl\/maps|maps\.app\.goo\.gl)/i.test(raw)) return null;
+  if(/maps\.app\.goo\.gl|goo\.gl\/maps/i.test(raw)) return {short:true};
+  var name="", lat=null, lng=null;
+  try{
+    var u=new URL(raw);
+    var placeMatch=u.pathname.match(/\/maps\/place\/([^/]+)/);
+    if(placeMatch) name=decodeURIComponent(placeMatch[1].replace(/\+/g," "));
+    name=name||u.searchParams.get("q")||u.searchParams.get("query")||"";
+    var dataMatch=raw.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/);
+    var atMatch=raw.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
+    var coordMatch=dataMatch||atMatch;
+    if(coordMatch){ lat=Number(coordMatch[1]); lng=Number(coordMatch[2]); }
+    if(!name && validCoord(lat,lng)) name="Google Maps place";
+    if(!name) return null;
+    return normalizeRec({
+      name:name,
+      city:validCoord(lat,lng)?nearestListedCity(lat,lng):(selectedCity==="all"?"Bangkok":selectedCity),
+      lat:lat,lng:lng,sourceUrl:raw
+    },"mine");
+  }catch(e){ return null; }
+}
+document.getElementById("placeImportBtn").addEventListener("click",function(){
+  var text=document.getElementById("placeImport").value.trim();
+  var shared=decodeShare(text);
+  if(shared){
+    closeModal(addPlaceModal);
+    importSharedRec(shared);
+    return;
+  }
+  var google=parseGoogleMapsLink(text);
+  if(google && google.short){
+    setFormError("That is a short Google Maps link. Open it, copy the full browser link, then paste that here.");
+    return;
+  }
+  if(google){
+    selectedSearchPlace=google;
+    fillPlaceForm(google);
+    setFormError("");
+    document.getElementById("placeSearchStatus").textContent="Google Maps place filled in. Check the name and city, add why people should go, then save.";
+    document.getElementById("placeComment").focus();
+    return;
+  }
+  setFormError("That link or code could not be read. Paste a full Google Maps link, a Thailand Eating share link, or a TE1 share code.");
+});
+
+document.getElementById("placeForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var websiteRaw=document.getElementById("placeWebsite").value.trim();
+  var photoRaw=document.getElementById("placePhoto").value.trim();
+  if(websiteRaw && !safeUrl(websiteRaw)){ setFormError("The website or menu link needs to start with https:// or http://."); return; }
+  if(photoRaw && !safeUrl(photoRaw)){ setFormError("The background photo link needs to start with https:// or http://."); return; }
+  var base=selectedSearchPlace||{};
+  var rec=normalizeRec({
+    id:editingPlaceId||base.id,
+    name:document.getElementById("placeName").value,
+    city:document.getElementById("placeCity").value,
+    cuisine:document.getElementById("placeCuisine").value,
+    price:document.getElementById("placePrice").value,
+    meal:document.getElementById("placeMeal").value,
+    address:document.getElementById("placeAddress").value,
+    comment:document.getElementById("placeComment").value,
+    website:websiteRaw,
+    instagram:document.getElementById("placeInstagram").value,
+    photo:photoRaw,
+    hoursText:document.getElementById("placeHours").value,
+    lat:base.lat,lng:base.lng,osmType:base.osmType,osmId:base.osmId,sourceUrl:base.sourceUrl,
+    createdAt:base.createdAt
+  },"mine");
+  if(!rec){ setFormError("Add the place name first."); document.getElementById("placeName").focus(); return; }
+  if(userPlaces.filter(function(r){return r.userRec.source==="mine";}).length>=100 && !findUserRow(rec.key)){
+    setFormError("My places is full at 100 places on this device. Remove one before adding another.");
+    return;
+  }
+  var result=upsertRec(rec);
+  if(!saveRecs()){
+    setFormError("This browser could not save it. Check private browsing or storage settings, then try again.");
+    return;
+  }
+  closeModal(addPlaceModal);
+  showBanner("Saved "+rec.name+" to My places on this device.");
+  showUserSection("mine",result.row);
+});
+
+var currentShareRec=null;
+function openShare(rec){
+  currentShareRec=rec;
+  document.getElementById("shareTitle").textContent="Share "+rec.name;
+  document.getElementById("shareLink").value=shareUrlFor(rec);
+  document.getElementById("shareCode").value="TE1."+encodeShare(rec);
+  document.getElementById("shareStatus").textContent="";
+  document.getElementById("shareNativeBtn").hidden=!navigator.share;
+  openModal(shareModal,"shareCopyLinkBtn");
+}
+function copyText(text,label){
+  var done=function(){ document.getElementById("shareStatus").textContent=label+" copied."; };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(function(){
+      document.getElementById(label==="Share link"?"shareLink":"shareCode").select();
+      document.getElementById("shareStatus").textContent="Copy did not work automatically. The text is selected, so copy it manually.";
+    });
+  }else{
+    document.getElementById(label==="Share link"?"shareLink":"shareCode").select();
+    document.getElementById("shareStatus").textContent="The text is selected, so copy it manually.";
+  }
+}
+document.getElementById("shareClose").addEventListener("click",function(){ closeModal(shareModal); });
+shareModal.addEventListener("click",function(e){ if(e.target===shareModal) closeModal(shareModal); });
+document.getElementById("shareCopyLinkBtn").addEventListener("click",function(){
+  copyText(document.getElementById("shareLink").value,"Share link");
+});
+document.getElementById("shareCopyCodeBtn").addEventListener("click",function(){
+  copyText(document.getElementById("shareCode").value,"Share code");
+});
+document.getElementById("shareNativeBtn").addEventListener("click",function(){
+  if(!currentShareRec || !navigator.share) return;
+  navigator.share({
+    title:currentShareRec.name+" recommendation",
+    text:"Try "+currentShareRec.name+" in "+currentShareRec.city+
+      (currentShareRec.comment?". "+currentShareRec.comment:""),
+    url:document.getElementById("shareLink").value
+  }).catch(function(){});
+});
+document.addEventListener("click",function(e){
+  var shareBtn=e.target.closest("[data-share-place]");
+  if(shareBtn){
+    var row=userPlaces.filter(function(r){return r.id===shareBtn.getAttribute("data-share-place");})[0];
+    if(row) openShare(row.userRec);
+    return;
+  }
+  var editBtn=e.target.closest("[data-edit-place]");
+  if(editBtn){
+    var editRow=userPlaces.filter(function(r){return r.id===editBtn.getAttribute("data-edit-place");})[0];
+    if(editRow){
+      resetPlaceForm();
+      editingPlaceId=editRow.userRec.id;
+      selectedSearchPlace=editRow.userRec;
+      fillPlaceForm(editRow.userRec);
+      document.getElementById("addPlaceTitle").textContent="Edit your recommendation";
+      document.getElementById("placeSaveBtn").textContent="Save changes";
+      openModal(addPlaceModal,"placeComment");
+    }
+    return;
+  }
+  var removeBtn=e.target.closest("[data-remove-place]");
+  if(removeBtn){
+    var removeRow=userPlaces.filter(function(r){return r.id===removeBtn.getAttribute("data-remove-place");})[0];
+    if(removeRow && window.confirm("Remove "+removeRow.userRec.name+" from this device?")){
+      userPlaces=userPlaces.filter(function(r){return r!==removeRow;});
+      delete shortlist[removeRow.id];
+      delete expanded[removeRow.id];
+      refreshUserRows();
+      saveRecs();
+      render();
+      showBanner("Removed "+removeRow.userRec.name+" from this device.");
+    }
+  }
+});
+
+/* Install prompt and home-screen instructions. */
+var deferredInstallPrompt=null;
+var installBtn=document.getElementById("installBtn");
+function isStandalone(){
+  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone===true;
+}
+function isIos(){
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+}
+function refreshInstallButton(){
+  installBtn.hidden=isStandalone();
+  installBtn.textContent=deferredInstallPrompt?"Install app":"Save to home screen";
+}
+window.addEventListener("beforeinstallprompt",function(e){
+  e.preventDefault();
+  deferredInstallPrompt=e;
+  refreshInstallButton();
+});
+window.addEventListener("appinstalled",function(){
+  deferredInstallPrompt=null;
+  refreshInstallButton();
+  showBanner("Thailand Eating is saved to your home screen.");
+});
+function installInstructionsHtml(){
+  if(isStandalone()) return "<p>Thailand Eating is already open as a home-screen app.</p>";
+  if(isIos()){
+    return "<p>iPhone and iPad do not show an install prompt. Use Safari:</p>"+
+      '<ol class="install-steps"><li>Tap <strong>Share</strong>.</li>'+
+      "<li>Scroll and tap <strong>Add to Home Screen</strong>.</li>"+
+      "<li>Leave <strong>Open as Web App</strong> on if shown, then tap <strong>Add</strong>.</li></ol>";
+  }
+  if(/Android/i.test(navigator.userAgent)){
+    return "<p>On Android Chrome:</p>"+
+      '<ol class="install-steps"><li>Tap <strong>Install app</strong> below if it is shown.</li>'+
+      "<li>Otherwise tap Chrome menu <strong>⋮</strong>.</li>"+
+      "<li>Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>, then confirm.</li></ol>";
+  }
+  return "<p>Use your browser menu and choose <strong>Install app</strong>, <strong>Add to Home screen</strong>, or <strong>Save as app</strong> if available. On a phone, open this page in Chrome on Android or Safari on iPhone for the home-screen option.</p>";
+}
+function openInstall(){
+  document.getElementById("installInstructions").innerHTML=installInstructionsHtml();
+  document.getElementById("installNativeBtn").hidden=!deferredInstallPrompt;
+  openModal(installModal,deferredInstallPrompt?"installNativeBtn":"installDoneBtn");
+}
+function runInstallPrompt(){
+  if(!deferredInstallPrompt){ openInstall(); return; }
+  var promptEvent=deferredInstallPrompt;
+  deferredInstallPrompt=null;
+  promptEvent.prompt();
+  promptEvent.userChoice.then(function(choice){
+    refreshInstallButton();
+    if(choice && choice.outcome==="accepted") closeModal(installModal);
+    else openInstall();
+  }).catch(function(){ openInstall(); });
+}
+installBtn.addEventListener("click",function(){
+  if(deferredInstallPrompt) runInstallPrompt();
+  else openInstall();
+});
+document.getElementById("installNativeBtn").addEventListener("click",runInstallPrompt);
+document.getElementById("installClose").addEventListener("click",function(){ closeModal(installModal); });
+document.getElementById("installDoneBtn").addEventListener("click",function(){ closeModal(installModal); });
+installModal.addEventListener("click",function(e){ if(e.target===installModal) closeModal(installModal); });
+refreshInstallButton();
+
+/* Service worker registration and update flow. */
+if("serviceWorker" in navigator && location.protocol!=="file:"){
+  var refreshingForUpdate=false;
+  navigator.serviceWorker.addEventListener("controllerchange",function(){
+    if(refreshingForUpdate) window.location.reload();
+  });
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register("sw.js").then(function(registration){
+      function watchWorker(worker){
+        if(!worker) return;
+        worker.addEventListener("statechange",function(){
+          if(worker.state==="installed" && navigator.serviceWorker.controller){
+            showBanner("A Thailand Eating update is ready.","Reload",function(){
+              refreshingForUpdate=true;
+              worker.postMessage({type:"SKIP_WAITING"});
+              setTimeout(function(){ window.location.reload(); },800);
+            });
+          }
+        });
+      }
+      if(registration.waiting && navigator.serviceWorker.controller) watchWorker(registration.waiting);
+      registration.addEventListener("updatefound",function(){ watchWorker(registration.installing); });
+      registration.update().catch(function(){});
+    }).catch(function(){});
+  });
+}
+
+/* Share-link import and manifest shortcuts. */
+function handleInitialHash(){
+  var hash=location.hash||"";
+  if(hash.indexOf("#rec=")===0){
+    var rec=decodeShare(hash);
+    history.replaceState(null,"",location.pathname+location.search);
+    if(rec) importSharedRec(rec);
+    else showBanner("That shared recommendation link could not be read.");
+    return true;
+  }
+  if(hash==="#add-place"){
+    history.replaceState(null,"",location.pathname+location.search);
+    openAddPlace();
+    return true;
+  }
+  if(hash==="#my-places"){
+    history.replaceState(null,"",location.pathname+location.search);
+    showUserSection("mine",null);
+    return true;
+  }
+  return false;
+}
+document.addEventListener("keydown",function(e){
+  if(e.key!=="Escape") return;
+  if(!addPlaceModal.hidden) closeModal(addPlaceModal);
+  else if(!shareModal.hidden) closeModal(shareModal);
+  else if(!installModal.hidden) closeModal(installModal);
+});
+
 render();
-openLogic(); /* explain the logic on first open; ? reopens it */
+if(!handleInitialHash() && !storageGet(LOGIC_SEEN_KEY,false)){
+  openLogic(); /* explain the logic on first open; ? reopens it */
+  storageSet(LOGIC_SEEN_KEY,true);
+}
 setInterval(render,60000); /* keep Open now badges honest as Bangkok time moves */
 </script>
 </body>

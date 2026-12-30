@@ -44,6 +44,35 @@ for (const m of index.matchAll(/<(input|select)\b[^>]*>/gi)) {
 if (!index.includes('rows.length===1?"":"s"')) fail("count line does not singularise 1 place");
 if (/\.count(-line)?\{[^}]*text-overflow:ellipsis/.test(index)) fail("count line truncates with ellipsis");
 if (!index.includes("<span>฿1k</span>")) fail("price tick labels not shortened");
+// 30 Dec 2026: user recommendations, sharing, PWA and Logo 3.
+for (const needle of [
+  "Thailand Eating Under ฿5,000", "icon.svg", "manifest.webmanifest",
+  "Add your place", "My places", "Shared recommendations",
+  "Tell people why they should go here", "Save to home screen",
+  "photon.komoot.io", "TE1.", "serviceWorker"
+]) {
+  if (!index.includes(needle)) fail(`index.html missing user/PWA feature: ${needle}`);
+}
+for (const file of ["manifest.webmanifest", "sw.js", "icon.svg", "icon-maskable.svg"]) {
+  if (!existsSync(file)) fail(`${file} missing`);
+}
+if (existsSync("manifest.webmanifest")) {
+  try {
+    const manifest = JSON.parse(readFileSync("manifest.webmanifest", "utf8"));
+    if (manifest.display !== "standalone") fail("manifest display is not standalone");
+    if (!manifest.icons?.some((icon) => icon.purpose === "any")) fail("manifest has no any-purpose icon");
+    if (!manifest.icons?.some((icon) => icon.purpose === "maskable")) fail("manifest has no maskable icon");
+  } catch (e) { fail(`manifest does not parse: ${e.message}`); }
+}
+if (existsSync("sw.js")) {
+  const sw = readFileSync("sw.js", "utf8");
+  try { new vm.Script(sw, { filename: "sw.js" }); }
+  catch (e) { fail(`sw.js does not parse: ${e.message}`); }
+  if (!sw.includes("SKIP_WAITING")) fail("sw.js has no update flow");
+}
+if (existsSync("icon.svg") && !readFileSync("icon.svg", "utf8").includes("data:image/webp;base64,")) {
+  fail("icon.svg does not contain the chosen Logo 3 image");
+}
 if (failures.length) {
   for (const f of failures) console.error(`FAIL: ${f}`);
   process.exit(1);

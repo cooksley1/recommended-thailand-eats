@@ -10,7 +10,9 @@ Tapping a map pin opens that restaurant card with Details expanded. Each card ha
 
 Prices are indicative, before drinks. ++ adds about 17.7% for service and VAT. Confirm prices, hours and booking before going, as menus and hours change.
 
-Single static page: `index.html`. No build step. The repo and URL keep the old Bangkok name so existing links keep working.
+Single static page: `index.html`, plus `manifest.webmanifest`, `sw.js` and Logo 3 noodle bowl icons for Save to home screen and offline use. No build step. The repo and URL keep the old Bangkok name so existing links keep working.
+
+Users can add their own recommendation by searching OpenStreetMap through Photon, pasting a full Google Maps link, or adding manually. My places and Shared recommendations are stored only in that browser on that device. Sharing encodes one place and its optional comment in a link or TE1 code for someone else to import. There is no account, backend, public feed or moderation queue. Google Places is not used because it needs a billed API key and its terms restrict storing most place content.
 
 Operator: The Slow Travel Planner, ABN 83 769 682 696. Corrections and removal requests: admin@theslowtravelplanner.com. `legal.html` is the privacy and terms page, linked from the footer.
 

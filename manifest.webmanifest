@@ -1,0 +1,57 @@
+{
+  "background_color": "#efe8d0",
+  "categories": [
+    "food",
+    "travel"
+  ],
+  "description": "Restaurants across Thailand with lunch or dinner under 5,000 baht per person, plus your own saved recommendations.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "any",
+      "src": "icon.svg",
+      "type": "image/svg+xml"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "any",
+      "src": "icon-maskable.svg",
+      "type": "image/svg+xml"
+    }
+  ],
+  "id": "./",
+  "lang": "en-AU",
+  "name": "Thailand Eating Under ฿5,000",
+  "orientation": "portrait",
+  "scope": "./",
+  "short_name": "Thai Eating",
+  "shortcuts": [
+    {
+      "icons": [
+        {
+          "sizes": "any",
+          "src": "icon.svg",
+          "type": "image/svg+xml"
+        }
+      ],
+      "name": "My places",
+      "short_name": "My places",
+      "url": "./#my-places"
+    },
+    {
+      "icons": [
+        {
+          "sizes": "any",
+          "src": "icon.svg",
+          "type": "image/svg+xml"
+        }
+      ],
+      "name": "Add your place",
+      "short_name": "Add place",
+      "url": "./#add-place"
+    }
+  ],
+  "start_url": "./",
+  "theme_color": "#1f4a3c"
+}

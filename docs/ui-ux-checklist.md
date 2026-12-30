@@ -5,6 +5,10 @@ commits without it.
 
 ## This change
 
+- Date: 2026-12-30 user recommendations, PWA and Logo 3 header
+- Commit scope: compact header with Thailand Eating Under ฿5,000 and chosen Logo 3 noodle bowl; Add your place search through Photon/OpenStreetMap, Google Maps link paste and manual add; optional why-go comment, price, cuisine, meal, website, Instagram, photo and hours; My places and Shared recommendations filters; local storage only; share link and TE1 code import; edit and remove; Save to home screen with Android install prompt, iOS Safari instructions, manifest, Logo 3 icons and favicon, service worker offline shell and update reload banner.
+- Evidence: gate, local 412px checks where available, then live Pages 412px light and dark step-through recorded by parent after push. Browser-only install prompt and true device width remain parent checks.
+
 - Date: 2026-12-30 count grammar, slider labels, count wrap
 - Commit scope: count line reads 1 place not 1 places; price tick labels shortened to ฿500, ฿1k, ฿2k, ฿4k, ฿4k+ in equal cells with a shorter Max price head and narrower Filters button so labels are not cramped at 412px; count line wraps in full instead of truncating with an ellipsis, stamp and map button wrap below when needed.
 - Evidence: gate, then live Pages 412px light and dark step-through recorded by parent after push.
