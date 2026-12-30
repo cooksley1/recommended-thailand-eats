@@ -59,7 +59,7 @@ const sandbox = {
   parseHours: () => [[], [], [[690, 870], [1050, 1320]], [], [], [], []],
 };
 vm.createContext(sandbox);
-for (const name of ["normalizeRec", "recKey", "missingRecFields", "mergeRecFields",
+for (const name of ["parsePriceInput", "normalizeRec", "recKey", "missingRecFields", "mergeRecFields",
   "osmOpeningHoursToSpec", "mealFromHoursSpec", "instagramFromValue",
   "osmTagsToRec", "searchInitialismAliases", "guideMatchForRec", "mergeGuideMatch", "nearestListedCity"]) {
   vm.runInContext(extractFunction(name), sandbox);

@@ -145,7 +145,7 @@ else {
 }
 // 30 Dec 2026: Foursquare Open Source Places Thailand index.
 for (const needle of ["loadFsqShard", "fsqSearchResults", "Foursquare Thailand place index",
-  "places/NOTICE.txt", "share-cards-17"]) {
+  "places/NOTICE.txt", "saved-places-typed-price-18"]) {
   if (!index.includes(needle)) fail(`index.html missing Foursquare index feature: ${needle}`);
 }
 for (const file of ["places/NOTICE.txt", "places/o.json", "places/t.json", "places/s.json",
@@ -171,6 +171,14 @@ else {
   const t = spawnSync("node", ["scripts/test-share.mjs"], { encoding: "utf8" });
   process.stdout.write(t.stdout || "");
   if (t.status !== 0) fail(`share tests failed: ${(t.stderr || "").trim()}`);
+}
+// 30 Dec 2026: Saved places persist in localStorage for guide, My
+// and Shared cards, old tab snapshot migrates, typed spend exact.
+if (!existsSync("scripts/test-saved-places.mjs")) fail("scripts/test-saved-places.mjs missing");
+else {
+  const t = spawnSync("node", ["scripts/test-saved-places.mjs"], { encoding: "utf8" });
+  process.stdout.write(t.stdout || "");
+  if (t.status !== 0) fail(`saved places tests failed: ${(t.stderr || "").trim()}`);
 }
 if (failures.length) {
   for (const f of failures) console.error(`FAIL: ${f}`);

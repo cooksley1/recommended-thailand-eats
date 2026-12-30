@@ -119,15 +119,15 @@ for (const needle of [
   'window.addEventListener("hashchange"',
   ".actions:has(>:nth-child(6))", ".actions:has(>:nth-child(7))",
   ".field[hidden]",
-  "share-cards-17",
+  "saved-places-typed-price-18",
 ]) {
   check(`wiring present: ${needle}`, index.includes(needle));
 }
 check("old user-only share button is gone",
   !index.includes("data-share-place"));
 check("page and worker versions match",
-  index.includes('APP_VERSION="2026-12-30-share-cards-17"') &&
-  sw.includes('VERSION = "2026-12-30-share-cards-17"'));
+  index.includes('APP_VERSION="2026-12-30-saved-places-typed-price-18"') &&
+  sw.includes('VERSION = "2026-12-30-saved-places-typed-price-18"'));
 
 if (failures) {
   console.error(`share tests: ${failures} failure(s)`);
