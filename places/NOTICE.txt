@@ -1,0 +1,26 @@
+Place index data in this folder is derived from Foursquare Open
+Source Places, release 2025-02-06, Copyright 2025 Foursquare Labs,
+Inc.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at:
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+implied. See the License for the specific language governing
+permissions and limitations under the License.
+
+Changes made for Recommended Thailand Eats, 30 December 2026:
+filtered to dining and drinking places in Thailand within 60km of
+the 12 listed cities, not marked closed, refreshed since 2022,
+with a Latin-script name. Kept name, coordinates, address, locality,
+phone, website, Instagram, last category label and refresh month.
+Split into shard files by name letter for on-device search. Records
+can be stale. Check address and hours before going.
+
+Source release obtained from the Fused copy on Source Cooperative:
+https://source.coop/fused/fsq-os-places
