@@ -5,6 +5,10 @@ commits without it.
 
 ## This change
 
+- Date: 2026-12-31 daily data check
+- Commit scope: Data only, no layout or control change. Updated 31 Dec 2026 stamps, 23 places rechecked from MACHRI to Maadae Slow Fish Kitchen, New Year festive notes, Chiang Mai price corrections, three Google scores filled, Kao.Piak.Sen coordinates added. Page and worker version 2026-12-31-daily-25.
+- Evidence: gate on index.html, README.md, sw.js and docs/ui-ux-checklist.md, then live Pages check and 412px step-through of city switch, Near me denied path, Open now and the logic pop-up.
+
 - Date: 2026-12-30 exact universal share icon
 - Commit scope: Glen supplied the universal share icon image: three hollow circles joined by two diagonal connectors, left circle centred, right circles top and bottom. The top-right card share control now uses that exact geometry at 20px inside the existing 36px circular button, replacing the box-and-arrow glyph. Accessible Share label, tooltip, blocked over-cap state and the fixed one-line action row are unchanged. Page and worker version universal-share-icon-20.
 - Evidence: scripts/test-share.mjs and scripts/check-static.mjs require all three circle elements and both connector paths and reject the box-and-arrow paths, run inside the gate. Local 412px light and dark render check of the icon geometry and card layout, then parent live step-through after push.

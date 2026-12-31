@@ -5,7 +5,7 @@
    are stale-while-revalidate. Cross-origin search, fonts, photos and
    map requests are left alone, so no user recommendation or search
    query is cached here. */
-const VERSION = "2026-12-31-recall-24";
+const VERSION = "2026-12-31-daily-25";
 const CACHE = "thailand-eating-" + VERSION;
 const SHELL = [
   "./",
