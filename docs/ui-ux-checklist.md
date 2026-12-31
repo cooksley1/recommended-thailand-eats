@@ -6,7 +6,7 @@ commits without it.
 ## This change
 
 - Date: 2026-12-31 daily data check
-- Commit scope: Data only, no layout or control change. Updated 31 Dec 2026 stamps, 23 places rechecked from MACHRI to Maadae Slow Fish Kitchen, New Year festive notes, Chiang Mai price corrections, three Google scores filled, Kao.Piak.Sen coordinates added. Page and worker version 2026-12-31-daily-25.
+- Commit scope: Data only, no layout or control change. Updated 31 Dec 2026 stamps, 23 places rechecked from MACHRI to Maadae Slow Fish Kitchen, New Year festive notes, Chiang Mai price corrections, three Google scores filled, Kao.Piak.Sen coordinates added. Page and worker version 2026-12-31-daily-26. Live step-through found stale 30 Dec dates in the footer and pop-up body, fixed same round.
 - Evidence: gate on index.html, README.md, sw.js and docs/ui-ux-checklist.md, then live Pages check and 412px step-through of city switch, Near me denied path, Open now and the logic pop-up.
 
 - Date: 2026-12-30 exact universal share icon
