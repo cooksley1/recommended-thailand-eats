@@ -26,7 +26,7 @@ vm.createContext(sandbox);
 vm.runInContext(block[1], sandbox);
 const payload = sandbox.cardSharePayload;
 const parsePlaceHash = sandbox.parsePlaceHash;
-const BASE = "https://cooksley1.github.io/bangkok-eating-under-3500/";
+const BASE = "https://cooksley1.github.io/recommended-thailand-eats/";
 
 function guideRow(name, city, priceLabel) {
   const row = [name, "michelin", "Guide", "both", 1000, priceLabel, false,

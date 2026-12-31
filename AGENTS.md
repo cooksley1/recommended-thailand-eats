@@ -1,4 +1,4 @@
-# bangkok-eating-under-3500
+# recommended-thailand-eats
 
 ## Mandatory pre-push gate (30 Dec 2026)
 

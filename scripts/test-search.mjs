@@ -36,7 +36,7 @@ check("enrichment block present", !!enrichBlock);
 const sandbox = {
   console, Promise, URL, URLSearchParams, AbortController, setTimeout, clearTimeout,
   fetch: () => Promise.reject(new Error("offline in test")),
-  document: { baseURI: "https://cooksley1.github.io/bangkok-eating-under-3500/" },
+  document: { baseURI: "https://cooksley1.github.io/recommended-thailand-eats/" },
   DATA: [], GEO: {},
   CITY_CENTRES: { Bangkok: [13.7563, 100.5018], "Chiang Mai": [18.7883, 98.9853] },
   cleanText: (v, max) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, max || 200),
@@ -345,9 +345,9 @@ check("full Maps TMD enriches", sandbox.inferRecDetails(tmdFull).cuisine==="Stea
   const rows=await sandbox.loadFsqShard("q");
   check("shard plain-url retry after versioned 404",
     rows[0][0]==="Retry Place" &&
-    urls[0][0]==="https://cooksley1.github.io/bangkok-eating-under-3500/places/q.json?v=2025-02-06" &&
+    urls[0][0]==="https://cooksley1.github.io/recommended-thailand-eats/places/q.json?v=2025-02-06" &&
     urls[0][1]==="no-cache" &&
-    urls[1][0]==="https://cooksley1.github.io/bangkok-eating-under-3500/places/q.json" &&
+    urls[1][0]==="https://cooksley1.github.io/recommended-thailand-eats/places/q.json" &&
     urls[1][1]==="reload");
 }
 {
