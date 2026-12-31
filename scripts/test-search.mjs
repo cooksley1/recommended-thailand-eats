@@ -101,7 +101,7 @@ const ranked = sandbox.rankPlaceResults([photonRec, nominatimRec,
   sandbox.normalizeRec({ name: "Sushi Ichiban", city: "Chiang Mai", lat: 18.78, lng: 98.98 }, "mine")],
   "Ginza Sushi Ichi BKK", "Bangkok");
 check("rank dedupes OSM id and puts Ginza first",
-  ranked.length === 2 && ranked[0].name === "Ginza Sushi Ichi");
+  ranked.length === 1 && ranked[0].name === "Ginza Sushi Ichi");
 
 /* Enrichment: sparse node becomes a full, honest card. */
 const enriched = sandbox.inferRecDetails(photonRec);
@@ -368,6 +368,28 @@ check("shard timeout wiring", index.includes("controller.abort(); },12000)"));
 check("stale results cleared on link paste",
   (index.match(/clearPlaceSearchResults\(\)/g)||[]).length>=4 &&
   index.includes('document.getElementById("placeResults").innerHTML=""'));
+
+/* Named recall set, 31 Dec 2026. Found or duplicate-blocked cases
+   above plus absent-from-free-sources cases must not false-match:
+   Sorn, Jeh O Chula and Woo Cafe were absent from the Foursquare
+   index sample, and substring or generic-word hits (Samosorn,
+   Aksorn, Wake Up Coffee) are not those restaurants. */
+for (const [query, wrong] of [["Sorn","Samosorn"],["Sorn","Aksorn"],
+  ["Sorn","Methavalai Sorndaeng"],["Jeh O Chula","JOMO Bakehouse"],
+  ["Woo Cafe","Wake Up Coffee"],["Ginza Sushi Ichi BKK","Gen Sushi II"],
+  ["MK Restaurant Bangkok","TMD: Todd Meat D"]]) {
+  check(`recall absent not false strong: ${query} vs ${wrong}`,
+    sandbox.searchNameScore(query,wrong)<1.28);
+}
+check("recall Sorn absent from fsq strong",
+  !sandbox.fsqSearchResults(fsqRows("s"),"Sorn","Bangkok").some(r=>r._fsqScore>=1.28&&/^Sorn\b/i.test(r.name)));
+check("recall Woo Cafe absent from fsq strong",
+  !sandbox.fsqSearchResults(fsqRows("w"),"Woo Cafe","Chiang Mai").some(r=>r._fsqScore>=1.28&&/^Woo Cafe\b/i.test(r.name)));
+check("acronym query strong not exact for expanded name",
+  sandbox.searchNameScore("TMD","Todd Meat D")>=1.28 &&
+  sandbox.searchNameScore("TMD","Tham Ma Da")<1.9);
+check("guide cuisine is not a name alias",
+  !index.includes("[row.mapsQ,row.cuisine]"));
 
 if (failures) process.exit(1);
 console.log("search tests: Toritaro seed and close-match separation, Kazan branches, broad Thai/Japanese/English sample, Ginza variants, dedupe, gasearch link, Foursquare index and enrichment pass");

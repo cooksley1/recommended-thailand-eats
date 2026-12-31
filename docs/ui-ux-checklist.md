@@ -126,3 +126,7 @@ Light gold pill text was 3.81:1 on the background and 3.52:1 on gold-soft. Token
 - Date: 2026-12-30 controls grid clean-up
 - Commit scope: controls section rebuilt as fixed aligned grids at 412px: search with short placeholder beside a 132px sort select with short labels (Cheapest, Priciest, Name A–Z, Google score), city select with Near me and Open now in one 44px row, price slider beside a 112px Filters button showing a count when filters are active with the full combination in its accessible label and the count line, count beside an "Updated 30 Dec 2026" stamp replacing "Daily check", and View on map with Add your place as equal 44px buttons. Count line no longer repeats the default All places or sort label already shown in the controls. Page and worker version controls-grid-23.
 - Evidence: static guards in scripts/check-static.mjs for the grid columns, short labels and Updated stamp with no Daily check text left, gate on exact changed files, local 412px light and dark screenshots and geometry check; live step-through recorded by parent after push.
+
+- Date: 2026-12-31 search recall scoring
+- Commit scope: general name scoring only, no new controls. Coverage gate stops substring and generic-word false strong matches, guide cuisine no longer a name alias, acronym-only matches strong not exact. Page and worker version recall-24.
+- Evidence: named recall set in scripts/test-search.mjs, gate on exact changed files. Live 412px light and dark add-search step-through owed after push, held to 1 Jan 2027 for GitHub Actions budget.

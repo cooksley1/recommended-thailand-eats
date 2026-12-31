@@ -2397,9 +2397,6 @@ function searchInitialismAliases(value){
   function add(v){ if(v && !seen[v]){ seen[v]=1; out.push(v); } }
   add(toks.join(" "));
   if(toks.length>=3){
-    var initials=toks.map(function(t){ return t[0]; }).join("");
-    add(initials+" "+toks.join(" "));
-    add(initials);
     /* Colon initialism: "TMD: Todd Meat D" is also stored and
        searched as "Todd Meat D" and as "TMD". The same rule covers
        any acronym that is exactly the initials of the words after it. */
@@ -3466,25 +3463,47 @@ function searchNameScore(query,name,aliases){
     if(!nCompact) return;
     var score=0;
     if(qCompact===nCompact) score=2;
-    else if(nCompact.indexOf(qCompact)>-1 || qCompact.indexOf(nCompact)>-1) score=1.72;
+    else if((nTokens.indexOf(qCompact)>-1 || qTokens.indexOf(nCompact)>-1) ||
+      (qTokens.length>1 && qTokens.every(function(t){ return nTokens.indexOf(t)>-1; })) ||
+      (nTokens.length>1 && searchTokens(candidate).every(function(t){ return qTokens.indexOf(t)>-1; }))) score=1.72;
+    /* Acronym-only query against expanded name: strong, never exact,
+       because initials collide across unrelated places. */
+    if(qTokens.length===1 && qCompact.length>=2 && qCompact.length<=6 &&
+      dupNorm(candidate).split(" ").filter(Boolean).map(function(t){ return t[0]; }).join("")===qCompact)
+      score=Math.max(score,1.35);
     var tokenScore=qTokens.reduce(function(sum,qt){
       var bestToken=0;
       nTokens.forEach(function(nt){
         if(qt===nt) bestToken=1;
-        else if(nt.indexOf(qt)>-1 || qt.indexOf(nt)>-1) bestToken=Math.max(bestToken,0.88);
-        else bestToken=Math.max(bestToken,searchEditRatio(qt,nt));
+        else if(Math.min(qt.length,nt.length)>=4 &&
+          (nt.indexOf(qt)===0 || qt.indexOf(nt)===0)) bestToken=Math.max(bestToken,0.88);
+        else { var ratio=searchEditRatio(qt,nt);
+          if(ratio>=0.75) bestToken=Math.max(bestToken,ratio); }
       });
       /* A joined query can match split name tokens and the reverse. */
-      if(nCompact.indexOf(qt)>-1) bestToken=Math.max(bestToken,0.94);
+      if(qt.length>=4 && nTokens.indexOf(qt)>-1) bestToken=Math.max(bestToken,0.94);
       return sum+bestToken;
     },0)/qTokens.length;
     score=Math.max(score,tokenScore*1.55,searchEditRatio(qCompact,nCompact)*1.45);
     /* Distinctive-token gate: Tori Tori is close to Toritaro, not an
        exact match, because taro is missing. */
     var distinctiveHit=qTokens.some(function(qt){
-      return qt.length>=4 && (nTokens.indexOf(qt)>-1 || nCompact.indexOf(qt)>-1);
+      return qt.length>=4 && nTokens.indexOf(qt)>-1;
     });
-    if(!distinctiveHit && qTokens.some(function(t){ return t.length>=4; })) score=Math.min(score,0.82);
+    if(score<1.9 && !distinctiveHit && qTokens.some(function(t){ return t.length>=4; })) score=Math.min(score,0.82);
+    /* Coverage gate, 31 Dec 2026 recall sweep: one shared generic word
+       (sushi, cafe) or a substring (Sorn in Samosorn) must not make an
+       unrelated place a strong match. Strong needs most query words. */
+    var covered=qTokens.filter(function(qt){
+      return nTokens.some(function(nt){ return qt===nt ||
+        (Math.min(qt.length,nt.length)>=4 && (nt.indexOf(qt)===0 || qt.indexOf(nt)===0)) ||
+        searchEditRatio(qt,nt)>=0.8; });
+    }).length;
+    if(score<1.9 && qTokens.length>1 && covered/qTokens.length<0.66)
+      score=Math.min(score,0.82);
+    if(score<1.9 && qTokens.length===1 && covered===0 &&
+      dupNorm(candidate).split(" ").filter(Boolean).map(function(t){ return t[0]; }).join("")!==qCompact)
+      score=Math.min(score,0.82);
     if(score>best) best=score;
   });
   });
@@ -3857,7 +3876,7 @@ function guideSearchResults(query,city){
   return DATA.filter(function(row){
     if(row.userRec) return false;
     if(city && city!=="all" && row.city!==city) return false;
-    return searchNameScore(query,row[0],[row.mapsQ,row.cuisine])>=1.28;
+    return searchNameScore(query,row[0],[row.mapsQ])>=1.28;
   }).slice(0,20).map(function(row){
     return attachSearchMeta(normalizeRec({
       name:row[0],city:row.city,cuisine:row.cuisine,price:row[4],meal:row[3],
@@ -4945,7 +4964,7 @@ refreshInstallButton();
 /* Theme: system by default, visible toggle cycles System, Light,
    Dark and persists the choice on this device only. */
 var THEME_KEY="thailandEating.theme.v1";
-var APP_VERSION="2026-12-30-controls-grid-23";
+var APP_VERSION="2026-12-31-recall-24";
 function storedTheme(){
   var value=storageGet(THEME_KEY,"system");
   return ["system","light","dark"].indexOf(value)>-1?value:"system";
