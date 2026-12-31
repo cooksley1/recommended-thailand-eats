@@ -179,7 +179,7 @@ footer p{margin:0 0 6px}
 .count-line{min-width:0;font-size:13px;line-height:1.35;color:var(--muted);margin:0;overflow-wrap:anywhere}
 .count-row2 .updated-stamp{white-space:nowrap;text-align:right}
 .map-btn{width:100%;border:1px solid var(--red);background:var(--surface);color:var(--red);border-radius:12px;
-  padding:0 10px;font-weight:800;font-size:13px;line-height:1.2;cursor:pointer;height:44px;min-height:44px;white-space:nowrap}
+  padding:0 4px;font-weight:800;font-size:12.5px;line-height:1.2;cursor:pointer;height:44px;min-height:44px;white-space:nowrap}
 .updated-stamp{font-size:12px;line-height:1.35;color:var(--muted);margin:0}
 .modal .updated-stamp{font-size:12.5px;font-weight:700;color:var(--muted);margin:0 0 10px}
 .count-line strong{color:var(--ink)}
@@ -239,11 +239,11 @@ footer p{margin:0 0 6px}
 .app-head{display:flex;align-items:center;gap:10px;padding:14px 0 10px;min-width:0}
 .app-logo{width:46px;height:46px;flex:0 0 auto;border-radius:12px;box-shadow:var(--shadow)}
 .app-head-text{min-width:0;flex:1 1 auto}
-.app-head h1{font-family:Fraunces,Georgia,serif;font-size:23px;line-height:1.05;margin:0;overflow-wrap:anywhere}
+.app-head h1{font-family:Fraunces,Georgia,serif;font-size:23px;line-height:1.05;margin:0;overflow-wrap:normal;word-break:normal;hyphens:none}
 .app-head-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
 .app-head-actions .help-btn{width:36px;height:36px;min-height:36px}
-@media(max-width:480px){.app-head{padding:10px 0 8px;gap:9px}.app-logo{width:42px;height:42px;border-radius:11px}.app-head h1{font-size:21px}}
-.add-btn{width:100%;border-radius:12px;font-weight:800;font-size:13px;line-height:1.2;cursor:pointer;height:44px;min-height:44px;padding:0 10px;white-space:nowrap}
+@media(max-width:480px){.app-head{padding:10px 0 8px;gap:8px}.app-logo{width:40px;height:40px;border-radius:11px}.app-head h1{font-size:19px;letter-spacing:-.01em}.app-head-actions{gap:4px}.theme-btn{padding:6px 8px;font-size:11.5px}}
+.add-btn{width:100%;border-radius:12px;font-weight:800;font-size:12.5px;line-height:1.2;cursor:pointer;height:44px;min-height:44px;padding:0 4px;white-space:nowrap}
 .add-btn{border:1px solid var(--green);background:var(--green);color:#fff}
 .install-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-height:36px;padding:0;border-radius:999px;cursor:pointer;border:1px solid var(--gold);background:var(--gold-soft);color:var(--gold)}
 .install-btn svg{width:19px;height:19px;flex:0 0 auto}
@@ -307,8 +307,8 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
 .theme-btn{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 10px;font-weight:800;font-size:12px;cursor:pointer;min-height:36px;white-space:nowrap}
 .dup-compare{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface2);margin:8px 0}
 .dup-compare p{margin:0 0 6px}.dup-compare p:last-child{margin-bottom:0}
-.actions-row{grid-template-columns:repeat(3,minmax(0,1fr))}
-.feedback-btn{width:100%;border:1px solid var(--gold);background:var(--gold-soft);color:var(--ink);border-radius:12px;padding:0 6px;font-weight:800;font-size:13px;line-height:1.2;cursor:pointer;height:44px;min-height:44px;white-space:nowrap}
+.actions-row{grid-template-columns:minmax(0,.95fr) minmax(0,1.2fr) minmax(0,.85fr)}
+.feedback-btn{width:100%;border:1px solid var(--gold);background:var(--gold-soft);color:var(--ink);border-radius:12px;padding:0 4px;font-weight:800;font-size:12.5px;line-height:1.2;cursor:pointer;height:44px;min-height:44px;white-space:nowrap}
 .feedback-btn:active,.map-btn:active,.add-btn:active{transform:scale(.98)}
 .feedback-rating{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
 .feedback-rating label{position:relative;display:flex;align-items:center;justify-content:center;min-height:48px;padding:8px 4px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-weight:800;font-size:14px;cursor:pointer;text-align:center}
@@ -417,7 +417,7 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
     <p><strong>Menus:</strong> checked 28 to 31 Dec 2026. "Menu ฿" means the linked menu shows prices: official menu first choice, then booking page, then a menu site. Plain "Menu" means no food prices shown. No Menu button means no menu link found (not found), stated in Details. Some official menus are the dinner menu, priced above the lunch figure on the card; Details says so where that applies. The Source link for each price is in Details.</p>
     <p>Prices change. Treat every figure as indicative and confirm at booking, in particular where a card is flagged as unverified or conflicting.</p>
     <p><strong>Who runs this list:</strong> The Slow Travel Planner, ABN 83 769 682 696. Corrections and removal requests: <a href="mailto:admin@theslowtravelplanner.com">admin@theslowtravelplanner.com</a>. Full detail: <a href="legal.html">privacy and terms</a>.</p>
-    <p><strong>Privacy:</strong> no account, cookies, analytics or advertising trackers on this page. My places and Shared recommendations are stored in this browser on this device, not sent to the operator. Place search first checks a Foursquare Open Source Places index stored with this page on your device, then sends your search words to Photon, Nominatim and Overpass, all OpenStreetMap services, only when you search. Checked branch seeds are stored in the page. Place index data: Foursquare Labs, Apache License 2.0, see places/NOTICE.txt. Picking a match sends its OpenStreetMap place ID, name and coordinates to Overpass, Wikidata and Wikimedia Commons to fill card details. Estimates from the name are labelled on the card. A share link or code contains the place and comment in the link itself, so anyone with that link can read it. Your saved places are stored only in this browser on this device and are not sent to the operator. Any location you allow for Near me stays in this tab and is not sent to the operator. Feedback opens a prefilled email in your own email app to admin@theslowtravelplanner.com, and nothing is sent until you press send there. The draft includes your answers, the page link, city and filters showing, screen size, theme and app version. Your reply email is included only if you type it. This list is hosted on GitHub Pages and fonts load from Google Fonts, so those hosts see connection details such as your IP address. Card background photos load faded from their photo hosts, so those hosts see connection details such as your IP address. Background photos belong to their owners and are shown faded for identification, not as an endorsement. Photo corrections and removal requests: admin@theslowtravelplanner.com. Menu, map and Instagram buttons open those sites, which have their own privacy terms. Guide names and scores belong to their owners and are shown with a source link, not as an endorsement.</p>
+    <p><strong>Privacy:</strong> no account, cookies, analytics or advertising trackers on this page. My places and Shared recommendations are stored in this browser on this device, not sent to the operator. Place search first checks a Foursquare Open Source Places index stored with this page on your device, then sends your search words to Photon, Nominatim and Overpass, all OpenStreetMap services, only when you search. Checked branch seeds are stored in the page. Place index data: Foursquare Labs, Apache License 2.0, see places/NOTICE.txt. Picking a match sends its OpenStreetMap place ID, name and coordinates to Overpass, Wikidata and Wikimedia Commons to fill card details. Estimates from the name are labelled on the card. A share link or code contains the place and comment in the link itself, so anyone with that link can read it. Your saved places are stored only in this browser on this device and are not sent to the operator. Any location you allow for Near me stays in this tab and is not sent to the operator. Feedback opens a prefilled email in your own email app to admin@theslowtravelplanner.com, and nothing is sent until you press send there. The draft includes your answers, the page link, city and filters showing, screen size, theme and app version. Your name and reply email are included only if you type them. This list is hosted on GitHub Pages and fonts load from Google Fonts, so those hosts see connection details such as your IP address. Card background photos load faded from their photo hosts, so those hosts see connection details such as your IP address. Background photos belong to their owners and are shown faded for identification, not as an endorsement. Photo corrections and removal requests: admin@theslowtravelplanner.com. Menu, map and Instagram buttons open those sites, which have their own privacy terms. Guide names and scores belong to their owners and are shown with a source link, not as an endorsement.</p>
   </footer>
 </div>
 
@@ -451,8 +451,12 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
           </select>
         </div>
         <div class="field">
-          <label for="feedbackComment">What got in the way? <span class="hint">One sentence is plenty.</span></label>
+          <label for="feedbackComment">What got in the way and/or what needs improving? <span class="hint">One sentence is plenty.</span></label>
           <textarea id="feedbackComment" maxlength="600" placeholder="For example: I could not find how to clear the filters."></textarea>
+        </div>
+        <div class="field">
+          <label for="feedbackName">Name <span class="hint">Optional.</span></label>
+          <input id="feedbackName" type="text" autocomplete="name" maxlength="80" placeholder="Your name">
         </div>
         <div class="field">
           <label for="feedbackEmail">Reply email <span class="hint">Optional, only if you want a reply.</span></label>
@@ -5024,7 +5028,7 @@ refreshInstallButton();
 /* Theme: system by default, visible toggle cycles System, Light,
    Dark and persists the choice on this device only. */
 var THEME_KEY="thailandEating.theme.v1";
-var APP_VERSION="2026-12-31-feedback-27";
+var APP_VERSION="2026-12-31-cosmetic-28";
 function storedTheme(){
   var value=storageGet(THEME_KEY,"system");
   return ["system","light","dark"].indexOf(value)>-1?value:"system";
@@ -5074,14 +5078,16 @@ function feedbackDraft(){
   var ease=document.querySelector('input[name="feedbackEase"]:checked');
   var task=document.getElementById("feedbackTask").value;
   var comment=document.getElementById("feedbackComment").value.trim();
+  var name=document.getElementById("feedbackName").value.trim();
   var email=document.getElementById("feedbackEmail").value.trim();
   var subject="Recommended Thailand Eats feedback"+(ease?": "+ease.value.toLowerCase():"");
   var body="How easy was it? "+(ease?ease.value:"Not chosen")+
     "\nWhat were you trying to do? "+(task||"Not chosen")+
-    "\nWhat got in the way? "+(comment||"Not written")+
+    "\nWhat got in the way and/or what needs improving? "+(comment||"Not written")+
+    "\nName: "+(name||"Not given")+
     "\nReply email: "+(email||"Not given")+
     "\n\nContext added by the page:\n"+feedbackContextText()+"\n";
-  return {ease:ease,comment:comment,email:email,subject:subject,body:body};
+  return {ease:ease,comment:comment,name:name,email:email,subject:subject,body:body};
 }
 function feedbackValid(draft){
   var error=document.getElementById("feedbackError");
@@ -5101,6 +5107,13 @@ function openFeedback(){
   document.getElementById("feedbackStatus").textContent="";
   openModal(feedbackModal,"feedbackTask");
 }
+function clearFeedbackError(){
+  var error=document.getElementById("feedbackError");
+  error.hidden=true;
+  error.textContent="";
+}
+document.getElementById("feedbackForm").addEventListener("input",clearFeedbackError);
+document.getElementById("feedbackForm").addEventListener("change",clearFeedbackError);
 document.getElementById("feedbackBtn").addEventListener("click",openFeedback);
 document.getElementById("feedbackClose").addEventListener("click",function(){ closeModal(feedbackModal); });
 feedbackModal.addEventListener("click",function(e){ if(e.target===feedbackModal) closeModal(feedbackModal); });

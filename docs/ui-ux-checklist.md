@@ -5,6 +5,10 @@ commits without it.
 
 ## This change
 
+- Date: 2026-12-31 cosmetic fixes
+- Commit scope: Header title no longer breaks inside Recommended at phone width, action row gives Add your place the widest column with tighter button padding so its label is not clipped, and feedback question reads What got in the way and/or what needs improving, optional name field joins optional reply email in the email and copy draft with privacy wording updated, and feedback validation error clears as soon as the rating or any field changes. Page and worker version cosmetic-28.
+- Evidence: static guards for title wrapping, action columns and feedback input/change clearing in the gate; local and live near-412px light and dark step-through after push.
+
 - Date: 2026-12-31 usability feedback form
 - Commit scope: Feedback button joins View on map and Add your place in one equal 44px row. Short form: Hard, Okay or Easy, what were you trying to do, what got in the way, optional reply email. Sends by prefilled email to admin@theslowtravelplanner.com from the visitor email app, copy fallback, context limited to page link, city, filters, screen size, theme and app version. Page and worker version feedback-27.
 - Evidence: static guards for button, fields, mailto route and privacy wording in the gate; local 412px light and dark step-through, then live Pages check after push.
