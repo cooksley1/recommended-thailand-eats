@@ -307,6 +307,17 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
 .theme-btn{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 10px;font-weight:800;font-size:12px;cursor:pointer;min-height:36px;white-space:nowrap}
 .dup-compare{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface2);margin:8px 0}
 .dup-compare p{margin:0 0 6px}.dup-compare p:last-child{margin-bottom:0}
+.actions-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+.feedback-btn{width:100%;border:1px solid var(--gold);background:var(--gold-soft);color:var(--ink);border-radius:12px;padding:0 6px;font-weight:800;font-size:13px;line-height:1.2;cursor:pointer;height:44px;min-height:44px;white-space:nowrap}
+.feedback-btn:active,.map-btn:active,.add-btn:active{transform:scale(.98)}
+.feedback-rating{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.feedback-rating label{position:relative;display:flex;align-items:center;justify-content:center;min-height:48px;padding:8px 4px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-weight:800;font-size:14px;cursor:pointer;text-align:center}
+.feedback-rating input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.feedback-rating label:has(input:checked){background:var(--green-soft);border-color:var(--green);color:var(--ink);box-shadow:inset 0 0 0 1px var(--green)}
+.feedback-rating label:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
+.feedback-form .field textarea{min-height:76px}
+.feedback-context{font-size:12.5px;color:var(--muted);background:var(--surface2);border-radius:10px;padding:9px 10px;margin-top:12px;overflow-wrap:anywhere}
+.feedback-context strong{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -378,6 +389,7 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
     <div class="actions-row">
       <button type="button" class="map-btn" id="mapBtn">View on map</button>
       <button type="button" class="add-btn" id="addPlaceBtn">+ Add your place</button>
+      <button type="button" class="feedback-btn" id="feedbackBtn">Feedback</button>
     </div>
     <div class="radius-row" id="radiusRow" hidden>
       <span>Within</span>
@@ -405,10 +417,58 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
     <p><strong>Menus:</strong> checked 28 to 31 Dec 2026. "Menu ฿" means the linked menu shows prices: official menu first choice, then booking page, then a menu site. Plain "Menu" means no food prices shown. No Menu button means no menu link found (not found), stated in Details. Some official menus are the dinner menu, priced above the lunch figure on the card; Details says so where that applies. The Source link for each price is in Details.</p>
     <p>Prices change. Treat every figure as indicative and confirm at booking, in particular where a card is flagged as unverified or conflicting.</p>
     <p><strong>Who runs this list:</strong> The Slow Travel Planner, ABN 83 769 682 696. Corrections and removal requests: <a href="mailto:admin@theslowtravelplanner.com">admin@theslowtravelplanner.com</a>. Full detail: <a href="legal.html">privacy and terms</a>.</p>
-    <p><strong>Privacy:</strong> no account, cookies, analytics or advertising trackers on this page. My places and Shared recommendations are stored in this browser on this device, not sent to the operator. Place search first checks a Foursquare Open Source Places index stored with this page on your device, then sends your search words to Photon, Nominatim and Overpass, all OpenStreetMap services, only when you search. Checked branch seeds are stored in the page. Place index data: Foursquare Labs, Apache License 2.0, see places/NOTICE.txt. Picking a match sends its OpenStreetMap place ID, name and coordinates to Overpass, Wikidata and Wikimedia Commons to fill card details. Estimates from the name are labelled on the card. A share link or code contains the place and comment in the link itself, so anyone with that link can read it. Your saved places are stored only in this browser on this device and are not sent to the operator. Any location you allow for Near me stays in this tab and is not sent to the operator. This list is hosted on GitHub Pages and fonts load from Google Fonts, so those hosts see connection details such as your IP address. Card background photos load faded from their photo hosts, so those hosts see connection details such as your IP address. Background photos belong to their owners and are shown faded for identification, not as an endorsement. Photo corrections and removal requests: admin@theslowtravelplanner.com. Menu, map and Instagram buttons open those sites, which have their own privacy terms. Guide names and scores belong to their owners and are shown with a source link, not as an endorsement.</p>
+    <p><strong>Privacy:</strong> no account, cookies, analytics or advertising trackers on this page. My places and Shared recommendations are stored in this browser on this device, not sent to the operator. Place search first checks a Foursquare Open Source Places index stored with this page on your device, then sends your search words to Photon, Nominatim and Overpass, all OpenStreetMap services, only when you search. Checked branch seeds are stored in the page. Place index data: Foursquare Labs, Apache License 2.0, see places/NOTICE.txt. Picking a match sends its OpenStreetMap place ID, name and coordinates to Overpass, Wikidata and Wikimedia Commons to fill card details. Estimates from the name are labelled on the card. A share link or code contains the place and comment in the link itself, so anyone with that link can read it. Your saved places are stored only in this browser on this device and are not sent to the operator. Any location you allow for Near me stays in this tab and is not sent to the operator. Feedback opens a prefilled email in your own email app to admin@theslowtravelplanner.com, and nothing is sent until you press send there. The draft includes your answers, the page link, city and filters showing, screen size, theme and app version. Your reply email is included only if you type it. This list is hosted on GitHub Pages and fonts load from Google Fonts, so those hosts see connection details such as your IP address. Card background photos load faded from their photo hosts, so those hosts see connection details such as your IP address. Background photos belong to their owners and are shown faded for identification, not as an endorsement. Photo corrections and removal requests: admin@theslowtravelplanner.com. Menu, map and Instagram buttons open those sites, which have their own privacy terms. Guide names and scores belong to their owners and are shown with a source link, not as an endorsement.</p>
   </footer>
 </div>
 
+
+<div class="modal-back" id="feedbackModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle">
+    <button type="button" class="close-x" id="feedbackClose" aria-label="Close">✕</button>
+    <h2 id="feedbackTitle">How was that?</h2>
+    <p>Short usability feedback helps most. This opens a ready-to-send email. Nothing is sent until you press send in your email app.</p>
+    <form id="feedbackForm" class="feedback-form" novalidate>
+      <div class="field">
+        <span id="feedbackEaseLabel"><strong>How easy was it?</strong></span>
+        <div class="feedback-rating" role="radiogroup" aria-labelledby="feedbackEaseLabel">
+          <label><input type="radio" name="feedbackEase" value="Hard" aria-label="Hard">Hard</label>
+          <label><input type="radio" name="feedbackEase" value="Okay" aria-label="Okay">Okay</label>
+          <label><input type="radio" name="feedbackEase" value="Easy" aria-label="Easy">Easy</label>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="feedbackTask">What were you trying to do?</label>
+          <select id="feedbackTask">
+            <option value="">Choose one (optional)</option>
+            <option>Find somewhere to eat</option>
+            <option>Search for a place</option>
+            <option>Add my place</option>
+            <option>Use filters or sorting</option>
+            <option>Use the map or Near me</option>
+            <option>Save or share a place</option>
+            <option>Something else</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="feedbackComment">What got in the way? <span class="hint">One sentence is plenty.</span></label>
+          <textarea id="feedbackComment" maxlength="600" placeholder="For example: I could not find how to clear the filters."></textarea>
+        </div>
+        <div class="field">
+          <label for="feedbackEmail">Reply email <span class="hint">Optional, only if you want a reply.</span></label>
+          <input id="feedbackEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
+        </div>
+      </div>
+      <p class="feedback-context" id="feedbackContext"></p>
+      <p class="form-error" id="feedbackError" role="alert" hidden></p>
+      <p class="form-note" id="feedbackStatus" role="status"></p>
+      <div class="modal-actions">
+        <button type="submit" class="primary-btn" id="feedbackSendBtn">Open email to send</button>
+        <button type="button" class="secondary-btn" id="feedbackCopyBtn">Copy feedback instead</button>
+      </div>
+    </form>
+  </div>
+</div>
 
 <div class="modal-back" id="addPlaceModal" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addPlaceTitle">
@@ -4964,7 +5024,7 @@ refreshInstallButton();
 /* Theme: system by default, visible toggle cycles System, Light,
    Dark and persists the choice on this device only. */
 var THEME_KEY="thailandEating.theme.v1";
-var APP_VERSION="2026-12-31-daily-26";
+var APP_VERSION="2026-12-31-feedback-27";
 function storedTheme(){
   var value=storageGet(THEME_KEY,"system");
   return ["system","light","dark"].indexOf(value)>-1?value:"system";
@@ -4996,6 +5056,74 @@ if(window.matchMedia){
   else if(themeMedia.addListener) themeMedia.addListener(onThemeMedia);
 }
 applyTheme(storedTheme());
+
+
+/* Usability feedback: static site, so the safest free route is a
+   prefilled email in the visitor's own email app. No secret, no
+   third-party form service, nothing sent until they press send. */
+var feedbackModal=document.getElementById("feedbackModal");
+function feedbackContextText(){
+  var city=document.getElementById("city");
+  var cityText=city&&city.selectedOptions&&city.selectedOptions[0]?city.selectedOptions[0].textContent:selectedCity;
+  var filters=(typeof activeFilters!=="undefined"&&activeFilters.length)?activeFilters.join(", "):"All places";
+  return "Page: "+location.href+"\nCity showing: "+cityText+"\nFilters: "+filters+
+    "\nScreen: "+window.innerWidth+" x "+window.innerHeight+"\nTheme: "+storedTheme()+" ("+effectiveTheme()+" showing)"+
+    "\nApp version: "+APP_VERSION;
+}
+function feedbackDraft(){
+  var ease=document.querySelector('input[name="feedbackEase"]:checked');
+  var task=document.getElementById("feedbackTask").value;
+  var comment=document.getElementById("feedbackComment").value.trim();
+  var email=document.getElementById("feedbackEmail").value.trim();
+  var subject="Recommended Thailand Eats feedback"+(ease?": "+ease.value.toLowerCase():"");
+  var body="How easy was it? "+(ease?ease.value:"Not chosen")+
+    "\nWhat were you trying to do? "+(task||"Not chosen")+
+    "\nWhat got in the way? "+(comment||"Not written")+
+    "\nReply email: "+(email||"Not given")+
+    "\n\nContext added by the page:\n"+feedbackContextText()+"\n";
+  return {ease:ease,comment:comment,email:email,subject:subject,body:body};
+}
+function feedbackValid(draft){
+  var error=document.getElementById("feedbackError");
+  var message="";
+  if(!draft.ease && !draft.comment) message="Tap Hard, Okay or Easy, or write one sentence. That is enough.";
+  else if(draft.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email)) message="That reply email does not look complete. Fix it or leave it blank.";
+  error.textContent=message;
+  error.hidden=!message;
+  if(message){
+    document.getElementById(draft.email&&draft.ease?"feedbackEmail":"feedbackComment").focus({preventScroll:true});
+  }
+  return !message;
+}
+function openFeedback(){
+  document.getElementById("feedbackContext").innerHTML="<strong>Added for context:</strong> page link, city and filters showing, screen size, theme and app version. No location, saved places or My places.";
+  document.getElementById("feedbackError").hidden=true;
+  document.getElementById("feedbackStatus").textContent="";
+  openModal(feedbackModal,"feedbackTask");
+}
+document.getElementById("feedbackBtn").addEventListener("click",openFeedback);
+document.getElementById("feedbackClose").addEventListener("click",function(){ closeModal(feedbackModal); });
+feedbackModal.addEventListener("click",function(e){ if(e.target===feedbackModal) closeModal(feedbackModal); });
+document.getElementById("feedbackForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var draft=feedbackDraft();
+  if(!feedbackValid(draft)) return;
+  document.getElementById("feedbackStatus").textContent="Opening your email app with the feedback filled in. Press send there to send it.";
+  window.location.href="mailto:admin@theslowtravelplanner.com?subject="+encodeURIComponent(draft.subject)+"&body="+encodeURIComponent(draft.body);
+});
+document.getElementById("feedbackCopyBtn").addEventListener("click",function(){
+  var draft=feedbackDraft();
+  if(!feedbackValid(draft)) return;
+  var text="To: admin@theslowtravelplanner.com\nSubject: "+draft.subject+"\n\n"+draft.body;
+  function done(){ document.getElementById("feedbackStatus").textContent="Copied. Paste it into an email to admin@theslowtravelplanner.com."; }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(function(){
+      document.getElementById("feedbackStatus").textContent="Copy did not work here. Use Open email to send instead.";
+    });
+  }else{
+    document.getElementById("feedbackStatus").textContent="Copy is not available here. Use Open email to send instead.";
+  }
+});
 
 /* Service worker registration and update flow.
    A stale first load must not keep old behaviour: check the live
@@ -5041,7 +5169,7 @@ function restoreUiStateAfterUpdate(){
   }catch(e){ return false; }
 }
 function updateReloadIsSafe(){
-  var modalIds=["addPlaceModal","shareModal","removeModal","installModal","logicModal","duplicateModal","mapModal","searchHelpModal"];
+  var modalIds=["addPlaceModal","shareModal","removeModal","installModal","logicModal","duplicateModal","mapModal","searchHelpModal","feedbackModal"];
   for(var i=0;i<modalIds.length;i++){
     var el=document.getElementById(modalIds[i]);
     if(el && !el.hidden) return false;
@@ -5152,6 +5280,7 @@ document.addEventListener("keydown",function(e){
   else if(!addPlaceModal.hidden) closeModal(addPlaceModal);
   else if(!shareModal.hidden) closeShareModal();
   else if(!installModal.hidden) closeModal(installModal);
+  else if(!feedbackModal.hidden) closeModal(feedbackModal);
 });
 
 window.addEventListener("hashchange",function(){ handleInitialHash(); });

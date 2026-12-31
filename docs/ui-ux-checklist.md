@@ -5,6 +5,10 @@ commits without it.
 
 ## This change
 
+- Date: 2026-12-31 usability feedback form
+- Commit scope: Feedback button joins View on map and Add your place in one equal 44px row. Short form: Hard, Okay or Easy, what were you trying to do, what got in the way, optional reply email. Sends by prefilled email to admin@theslowtravelplanner.com from the visitor email app, copy fallback, context limited to page link, city, filters, screen size, theme and app version. Page and worker version feedback-27.
+- Evidence: static guards for button, fields, mailto route and privacy wording in the gate; local 412px light and dark step-through, then live Pages check after push.
+
 - Date: 2026-12-31 daily data check
 - Commit scope: Data only, no layout or control change. Updated 31 Dec 2026 stamps, 23 places rechecked from MACHRI to Maadae Slow Fish Kitchen, New Year festive notes, Chiang Mai price corrections, three Google scores filled, Kao.Piak.Sen coordinates added. Page and worker version 2026-12-31-daily-26. Live step-through found stale 30 Dec dates in the footer and pop-up body, fixed same round.
 - Evidence: gate on index.html, README.md, sw.js and docs/ui-ux-checklist.md, then live Pages check and 412px step-through of city switch, Near me denied path, Open now and the logic pop-up.

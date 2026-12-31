@@ -210,7 +210,7 @@ else {
 }
 // 30 Dec 2026: Foursquare Open Source Places Thailand index.
 for (const needle of ["loadFsqShard", "fsqSearchResults", "Foursquare Thailand place index",
-  "places/NOTICE.txt", "daily-26"]) {
+  "places/NOTICE.txt", "feedback-27"]) {
   if (!index.includes(needle)) fail(`index.html missing Foursquare index feature: ${needle}`);
 }
 for (const file of ["places/NOTICE.txt", "places/o.json", "places/t.json", "places/s.json",
@@ -258,6 +258,18 @@ for (const needle of [
   'filterBtn.setAttribute("aria-label"'
 ]) {
   if (!index.includes(needle)) fail(`controls grid clean-up missing: ${needle}`);
+}
+// 31 Dec 2026: short usability feedback by prefilled email.
+for (const needle of [
+  'id="feedbackBtn">Feedback</button>', 'id="feedbackModal"',
+  "How easy was it?", "What were you trying to do?", "What got in the way?",
+  "Reply email", "Open email to send", "Copy feedback instead",
+  "mailto:admin@theslowtravelplanner.com?subject=",
+  "nothing is sent until you press send",
+  ".actions-row{grid-template-columns:repeat(3,minmax(0,1fr))}",
+  "feedback-27"
+]) {
+  if (!index.includes(needle)) fail(`feedback form missing: ${needle}`);
 }
 if (index.includes("Daily check") || index.includes("daily-stamp")) {
   fail("old Daily check stamp still present");
