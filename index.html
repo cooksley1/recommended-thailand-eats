@@ -466,6 +466,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .alert-btn svg{width:17px;height:17px}
 .alert-pop-body p{margin:0 0 8px}
 @media(prefers-reduced-motion:reduce){.price-btn,.alert-btn{transition:none}}
+
+/* Standard card meta, 1 Jan 2027: every card uses the same three rows
+   in the same order, tags, rating and meal with alert at the right,
+   then days and hours. Missing values keep their slot with a plain
+   not-found label, so nothing shifts between restaurants. */
+.meta-line{display:grid;gap:5px;align-items:stretch}
+.meta-tags{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:24px}
+.meta-facts{display:grid;grid-template-columns:minmax(0,1fr) auto 32px;align-items:center;column-gap:10px;min-height:32px}
+.meta-rating{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta-meal{white-space:nowrap;color:var(--ink);font-weight:600}
+.meta-missing{color:var(--muted);font-weight:500}
+.meta-hours{min-height:18px;line-height:1.35;color:var(--muted);overflow-wrap:anywhere}
+.meta-alert-slot{width:32px;height:32px;display:grid;place-items:center}
 </style>
 </head>
 <body>
@@ -2216,28 +2229,29 @@ function render(){
     var inShort = !!shortlist[r.id];
     var open = !!expanded[r.id];
     var star = r.scoreUnv ? "*" : "";
-    var meta = '<span class="pill '+r[1]+'">'+CAT_LABEL[r[1]]+"</span>";
-    if(selectedCity==="all" || r.city!==selectedCity) meta += '<span class="pill city">'+esc(r.city)+"</span>";
-    if(r.userRec && isOverCap(r.userRec)) meta += '<span class="pill closing">Over ฿5,000: private only</span>';
-    if(r.maybeClosed) meta += '<span class="pill closing">Check if open</span>';
+    var tags = '<span class="pill '+r[1]+'">'+CAT_LABEL[r[1]]+"</span>";
+    tags += '<span class="pill city">'+esc(r.city)+"</span>";
+    if(r.userRec && isOverCap(r.userRec)) tags += '<span class="pill closing">Over ฿5,000: private only</span>';
+    if(r.maybeClosed) tags += '<span class="pill closing">Check if open</span>';
     else if(r.state && r.state.open){
       var toClose = r.state.closes - now.mins; if(toClose<0) toClose+=1440;
-      meta += (!r.state.allDay && toClose<=60 && toClose>0)
+      tags += (!r.state.allDay && toClose<=60 && toClose>0)
         ? '<span class="pill closing">Closes '+fmtTime(r.state.closes)+"</span>"
         : '<span class="pill open">Open now</span>';
     }
-    else if(r.state) meta += '<span class="pill closed">'+
+    else if(r.state) tags += '<span class="pill closed">'+
       (r.state.opens!=null ? "Opens "+fmtTime(r.state.opens) : "Closed today")+"</span>";
-    if(r.score) meta += '<span class="gscore"><span class="star">\u2605</span> '+r.score.toFixed(1)+star+
-      (r.reviews ? ' <span style="font-weight:400;color:var(--muted)">('+fmt(r.reviews)+star+" Google)</span>" : "")+"</span>";
-    var daysLow = (r[8]||"").toLowerCase();
-    var mealDup = (r[3]==="lunch" && daysLow.indexOf("lunch")>-1) ||
-      (r[3]==="dinner" && daysLow.indexOf("dinner")>-1) ||
-      (r[3]==="both" && daysLow.indexOf("lunch")>-1 && daysLow.indexOf("dinner")>-1);
-    if(r[3] && !mealDup) meta += "<span>"+MEAL_LABEL[r[3]]+"</span>";
-    if(r[8]) meta += "<span>"+esc(r[8])+"</span>";
-    if(r[2].indexOf("Users' Choice")>-1) meta += '<span class="pill userschoice">Users\' Choice</span>';
-    if(r[9].indexOf("pick")>-1) meta += '<span class="pill picktag">Top pick</span>';
+    else tags += '<span class="pill closed">Hours unknown</span>';
+    if(r[2].indexOf("Users' Choice")>-1) tags += '<span class="pill userschoice">Users\' Choice</span>';
+    if(r[9].indexOf("pick")>-1) tags += '<span class="pill picktag">Top pick</span>';
+    var rating = r.score
+      ? '<span class="gscore"><span class="star">\u2605</span> '+r.score.toFixed(1)+star+
+        (r.reviews ? ' <span style="font-weight:400;color:var(--muted)">('+fmt(r.reviews)+star+" Google)</span>" : "")+"</span>"
+      : '<span class="meta-missing">Rating not found</span>';
+    var meal = r[3] ? MEAL_LABEL[r[3]] : '<span class="meta-missing">Meal not found</span>';
+    var daysText = String(r[8]||"").trim();
+    var hoursText = (!daysText || daysText.toLowerCase()==="not found")
+      ? '<span class="meta-missing">Days not found</span>' : esc(daysText);
     var priceHead=shortPrice(r), priceLong=String(r[5]||"").trim(), priceDiff=priceHead!==priceLong;
     var notes=[];
     if(priceDiff) notes.push(["Price",priceLong+(r[6]?" With ++: about \u0e3f"+fmt(Math.round(r[4]*1.177/10)*10)+" for the cheapest route.":"")]);
@@ -2245,10 +2259,15 @@ function render(){
     if(r.scoreUnv) notes.push(["Google score","Google score and review count are unverified."]);
     if(r.hoursNote) notes.push(["Hours",r.hoursNote]);
     if(!r.hours) notes.push(["Hours","Opening hours not found. Check before going, and Open now leaves this place out."]);
+    var alertBtn = '<span class="meta-alert-slot" aria-hidden="true"></span>';
     if(notes.length){
       alertInfo[r.id]={title:r[0],items:notes};
-      meta += '<button type="button" class="alert-btn" data-alert="'+r.id+'" aria-haspopup="dialog" aria-label="Extra information for '+esc(r[0])+'" title="Extra information"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 22 20H2Z"/><path d="M12 10v4"/><circle cx="12" cy="17" r=".5" fill="currentColor"/></svg></button>';
+      alertBtn = '<span class="meta-alert-slot"><button type="button" class="alert-btn" data-alert="'+r.id+'" aria-haspopup="dialog" aria-label="Extra information for '+esc(r[0])+'" title="Extra information"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 22 20H2Z"/><path d="M12 10v4"/><circle cx="12" cy="17" r=".5" fill="currentColor"/></svg></button></span>';
     }
+    var meta = '<div class="meta-tags">'+tags+'</div>'+
+      '<div class="meta-facts"><span class="meta-rating">'+rating+'</span>'+
+      '<span class="meta-meal">'+meal+'</span>'+alertBtn+'</div>'+
+      '<div class="meta-hours">'+hoursText+'</div>';
     var priceLine = priceDiff ? "<p><strong>Price:</strong> "+esc(priceLong)+"</p>" : "";
     var net = r[6] ? "<p><strong>With ++:</strong> about \u0e3f"+fmt(Math.round(r[4]*1.177/10)*10)+
       " (price shown is before service and VAT)</p>" : "";
@@ -5283,7 +5302,7 @@ refreshInstallButton();
 /* Theme: system by default, visible toggle cycles System, Light,
    Dark and persists the choice on this device only. */
 var THEME_KEY="thailandEating.theme.v1";
-var APP_VERSION="2027-01-01-human-42";
+var APP_VERSION="2027-01-01-human-43";
 function storedTheme(){
   var value=storageGet(THEME_KEY,"system");
   return ["system","light","dark"].indexOf(value)>-1?value:"system";
