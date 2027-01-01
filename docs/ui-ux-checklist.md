@@ -5,6 +5,11 @@ commits without it.
 
 ## This change
 
+- Date: 2027-01-01 compact search panel on scroll
+- Commit scope: Sticky controls shrink to a one-line summary bar (search text, city, max price, active filters, Open now, Near me, count) with an Edit search button once the reader scrolls past 220px into the list, so cards get most of the screen. Edit search expands the full panel and focuses search; scrolling 180px further re-shrinks; returning within 120px of the top expands. Never shrinks while focus is inside the controls. Reduced motion removes the transition. Page and worker version 2027-01-01-shrink-33.
+- Evidence: static guards in scripts/check-static.mjs for compact bar, summary, Edit search, shrink and expand thresholds and aria-expanded, run inside the gate on exact changed files. Live 412px light and dark step-through owed by parent after push: enter criteria, scroll to shrink, tap Edit search, change filter, scroll to re-shrink, return to top.
+
+
 - Date: 2027-01-01 daily data check
 - Commit scope: Data only, no layout or control change. Updated 1 Jan 2027 stamps, 23 places rechecked from Palette at 137 Pillars House to Nong Joke, Friend's Table 3,490++, Jaras and hom hours corrected, festive over-cap notes, four Google scores filled, stale coordinates count fixed from 5 to 4. Page and worker version 2027-01-01-polish-32.
 - Evidence: gate on index.html, README.md, sw.js, scripts/check-static.mjs and docs/ui-ux-checklist.md, then live Pages check and 412px step-through of city switch, Near me denied path, Open now and the logic pop-up.

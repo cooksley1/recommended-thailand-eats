@@ -210,7 +210,7 @@ else {
 }
 // 30 Dec 2026: Foursquare Open Source Places Thailand index.
 for (const needle of ["loadFsqShard", "fsqSearchResults", "Foursquare Thailand place index",
-  "places/NOTICE.txt", "2027-01-01-polish-32"]) {
+  "places/NOTICE.txt", "2027-01-01-shrink-33"]) {
   if (!index.includes(needle)) fail(`index.html missing Foursquare index feature: ${needle}`);
 }
 for (const file of ["places/NOTICE.txt", "places/o.json", "places/t.json", "places/s.json",
@@ -270,12 +270,22 @@ for (const needle of [
   ".app-head h1{font-family:Fraunces,Georgia,serif;font-size:23px;line-height:1.05;margin:0;overflow-wrap:normal;word-break:normal;hyphens:none}",
   'document.getElementById("feedbackForm").addEventListener("input",clearFeedbackError)',
   'document.getElementById("feedbackForm").addEventListener("change",clearFeedbackError)',
-  "2027-01-01-polish-32"
+  "2027-01-01-shrink-33"
 ]) {
   if (!index.includes(needle)) fail(`feedback form missing: ${needle}`);
 }
 if (index.includes("Daily check") || index.includes("daily-stamp")) {
   fail("old Daily check stamp still present");
+}
+
+// 1 Jan 2027: compact search panel shrinks on scroll, Edit expands.
+for (const needle of [
+  'id="compactBar"', 'id="compactSummary"', 'id="compactEdit"',
+  ">Edit search</button>", ".controls.compact>*:not(.compact-bar){display:none!important}",
+  "Compact search panel on scroll", "expandedAtY+180", "y>220",
+  'edit.setAttribute("aria-expanded"'
+]) {
+  if (!index.includes(needle)) fail(`compact search panel missing: ${needle}`);
 }
 if (failures.length) {
   for (const f of failures) console.error(`FAIL: ${f}`);

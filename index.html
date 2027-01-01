@@ -352,6 +352,18 @@ a.act{color:var(--green)} .act[aria-pressed="true"]{background:var(--gold-soft)}
 :root[data-theme="dark"] body{background:linear-gradient(180deg,#132019 0,#0e1512 280px)}
 @media(max-width:480px){.wrap{padding:0 10px 40px}.controls{top:6px;padding:10px;border-radius:18px}.card.has-photo{padding-top:122px}.card-bg,.card::after{height:108px}.app-head h1{font-size:20px}}
 @media(prefers-reduced-motion:reduce){.chip,.act{transition:none}}
+
+/* Compact search panel: full controls shrink to a summary bar on scroll. */
+.controls{transition:padding .24s cubic-bezier(0,0,.2,1),border-radius .24s cubic-bezier(0,0,.2,1)}
+.compact-bar{display:none;align-items:center;gap:8px;min-width:0}
+.compact-summary{flex:1 1 auto;min-width:0;margin:0;font-size:13px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.compact-summary span{color:var(--muted);font-weight:600}
+.compact-edit{flex:0 0 auto;border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:999px;padding:7px 13px;font-weight:800;font-size:13px;cursor:pointer;min-height:40px;white-space:nowrap;transition:transform .22s cubic-bezier(0,0,.2,1)}
+.compact-edit:active{transform:scale(.97)}
+.controls.compact{padding:8px 10px;border-radius:16px}
+.controls.compact>*:not(.compact-bar){display:none!important}
+.controls.compact .compact-bar{display:flex}
+@media(prefers-reduced-motion:reduce){.controls,.compact-edit{transition:none}}
 </style>
 </head>
 <body>
@@ -369,6 +381,10 @@ a.act{color:var(--green)} .act[aria-pressed="true"]{background:var(--gold-soft)}
   </header>
 
   <div class="controls" id="controls">
+    <div class="compact-bar" id="compactBar">
+      <p class="compact-summary" id="compactSummary" aria-live="polite"></p>
+      <button type="button" class="compact-edit" id="compactEdit" aria-expanded="false" aria-controls="controls">Edit search</button>
+    </div>
     <div class="toolbar">
       <input class="search" id="search" type="search" placeholder="Search places" aria-label="Search a restaurant name or guide">
       <label class="sort" for="sort">
@@ -5065,7 +5081,7 @@ refreshInstallButton();
 /* Theme: system by default, visible toggle cycles System, Light,
    Dark and persists the choice on this device only. */
 var THEME_KEY="thailandEating.theme.v1";
-var APP_VERSION="2027-01-01-polish-32";
+var APP_VERSION="2027-01-01-shrink-33";
 function storedTheme(){
   var value=storageGet(THEME_KEY,"system");
   return ["system","light","dark"].indexOf(value)>-1?value:"system";
@@ -5385,6 +5401,75 @@ if(!handleInitialHash() && !storageGet(LOGIC_SEEN_KEY,false)){
   });
 })();
 setInterval(render,60000); /* keep Open now badges honest as Bangkok time moves */
+</script>
+
+<script>
+/* Compact search panel on scroll, 1 Jan 2027. Shrinks the sticky
+   controls to a one-line summary once the reader scrolls into the
+   list, so cards get the screen. Edit search expands it again;
+   scrolling further down re-shrinks, returning near the top expands.
+   Never shrinks while focus is inside the controls. */
+(function(){
+  var controls=document.getElementById("controls");
+  var summary=document.getElementById("compactSummary");
+  var edit=document.getElementById("compactEdit");
+  if(!controls||!summary||!edit) return;
+  var expandedAtY=null, ticking=false;
+  function criteriaText(){
+    var bits=[];
+    var q=(document.getElementById("search").value||"").trim();
+    if(q) bits.push("\u201c"+q+"\u201d");
+    var city=document.getElementById("city");
+    bits.push(city.value==="all"?"All Thailand":city.value);
+    var price=document.getElementById("priceVal");
+    if(price&&price.textContent) bits.push("up to "+price.textContent.trim());
+    if(typeof activeFilters!=="undefined"&&activeFilters.length&&typeof FILTERS!=="undefined"){
+      var labels=FILTERS.filter(function(f){return activeFilters.indexOf(f[0])>-1;}).map(function(f){return f[1];});
+      if(labels.length) bits.push(labels.join(" + "));
+    }
+    if(document.getElementById("openBtn").getAttribute("aria-pressed")==="true") bits.push("Open now");
+    if(document.getElementById("nearBtn").getAttribute("aria-pressed")==="true") bits.push("Near me");
+    var count=document.getElementById("count");
+    var countText=count?count.textContent.trim():"";
+    return {main:bits.join(" \u00b7 "),count:countText};
+  }
+  function updateSummary(){
+    var c=criteriaText();
+    summary.textContent="";
+    summary.appendChild(document.createTextNode(c.main+" "));
+    if(c.count){ var span=document.createElement("span"); span.textContent="\u00b7 "+c.count; summary.appendChild(span); }
+    edit.setAttribute("aria-label","Edit search and filters. Current: "+c.main+(c.count?", "+c.count:""));
+  }
+  function setCompact(on){
+    if(on&&controls.contains(document.activeElement)&&document.activeElement!==document.body) return;
+    controls.classList.toggle("compact",on);
+    edit.setAttribute("aria-expanded",on?"false":"true");
+    if(on) updateSummary();
+  }
+  function onScroll(){
+    var y=window.scrollY||window.pageYOffset||0;
+    if(y<120){ expandedAtY=null; setCompact(false); return; }
+    if(expandedAtY!==null){
+      if(y>expandedAtY+180){ expandedAtY=null; setCompact(true); }
+      return;
+    }
+    if(y>220) setCompact(true);
+  }
+  window.addEventListener("scroll",function(){
+    if(ticking) return; ticking=true;
+    window.requestAnimationFrame(function(){ ticking=false; onScroll(); });
+  },{passive:true});
+  edit.addEventListener("click",function(){
+    expandedAtY=window.scrollY||window.pageYOffset||0;
+    setCompact(false);
+    var search=document.getElementById("search");
+    if(search) search.focus({preventScroll:true});
+  });
+  controls.addEventListener("input",function(){ setTimeout(updateSummary,0); });
+  controls.addEventListener("change",function(){ setTimeout(updateSummary,0); });
+  controls.addEventListener("click",function(){ setTimeout(updateSummary,0); });
+  updateSummary();
+})();
 </script>
 </body>
 </html>
