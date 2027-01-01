@@ -6,7 +6,7 @@ commits without it.
 ## This change
 
 - Date: 2027-01-01 compact search panel on scroll
-- Commit scope: Sticky controls shrink to a one-line summary bar (search text, city, max price, active filters, Open now, Near me, count) with an Edit search button once the reader scrolls past 220px into the list, so cards get most of the screen. Edit search expands the full panel and focuses search; scrolling 180px further re-shrinks; returning within 120px of the top expands. Never shrinks while focus is inside the controls. Reduced motion removes the transition. Page and worker version 2027-01-01-shrink-33.
+- Commit scope: Fix shrink not firing when search stayed focused. Sticky controls shrink to a one-line summary bar (count first, then search text, city, max price, filter or All places, Open now, Near me) with an Edit search button once the reader scrolls past 140px into the list. Scrolling blurs the focused field first, dismissing the phone keyboard. Edit search expands the full panel and focuses search; scrolling 120px further re-shrinks; returning within 80px of the top expands. Summary updates when the count changes. Light theme fix: dark-system body gradient no longer applies to forced light theme, explicit light variables and header title colour, so title stays readable. Reduced motion removes the transition. Page and worker version 2027-01-01-shrink-34.
 - Evidence: static guards in scripts/check-static.mjs for compact bar, summary, Edit search, shrink and expand thresholds and aria-expanded, run inside the gate on exact changed files. Live 412px light and dark step-through owed by parent after push: enter criteria, scroll to shrink, tap Edit search, change filter, scroll to re-shrink, return to top.
 
 

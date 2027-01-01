@@ -347,9 +347,12 @@ body{background:linear-gradient(180deg,#e7efe9 0,#eef1ee 280px)}
 .actions{gap:6px;margin-top:8px}.act{border-radius:12px;background:var(--surface2);border-color:transparent;min-height:40px;height:40px;transition:transform .22s cubic-bezier(0,0,.2,1),background .22s}
 a.act{color:var(--green)} .act[aria-pressed="true"]{background:var(--gold-soft)}
 .details{border-top-color:var(--line)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1512;--surface:#18211d;--surface2:#202b26;--line:#2d3a34}body{background:linear-gradient(180deg,#132019 0,#0e1512 280px)}}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1512;--surface:#18211d;--surface2:#202b26;--line:#2d3a34}:root:not([data-theme="light"]) body{background:linear-gradient(180deg,#132019 0,#0e1512 280px)}}
 :root[data-theme="dark"]{--bg:#0e1512;--surface:#18211d;--surface2:#202b26;--line:#2d3a34}
 :root[data-theme="dark"] body{background:linear-gradient(180deg,#132019 0,#0e1512 280px)}
+:root[data-theme="light"]{--bg:#eef1ee;--surface:#ffffff;--surface2:#f2f4f1;--line:#dde3dc;--ink:#1b2333;--muted:#5d6474;color-scheme:light}
+:root[data-theme="light"] body{background:linear-gradient(180deg,#e7efe9 0,#eef1ee 280px);color:var(--ink)}
+.app-head h1{color:var(--ink)}
 @media(max-width:480px){.wrap{padding:0 10px 40px}.controls{top:6px;padding:10px;border-radius:18px}.card.has-photo{padding-top:122px}.card-bg,.card::after{height:108px}.app-head h1{font-size:20px}}
 @media(prefers-reduced-motion:reduce){.chip,.act{transition:none}}
 
@@ -5081,7 +5084,7 @@ refreshInstallButton();
 /* Theme: system by default, visible toggle cycles System, Light,
    Dark and persists the choice on this device only. */
 var THEME_KEY="thailandEating.theme.v1";
-var APP_VERSION="2027-01-01-shrink-33";
+var APP_VERSION="2027-01-01-shrink-34";
 function storedTheme(){
   var value=storageGet(THEME_KEY,"system");
   return ["system","light","dark"].indexOf(value)>-1?value:"system";
@@ -5408,7 +5411,8 @@ setInterval(render,60000); /* keep Open now badges honest as Bangkok time moves 
    controls to a one-line summary once the reader scrolls into the
    list, so cards get the screen. Edit search expands it again;
    scrolling further down re-shrinks, returning near the top expands.
-   Never shrinks while focus is inside the controls. */
+   Shrinks even if search is focused: scrolling blurs the field first,
+   which also dismisses the phone keyboard. */
 (function(){
   var controls=document.getElementById("controls");
   var summary=document.getElementById("compactSummary");
@@ -5423,37 +5427,44 @@ setInterval(render,60000); /* keep Open now badges honest as Bangkok time moves 
     bits.push(city.value==="all"?"All Thailand":city.value);
     var price=document.getElementById("priceVal");
     if(price&&price.textContent) bits.push("up to "+price.textContent.trim());
+    var labels=[];
     if(typeof activeFilters!=="undefined"&&activeFilters.length&&typeof FILTERS!=="undefined"){
-      var labels=FILTERS.filter(function(f){return activeFilters.indexOf(f[0])>-1;}).map(function(f){return f[1];});
-      if(labels.length) bits.push(labels.join(" + "));
+      labels=FILTERS.filter(function(f){return activeFilters.indexOf(f[0])>-1;}).map(function(f){return f[1];});
     }
+    bits.push(labels.length?labels.join(" + "):"All places");
     if(document.getElementById("openBtn").getAttribute("aria-pressed")==="true") bits.push("Open now");
     if(document.getElementById("nearBtn").getAttribute("aria-pressed")==="true") bits.push("Near me");
     var count=document.getElementById("count");
     var countText=count?count.textContent.trim():"";
-    return {main:bits.join(" \u00b7 "),count:countText};
+    var countMatch=countText.match(/^[\d,]+ places?/);
+    var countShort=countMatch?countMatch[0]:"";
+    /* Count first so truncation at phone width cannot hide it. */
+    return {main:(countShort?countShort+" \u00b7 ":"")+bits.join(" \u00b7 "),count:countShort};
   }
   function updateSummary(){
     var c=criteriaText();
     summary.textContent="";
-    summary.appendChild(document.createTextNode(c.main+" "));
-    if(c.count){ var span=document.createElement("span"); span.textContent="\u00b7 "+c.count; summary.appendChild(span); }
-    edit.setAttribute("aria-label","Edit search and filters. Current: "+c.main+(c.count?", "+c.count:""));
+    summary.appendChild(document.createTextNode(c.main));
+    edit.setAttribute("aria-label","Edit search and filters. Current: "+c.main);
+  }
+  function blurControls(){
+    var active=document.activeElement;
+    if(active&&active!==document.body&&controls.contains(active)&&active!==edit&&active.blur) active.blur();
   }
   function setCompact(on){
-    if(on&&controls.contains(document.activeElement)&&document.activeElement!==document.body) return;
+    if(on) blurControls();
     controls.classList.toggle("compact",on);
     edit.setAttribute("aria-expanded",on?"false":"true");
     if(on) updateSummary();
   }
   function onScroll(){
     var y=window.scrollY||window.pageYOffset||0;
-    if(y<120){ expandedAtY=null; setCompact(false); return; }
+    if(y<80){ expandedAtY=null; setCompact(false); return; }
     if(expandedAtY!==null){
-      if(y>expandedAtY+180){ expandedAtY=null; setCompact(true); }
+      if(y>expandedAtY+120){ expandedAtY=null; setCompact(true); }
       return;
     }
-    if(y>220) setCompact(true);
+    if(y>140) setCompact(true);
   }
   window.addEventListener("scroll",function(){
     if(ticking) return; ticking=true;
@@ -5468,7 +5479,12 @@ setInterval(render,60000); /* keep Open now badges honest as Bangkok time moves 
   controls.addEventListener("input",function(){ setTimeout(updateSummary,0); });
   controls.addEventListener("change",function(){ setTimeout(updateSummary,0); });
   controls.addEventListener("click",function(){ setTimeout(updateSummary,0); });
+  var countEl=document.getElementById("count");
+  if(countEl&&window.MutationObserver){
+    new MutationObserver(function(){ updateSummary(); }).observe(countEl,{childList:true,characterData:true,subtree:true});
+  }
   updateSummary();
+  onScroll();
 })();
 </script>
 </body>
