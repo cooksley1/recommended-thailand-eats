@@ -210,7 +210,7 @@ else {
 }
 // 30 Dec 2026: Foursquare Open Source Places Thailand index.
 for (const needle of ["loadFsqShard", "fsqSearchResults", "Foursquare Thailand place index",
-  "places/NOTICE.txt", "cosmetic-28"]) {
+  "places/NOTICE.txt", "2027-01-01-daily-29"]) {
   if (!index.includes(needle)) fail(`index.html missing Foursquare index feature: ${needle}`);
 }
 for (const file of ["places/NOTICE.txt", "places/o.json", "places/t.json", "places/s.json",
@@ -254,7 +254,7 @@ for (const needle of [
   ".price-row{display:grid;grid-template-columns:minmax(0,1fr) 112px",
   ".actions-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))",
   'placeholder="Search places"', ">Cheapest</option>",
-  'class="updated-stamp">Updated 31 Dec 2026</p>',
+  'class="updated-stamp">Updated 1 Jan 2027</p>',
   'filterBtn.setAttribute("aria-label"'
 ]) {
   if (!index.includes(needle)) fail(`controls grid clean-up missing: ${needle}`);
@@ -270,7 +270,7 @@ for (const needle of [
   ".app-head h1{font-family:Fraunces,Georgia,serif;font-size:23px;line-height:1.05;margin:0;overflow-wrap:normal;word-break:normal;hyphens:none}",
   'document.getElementById("feedbackForm").addEventListener("input",clearFeedbackError)',
   'document.getElementById("feedbackForm").addEventListener("change",clearFeedbackError)',
-  "cosmetic-28"
+  "2027-01-01-daily-29"
 ]) {
   if (!index.includes(needle)) fail(`feedback form missing: ${needle}`);
 }
