@@ -210,7 +210,7 @@ else {
 }
 // 30 Dec 2026: Foursquare Open Source Places Thailand index.
 for (const needle of ["loadFsqShard", "fsqSearchResults", "Foursquare Thailand place index",
-  "places/NOTICE.txt", "2027-01-01-human-41"]) {
+  "places/NOTICE.txt", "2027-01-01-human-42"]) {
   if (!index.includes(needle)) fail(`index.html missing Foursquare index feature: ${needle}`);
 }
 for (const file of ["places/NOTICE.txt", "places/o.json", "places/t.json", "places/s.json",
@@ -270,7 +270,7 @@ for (const needle of [
   ".app-head h1{font-family:Fraunces,Georgia,serif;font-size:23px;line-height:1.05;margin:0;overflow-wrap:normal;word-break:normal;hyphens:none}",
   'document.getElementById("feedbackForm").addEventListener("input",clearFeedbackError)',
   'document.getElementById("feedbackForm").addEventListener("change",clearFeedbackError)',
-  "2027-01-01-human-41"
+  "2027-01-01-human-42"
 ]) {
   if (!index.includes(needle)) fail(`feedback form missing: ${needle}`);
 }
@@ -306,6 +306,11 @@ for (const needle of ['id="mapReturnBtn"', ">Back to map</button>",
   'document.getElementById("mapReturnBtn").addEventListener("click",openMap)']) {
   if (!index.includes(needle)) fail(`map pin return missing: ${needle}`);
 }
+// 1 Jan 2027: alert symbol pop and compact price headline.
+for (const needle of ['id="alertModal"', 'class="alert-btn"', "data-alert", "openAlert", "closeAlert", "shortPrice", "price-btn", "priceLine", "Extra information for", "Alert pop and compact price"]) {
+  if (!index.includes(needle)) fail(`alert pop / compact price missing: ${needle}`);
+}
+if (index.includes('pill warn">Note')) fail("old Note label still present");
 if (/function closeMap\(jumpId\)\{[^}]*mapHandle\.destroy/.test(index)) {
   fail("closeMap destroys the map before a pin jump can return to it");
 }

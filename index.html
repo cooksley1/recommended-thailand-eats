@@ -453,6 +453,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .card-bg{opacity:.74;filter:brightness(.7) saturate(.82) contrast(.98)}}
 :root[data-theme="dark"] .card-bg{opacity:.74;filter:brightness(.7) saturate(.82) contrast(.98)}
 @media(max-width:480px){.app-head{grid-template-columns:40px minmax(0,1fr) auto;column-gap:8px}.app-head h1{font-size:20px}}
+
+/* Alert pop and compact price, 1 Jan 2027: Note label becomes a tappable
+   alert symbol, long price wording moves to the pop and Details, headline
+   stays one short line. */
+.price{white-space:nowrap}
+.price-btn{appearance:none;background:none;border:0;border-bottom:1px dotted var(--muted);padding:2px 0;cursor:pointer;text-align:right;font:inherit;color:inherit;transition:transform .22s cubic-bezier(0,0,.2,1)}
+.price-btn:active{transform:scale(.98)}
+.price-btn .price-more{color:var(--muted);font-size:14px}
+.alert-btn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;min-height:32px;padding:0;border:1px solid var(--amber);border-radius:6px;background:var(--amber-soft);color:var(--amber);cursor:pointer;transition:transform .22s cubic-bezier(0,0,.2,1)}
+.alert-btn:active{transform:scale(.96)}
+.alert-btn svg{width:17px;height:17px}
+.alert-pop-body p{margin:0 0 8px}
+@media(prefers-reduced-motion:reduce){.price-btn,.alert-btn{transition:none}}
 </style>
 </head>
 <body>
@@ -897,6 +910,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     </ul>
     <p>Prices and hours change, and festive menus can override normal prices. Treat every figure as indicative and confirm at booking, in particular where a card is flagged as unverified or conflicting. The Source link for each price is in Details.</p>
     <button type="button" class="got-it" id="logicGotIt">Got it, show me the food</button>
+  </div>
+</div>
+
+<div class="modal-back" id="alertModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="alertTitle">
+    <button type="button" class="close-x" id="alertClose" aria-label="Close">✕</button>
+    <h2 id="alertTitle">Extra information</h2>
+    <div class="alert-pop-body" id="alertBody"></div>
+    <button type="button" class="got-it" id="alertGotIt">Close</button>
   </div>
 </div>
 
@@ -2032,6 +2054,29 @@ DATA.forEach(function(r,i){ r.rank=i+1; if(r.userRec) return; r.id=r[0].toLowerC
 
 function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function fmt(n){return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,",");}
+var alertInfo={}, alertReturnFocus=null;
+function shortPrice(r){
+  var label=String(r[5]||"").trim();
+  if(label.length<=18) return label;
+  var range=label.match(/\u0e3f[\d,]+\+*\+?\s+to\s+\u0e3f[\d,]+\+*\+?/);
+  if(range && range[0].length<=18) return range[0];
+  return "from \u0e3f"+fmt(r[4])+(r[6]?"++":"");
+}
+function openAlert(id,fromEl){
+  var info=alertInfo[id]; if(!info) return;
+  alertReturnFocus=fromEl||null;
+  document.getElementById("alertTitle").textContent=info.title;
+  document.getElementById("alertBody").innerHTML=info.items.map(function(it){
+    return "<p><strong>"+esc(it[0])+":</strong> "+esc(it[1])+"</p>";
+  }).join("");
+  document.getElementById("alertModal").hidden=false;
+  document.getElementById("alertClose").focus();
+}
+function closeAlert(){
+  document.getElementById("alertModal").hidden=true;
+  if(alertReturnFocus && alertReturnFocus.focus) alertReturnFocus.focus();
+  alertReturnFocus=null;
+}
 function datedClosed(r,now){
   /* Sushi Masato: closed 31 Dec 2026 to 7 Jan 2027 inclusive, per its booking page. */
   if(r[0]!=="Sushi Masato") return false;
@@ -2166,6 +2211,7 @@ function render(){
     });
     return;
   }
+  alertInfo={};
   list.innerHTML = rows.map(function(r,i){
     var inShort = !!shortlist[r.id];
     var open = !!expanded[r.id];
@@ -2192,7 +2238,18 @@ function render(){
     if(r[8]) meta += "<span>"+esc(r[8])+"</span>";
     if(r[2].indexOf("Users' Choice")>-1) meta += '<span class="pill userschoice">Users\' Choice</span>';
     if(r[9].indexOf("pick")>-1) meta += '<span class="pill picktag">Top pick</span>';
-    if(r[10] || r.scoreUnv || r.hoursNote || !r.hours) meta += '<span class="pill warn">Note</span>';
+    var priceHead=shortPrice(r), priceLong=String(r[5]||"").trim(), priceDiff=priceHead!==priceLong;
+    var notes=[];
+    if(priceDiff) notes.push(["Price",priceLong+(r[6]?" With ++: about \u0e3f"+fmt(Math.round(r[4]*1.177/10)*10)+" for the cheapest route.":"")]);
+    if(r[10]) notes.push(["Check before going",r[10]]);
+    if(r.scoreUnv) notes.push(["Google score","Google score and review count are unverified."]);
+    if(r.hoursNote) notes.push(["Hours",r.hoursNote]);
+    if(!r.hours) notes.push(["Hours","Opening hours not found. Check before going, and Open now leaves this place out."]);
+    if(notes.length){
+      alertInfo[r.id]={title:r[0],items:notes};
+      meta += '<button type="button" class="alert-btn" data-alert="'+r.id+'" aria-haspopup="dialog" aria-label="Extra information for '+esc(r[0])+'" title="Extra information"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 22 20H2Z"/><path d="M12 10v4"/><circle cx="12" cy="17" r=".5" fill="currentColor"/></svg></button>';
+    }
+    var priceLine = priceDiff ? "<p><strong>Price:</strong> "+esc(priceLong)+"</p>" : "";
     var net = r[6] ? "<p><strong>With ++:</strong> about \u0e3f"+fmt(Math.round(r[4]*1.177/10)*10)+
       " (price shown is before service and VAT)</p>" : "";
     var caveat = r[10] ? '<p class="caveat"><strong>Note:</strong> '+esc(r[10])+"</p>" : "";
@@ -2261,7 +2318,9 @@ function render(){
       (r.img ? '<img class="card-bg" src="'+esc(r.img)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "")+
       '<div class="card-top"><div class="rank" aria-hidden="true">'+(i+1)+"</div>"+
       "<div><h3>"+esc(r[0])+'</h3><div class="cuisine">'+esc(r.cuisine)+"</div></div>"+
-      '<div class="price-block"><div class="price">'+esc(r[5])+"</div>"+
+      '<div class="price-block">'+(priceDiff
+        ? '<button type="button" class="price price-btn" data-alert="'+r.id+'" aria-haspopup="dialog" aria-label="Price details for '+esc(r[0])+': '+esc(priceLong)+'">'+esc(priceHead)+' <span class="price-more" aria-hidden="true">\u203a</span></button>'
+        : '<div class="price">'+esc(priceHead)+"</div>")+
       (nearOn && r.dist!=null ? '<div class="dist">'+fmtDist(r.dist)+" away</div>" : "")+
       "</div>"+shareBtn+"</div>"+
       '<div class="meta-line">'+meta+"</div>"+
@@ -2272,7 +2331,7 @@ function render(){
         (inShort?"Remove ":"Save ")+esc(r[0])+(inShort?" from Saved places":" to Saved places")+'">'+(inShort?"\u2605 Saved":"\u2606 Save")+"</button>"+userActions+"</div>"+
       '<div class="details"'+(open?"":" hidden")+">"+
       "<p>"+esc(r.userRec && r.userRec.comment ? (r.userRec.address || "User recommendation.") : r[7])+"</p>"+userLine+menuLine+igLine+todayHours+
-      "<p><strong>Guide:</strong> "+esc(r[2])+"</p>"+net+caveat+
+      "<p><strong>Guide:</strong> "+esc(r[2])+"</p>"+priceLine+net+caveat+
       '<p class="src-full"><strong>Source:</strong> <a href="'+esc(r[11])+'" target="_blank" rel="noopener">'+esc(r[11])+"</a>"+
         (r.userRec && r.userRec.osmType ? " Place data: OpenStreetMap contributors." : "")+"</p>"+
       "</div></article>";
@@ -2328,10 +2387,18 @@ document.addEventListener("click",function(e){
     else if(activeFilters.indexOf(cf)>-1) activeFilters=activeFilters.filter(function(f){ return f!==cf; });
     else { activeFilters.push(cf); if(cf==="userschoice"){ sortMode="score-desc"; document.getElementById("sort").value=sortMode; } }
     render(); return; }
+  var al = e.target.closest("[data-alert]");
+  if(al){ openAlert(al.getAttribute("data-alert"),al); return; }
   var dt = e.target.closest("[data-details]");
   if(dt){ var did=dt.getAttribute("data-details"); if(expanded[did]) delete expanded[did]; else expanded[did]=true; render(); return; }
   var sl = e.target.closest("[data-shortlist]");
   if(sl){ var id=sl.getAttribute("data-shortlist"); if(shortlist[id]) delete shortlist[id]; else shortlist[id]=true; saveSavedPlaces(); render(); return; }
+});
+document.getElementById("alertClose").addEventListener("click",closeAlert);
+document.getElementById("alertGotIt").addEventListener("click",closeAlert);
+document.getElementById("alertModal").addEventListener("click",function(e){ if(e.target===this) closeAlert(); });
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape" && !document.getElementById("alertModal").hidden) closeAlert();
 });
 document.getElementById("city").addEventListener("change",function(e){ selectedCity=e.target.value; nearCityMsg=""; render(); window.scrollTo(0,0); });
 document.getElementById("search").addEventListener("input",render);
@@ -5216,7 +5283,7 @@ refreshInstallButton();
 /* Theme: system by default, visible toggle cycles System, Light,
    Dark and persists the choice on this device only. */
 var THEME_KEY="thailandEating.theme.v1";
-var APP_VERSION="2027-01-01-human-41";
+var APP_VERSION="2027-01-01-human-42";
 function storedTheme(){
   var value=storageGet(THEME_KEY,"system");
   return ["system","light","dark"].indexOf(value)>-1?value:"system";
