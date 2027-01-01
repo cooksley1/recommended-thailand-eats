@@ -196,5 +196,10 @@ Light gold pill text was 3.81:1 on the background and 3.52:1 on gold-soft. Token
 
 ## 1 Jan 2027 warning icon
 - Date: 2027-01-01
-- Commit scope: warning icon box removed after Glen feedback. Just the amber triangle outline with a red exclamation mark, on a transparent 44px tap target with the same accessible label and alert pop. Page and worker version 2027-01-01-human-44.
+- Commit scope: warning icon box removed after Glen feedback. Just the amber triangle outline with a red exclamation mark, on a transparent 44px tap target with the same accessible label and alert pop. Page and worker version 2027-01-01-human-45.
 - Evidence: static guards in scripts/check-static.mjs for transparent borderless 44px button and red mark, gate on exact changed files. Live 412px light and dark step-through by parent after push: warning icon has no box, red mark visible, tap opens pop, no sideways scroll.
+
+## 1 Jan 2027 card meta weight
+- Date: 2027-01-01
+- Commit scope: card meta text weight standardised after Glen spotted some bold and some not. Cuisine, distance, tags, rating score and review count, meal, missing labels, days and hours all use font-weight 600. Colour still separates primary from muted text. Warning icon from human-44 preserved: no box, amber triangle, red exclamation mark. Page and worker version 2027-01-01-human-45.
+- Evidence: static guards in scripts/check-static.mjs and gate on exact changed files. Live 412px light and dark step-through by parent after push: compare Laab Somphit, Dan Khao Man Gai, Jay Fai and a card with missing rating or meal, warning icon tap, no sideways scroll.

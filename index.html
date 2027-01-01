@@ -481,6 +481,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .meta-missing{color:var(--muted);font-weight:500}
 .meta-hours{min-height:18px;line-height:1.35;color:var(--muted);overflow-wrap:anywhere}
 .meta-alert-slot{width:32px;height:32px;display:grid;place-items:center}
+/* Card meta weight, 1 Jan 2027: Glen spotted some meta text bold and
+   some not. Every meta item now uses one weight, 600: cuisine, tags,
+   rating score and review count, meal, missing labels, days and hours,
+   distance. Colour still separates primary from muted text. */
+.card .cuisine,.card .dist,.card .meta-line,.card .meta-line .pill,.card .meta-line .gscore,.card .meta-line .gscore .star,.card .meta-line .gscore-reviews,.card .meta-meal,.card .meta-missing,.card .meta-hours{font-weight:600}
+.card .meta-line .gscore-reviews{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -2248,7 +2254,7 @@ function render(){
     if(r[9].indexOf("pick")>-1) tags += '<span class="pill picktag">Top pick</span>';
     var rating = r.score
       ? '<span class="gscore"><span class="star">\u2605</span> '+r.score.toFixed(1)+star+
-        (r.reviews ? ' <span style="font-weight:400;color:var(--muted)">('+fmt(r.reviews)+star+" Google)</span>" : "")+"</span>"
+        (r.reviews ? ' <span class="gscore-reviews">('+fmt(r.reviews)+star+" Google)</span>" : "")+"</span>"
       : '<span class="meta-missing">Rating not found</span>';
     var meal = r[3] ? MEAL_LABEL[r[3]] : '<span class="meta-missing">Meal not found</span>';
     var daysText = String(r[8]||"").trim();
@@ -5304,7 +5310,7 @@ refreshInstallButton();
 /* Theme: system by default, visible toggle cycles System, Light,
    Dark and persists the choice on this device only. */
 var THEME_KEY="thailandEating.theme.v1";
-var APP_VERSION="2027-01-01-human-44";
+var APP_VERSION="2027-01-01-human-45";
 function storedTheme(){
   var value=storageGet(THEME_KEY,"system");
   return ["system","light","dark"].indexOf(value)>-1?value:"system";

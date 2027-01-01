@@ -210,7 +210,7 @@ else {
 }
 // 30 Dec 2026: Foursquare Open Source Places Thailand index.
 for (const needle of ["loadFsqShard", "fsqSearchResults", "Foursquare Thailand place index",
-  "places/NOTICE.txt", "2027-01-01-human-44"]) {
+  "places/NOTICE.txt", "2027-01-01-human-45"]) {
   if (!index.includes(needle)) fail(`index.html missing Foursquare index feature: ${needle}`);
 }
 for (const file of ["places/NOTICE.txt", "places/o.json", "places/t.json", "places/s.json",
@@ -270,7 +270,7 @@ for (const needle of [
   ".app-head h1{font-family:Fraunces,Georgia,serif;font-size:23px;line-height:1.05;margin:0;overflow-wrap:normal;word-break:normal;hyphens:none}",
   'document.getElementById("feedbackForm").addEventListener("input",clearFeedbackError)',
   'document.getElementById("feedbackForm").addEventListener("change",clearFeedbackError)',
-  "2027-01-01-human-44"
+  "2027-01-01-human-45"
 ]) {
   if (!index.includes(needle)) fail(`feedback form missing: ${needle}`);
 }
@@ -323,6 +323,11 @@ if (/function closeMap\(jumpId\)\{[^}]*mapHandle\.destroy/.test(index)) {
 for (const needle of ["Standard card meta", 'class="meta-tags"', 'class="meta-facts"', 'class="meta-rating"', 'class="meta-meal"', 'class="meta-hours"', 'class="meta-alert-slot"', "Rating not found", "Meal not found", "Days not found", "Hours unknown", ".meta-facts{display:grid;grid-template-columns:minmax(0,1fr) auto 32px"]) {
   if (!index.includes(needle)) fail(`standard card meta missing: ${needle}`);
 }
+// 1 Jan 2027: card meta text uses one weight on every restaurant.
+for (const needle of ["Card meta weight", ".card .cuisine,.card .dist,.card .meta-line,.card .meta-line .pill,.card .meta-line .gscore,.card .meta-line .gscore .star,.card .meta-line .gscore-reviews,.card .meta-meal,.card .meta-missing,.card .meta-hours{font-weight:600}", 'class="gscore-reviews"']) {
+  if (!index.includes(needle)) fail(`card meta weight missing: ${needle}`);
+}
+if (index.includes('style="font-weight:400;color:var(--muted)"')) fail("rating review count still uses lighter inline weight");
 if (failures.length) {
   for (const f of failures) console.error(`FAIL: ${f}`);
   process.exit(1);
