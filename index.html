@@ -421,6 +421,22 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .why-go{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 6px 6px 0}
 .feedback-rating label:has(input:checked){background:var(--accent-soft);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 @media(max-width:480px){.app-head h1{font-size:22px}.app-tagline{font-size:12.5px}.controls{border-radius:9px;padding:10px}.card.has-photo{padding-top:116px}.card:nth-child(3n+2).has-photo{padding-top:104px}}
+
+/* Browser fail fixes, 1 Jan 2027: tagline gets the full header width,
+   filter rail fades at the right edge so more chips are discoverable,
+   compact summary wraps instead of truncating, dark photos dim. */
+.app-head{display:grid;grid-template-columns:46px minmax(0,1fr) auto;column-gap:10px;row-gap:3px;align-items:center}
+.app-head-text{display:contents}
+.app-logo{grid-column:1;grid-row:1}
+.app-head h1{grid-column:2;grid-row:1}
+.app-head-actions{grid-column:3;grid-row:1}
+.app-tagline{grid-column:2/-1;grid-row:2;max-width:none;margin-top:2px}
+.search::placeholder{font-size:14px;color:var(--muted);opacity:1}
+.chips{padding-right:38px;scroll-padding-inline:2px 38px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 38px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 38px),transparent)}
+.compact-summary{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .card-bg{opacity:.74;filter:brightness(.7) saturate(.82) contrast(.98)}}
+:root[data-theme="dark"] .card-bg{opacity:.74;filter:brightness(.7) saturate(.82) contrast(.98)}
+@media(max-width:480px){.app-head{grid-template-columns:40px minmax(0,1fr) auto;column-gap:8px}.app-head h1{font-size:20px}}
 </style>
 </head>
 <body>
@@ -444,7 +460,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
       <button type="button" class="compact-edit" id="compactEdit" aria-expanded="false" aria-controls="controls">Edit search</button>
     </div>
     <div class="toolbar">
-      <input class="search" id="search" type="search" placeholder="Try boat noodles, Sorn, Chiang Mai..." aria-label="Search a restaurant name or guide">
+      <input class="search" id="search" type="search" placeholder="Sorn, boat noodles, Chiang Mai" aria-label="Search a restaurant name or guide">
       <label class="sort" for="sort">
         <select id="sort" aria-label="Sort restaurants">
           <option value="price-asc" selected>Cheapest</option>
@@ -5139,7 +5155,7 @@ refreshInstallButton();
 /* Theme: system by default, visible toggle cycles System, Light,
    Dark and persists the choice on this device only. */
 var THEME_KEY="thailandEating.theme.v1";
-var APP_VERSION="2027-01-01-human-37";
+var APP_VERSION="2027-01-01-human-38";
 function storedTheme(){
   var value=storageGet(THEME_KEY,"system");
   return ["system","light","dark"].indexOf(value)>-1?value:"system";
@@ -5484,14 +5500,15 @@ setInterval(render,60000); /* keep Open now badges honest as Bangkok time moves 
   var summary=document.getElementById("compactSummary");
   var edit=document.getElementById("compactEdit");
   if(!controls||!summary||!edit) return;
-  var expandedAtY=null, ticking=false, lockUntil=0, lockTimer=null;
+  var expandedAtY=null, ticking=false, lockUntil=0, lockTimer=null, expandedFromCompact=false, searchTimer=null;
   function criteriaText(){
     var bits=[];
     var q=(document.getElementById("search").value||"").trim();
-    if(q) bits.push("\u201c"+q+"\u201d");
+    if(q) bits.push("\u201c"+(q.length>28?q.slice(0,27)+"\u2026":q)+"\u201d");
     var labels=[];
     if(typeof activeFilters!=="undefined"&&activeFilters.length&&typeof FILTERS!=="undefined"){
-      labels=FILTERS.filter(function(f){return activeFilters.indexOf(f[0])>-1;}).map(function(f){return f[1];});
+      var short={"michelin":"Michelin","other":"Guides","everyday":"Local","userschoice":"Users' Choice","weekend":"Weekends","daily":"Daily","pick":"Picks","shortlist":"Saved","mine":"My places","shared":"Shared"};
+      labels=FILTERS.filter(function(f){return activeFilters.indexOf(f[0])>-1;}).map(function(f){return short[f[0]]||f[1];});
     }
     if(labels.length) bits.push(labels.join(" + "));
     if(document.getElementById("openBtn").getAttribute("aria-pressed")==="true") bits.push("Open now");
@@ -5555,6 +5572,7 @@ setInterval(render,60000); /* keep Open now badges honest as Bangkok time moves 
   document.addEventListener("touchstart",dismissKeyboard,{passive:true});
   document.addEventListener("wheel",dismissKeyboard,{passive:true});
   edit.addEventListener("click",function(){
+    expandedFromCompact=true;
     expandedAtY=window.scrollY||window.pageYOffset||0;
     lockUntil=Date.now()+650;
     setCompact(false);
@@ -5569,6 +5587,30 @@ setInterval(render,60000); /* keep Open now badges honest as Bangkok time moves 
       }
     },700);
   });
+  /* Searching after expanding from the shrunk bar: the reader is deep
+     in the old list, so bring the first results under the panel
+     instead of leaving them off-screen above. */
+  function scrollToResults(){
+    var list=document.getElementById("list");
+    if(!list) return;
+    var target=list.getBoundingClientRect().top+(window.scrollY||window.pageYOffset||0)-controls.offsetHeight-18;
+    lockUntil=Date.now()+700;
+    expandedAtY=Math.max(0,target);
+    var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({top:Math.max(0,target),behavior:reduced?"auto":"smooth"});
+  }
+  var searchInput=document.getElementById("search");
+  if(searchInput){
+    searchInput.addEventListener("input",function(){
+      if(!expandedFromCompact) return;
+      clearTimeout(searchTimer);
+      searchTimer=setTimeout(scrollToResults,500);
+    });
+    searchInput.addEventListener("keydown",function(e){
+      if(e.key!=="Enter"||!expandedFromCompact) return;
+      e.preventDefault(); clearTimeout(searchTimer); scrollToResults();
+    });
+  }
   controls.addEventListener("input",function(){ setTimeout(updateSummary,0); });
   controls.addEventListener("change",function(){ setTimeout(updateSummary,0); });
   controls.addEventListener("click",function(){ setTimeout(updateSummary,0); });

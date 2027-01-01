@@ -5,6 +5,10 @@ commits without it.
 
 ## This change
 
+- Date: 2027-01-01 browser fail fixes
+- Commit scope: Search entered after expanding from the shrunk bar scrolls the first results under the panel after a short pause, Enter scrolls at once. Filter chip rail fades at the right edge with peek padding so more chips are discoverable. Search placeholder shortened and set at 14px so it is not clipped at phone width. Header is a grid and the tagline spans the title and actions columns at full width. Dark theme card photos dim to 74 percent opacity with brightness .7. Compact summary wraps, uses short filter labels and caps the quoted search text, so count, query and filters are not truncated. Page and worker version 2027-01-01-human-38.
+- Evidence: static guards in scripts/check-static.mjs for expandedFromCompact, scrollToResults, chip mask, tagline grid span, placeholder size, dark photo dim and summary wrap, run inside the gate on exact changed files. Live 412px light and dark step-through owed by parent after push: shrink, Edit search, type and confirm results scroll into view, chip rail peek, placeholder, tagline, dark cards, compact summary.
+
 - Date: 2027-01-01 human guide design layer
 - Commit scope: Glen critique that design looked AI default. One chilli accent #b54426 for primary actions, selected filters, focus and key status; warm paper neutrals light, warm near-black dark; Fraunces display for title, place names and prices; pills reduced to 4 to 7px radius tags, chips and actions; quieter secondary buttons; subtle paper dot texture; varied photo band heights; tagline and specific search placeholder. Functions, data, compact panel and card action grid unchanged. Page and worker version 2027-01-01-human-37.
 - Evidence: static guards for accent, tagline, chip radius, display type and texture in gate on exact changed files. Live 412px light and dark step-through owed by parent after push: header, search, filters, shrink and Edit search, cards, actions, theme switch, no sideways scroll.
