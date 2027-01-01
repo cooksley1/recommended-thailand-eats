@@ -210,7 +210,7 @@ else {
 }
 // 30 Dec 2026: Foursquare Open Source Places Thailand index.
 for (const needle of ["loadFsqShard", "fsqSearchResults", "Foursquare Thailand place index",
-  "places/NOTICE.txt", "2027-01-01-human-40"]) {
+  "places/NOTICE.txt", "2027-01-01-human-41"]) {
   if (!index.includes(needle)) fail(`index.html missing Foursquare index feature: ${needle}`);
 }
 for (const file of ["places/NOTICE.txt", "places/o.json", "places/t.json", "places/s.json",
@@ -270,7 +270,7 @@ for (const needle of [
   ".app-head h1{font-family:Fraunces,Georgia,serif;font-size:23px;line-height:1.05;margin:0;overflow-wrap:normal;word-break:normal;hyphens:none}",
   'document.getElementById("feedbackForm").addEventListener("input",clearFeedbackError)',
   'document.getElementById("feedbackForm").addEventListener("change",clearFeedbackError)',
-  "2027-01-01-human-40"
+  "2027-01-01-human-41"
 ]) {
   if (!index.includes(needle)) fail(`feedback form missing: ${needle}`);
 }
@@ -297,6 +297,17 @@ for (const needle of ["Human guide layer","--accent:#4c7320","--accent:#b5dc86",
 // placeholder, tagline width, dark photo dim, summary truncation.
 for (const needle of ["Browser fail fixes","expandedFromCompact","scrollToResults",".chips{margin-right:-10px","mask-image:none",".app-tagline{grid-column:2/-1","max-width:none",".search::placeholder{font-size:14px","brightness(.7)",".compact-summary{white-space:normal","q.length>28"]) {
   if (!index.includes(needle)) fail(`browser fail fix missing: ${needle}`);
+}
+
+// 1 Jan 2027: map pin return keeps same zoom and location.
+for (const needle of ['id="mapReturnBtn"', ">Back to map</button>",
+  "mapReturnSignature", "mapStateSignature", "same live map instance",
+  "Back to map returns here at the same zoom",
+  'document.getElementById("mapReturnBtn").addEventListener("click",openMap)']) {
+  if (!index.includes(needle)) fail(`map pin return missing: ${needle}`);
+}
+if (/function closeMap\(jumpId\)\{[^}]*mapHandle\.destroy/.test(index)) {
+  fail("closeMap destroys the map before a pin jump can return to it");
 }
 if (failures.length) {
   for (const f of failures) console.error(`FAIL: ${f}`);

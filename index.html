@@ -234,6 +234,14 @@ footer p{margin:0 0 6px}
 .map-fallback button:first-of-type{border-top:0}
 .map-fallback .mf-name{flex:1 1 auto;min-width:0;font-weight:700;font-size:14px;overflow-wrap:anywhere}
 .map-fallback .mf-meta{flex:0 0 auto;font-size:12.5px;color:var(--muted);white-space:nowrap}
+/* Back to map: shown after a pin jump, restores the same live map
+   instance so zoom and location are exactly as left. */
+.map-return{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:55;
+  border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:7px;
+  font-weight:800;font-size:14px;padding:10px 16px;cursor:pointer;min-height:44px;box-shadow:var(--shadow);white-space:nowrap}
+.map-return[hidden]{display:none}
+.map-return:active{transform:translateX(-50%) scale(.98)}
+@media (prefers-reduced-motion:reduce){.map-return:active{transform:translateX(-50%)}}
 @media(max-width:480px){.wrap{padding:0 12px 40px}.price{font-size:15px}.card h3{font-size:16px}.rank{width:26px;height:26px;font-size:13px}.map-sheet{padding:8px 10px;padding-bottom:max(8px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}.map-head h2{font-size:17px}}
 
 .app-head{display:flex;align-items:center;gap:10px;padding:14px 0 10px;min-width:0}
@@ -845,7 +853,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     <div class="map-canvas" id="mapCanvas" aria-label="Map of the filtered places"></div>
     <div class="map-fallback" id="mapFallback" hidden></div>
     <div class="map-detail" id="mapDetail">
-      <p id="mapDetailText">Tap a pin to open its card.</p>
+      <p id="mapDetailText">Tap a pin to open its card. Back to map returns here at the same zoom.</p>
       <div class="md-actions" id="mapDetailActions" hidden>
         <button type="button" class="md-jump" id="mapJump">Show its card</button>
         <a class="md-maps" id="mapOpenMaps" href="#" target="_blank" rel="noopener">Open in maps</a>
@@ -853,6 +861,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     </div>
   </div>
 </div>
+
+<button type="button" class="map-return" id="mapReturnBtn" hidden>Back to map</button>
 
 <div class="modal-back" id="logicModal" hidden>
   <div class="modal" id="logicDialog" role="dialog" aria-modal="true" aria-labelledby="logicTitle">
@@ -883,7 +893,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
       <li><strong>Saved places:</strong> tap "☆ Save" on a card, then open Filters and choose Saved places. Saved places are stored only in this browser on this device, so they stay after a refresh or closing the tab. Tap Saved again to remove one.</li>
       <li><strong>My places and Shared recommendations:</strong> tap "+ Add your place" and search OpenStreetMap. Picking a match creates the card straight away, fills every detail the source has, and lists the optional details still missing. If the place is already in the checked list, My places or Shared recommendations, it is not added again and you are taken to the existing card. If it might be the same place, you are asked whether it is the same or a different place, such as another branch. You can also paste a Google Maps link or add the place manually. It gets the same card layout, but it is not checked by this list and stays in My places on this device unless you share its link or code. Someone who opens that link can import it under Shared recommendations. Use Filters to see My places or Shared recommendations.</li>
       <li><strong>Save to home screen:</strong> tap "Save to home screen". Android Chrome can install it when the browser offers the prompt. On iPhone or iPad, use Safari Share, then Add to Home Screen. After the first online visit, the checked list and your places open offline. Search, photos, menus and maps still need internet.</li>
-      <li><strong>View on map</strong> pins only the places your current city, search, filters, max price, Open now, Near me radius or Saved places already show. Places without checked coordinates are counted and named above the map, not pinned. Tap a pin to open its card. Your own position is pinned only when Near me is already on.</li>
+      <li><strong>View on map</strong> pins only the places your current city, search, filters, max price, Open now, Near me radius or Saved places already show. Places without checked coordinates are counted and named above the map, not pinned. Tap a pin to open its card. Back to map returns here at the same zoom. Your own position is pinned only when Near me is already on.</li>
     </ul>
     <p>Prices and hours change, and festive menus can override normal prices. Treat every figure as indicative and confirm at booking, in particular where a card is flagged as unverified or conflicting. The Source link for each price is in Details.</p>
     <button type="button" class="got-it" id="logicGotIt">Got it, show me the food</button>
@@ -2334,6 +2344,27 @@ document.getElementById("priceRange").addEventListener("input",function(e){ maxP
    appears only when Near me is already on with a position. */
 var mapModal=document.getElementById("mapModal");
 var mapHandle=null, mapPinned=[], mapScrollY=0, mapToken=0, mapLibPromise=null;
+var mapReturnSignature=null, mapReturnFallbackScroll=0;
+function mapStateSignature(){
+  return JSON.stringify({
+    q:document.getElementById("search").value,
+    city:selectedCity,
+    filters:activeFilters.slice().sort(),
+    sort:sortMode,
+    price:maxPrice,
+    near:nearOn,
+    openNow:openNowOn,
+    radius:radius,
+    pos:userPos?[Math.round(userPos.lat*100000),Math.round(userPos.lng*100000)]:null,
+    rows:currentRows.map(function(r){ return r.id; })
+  });
+}
+function destroyMap(){
+  if(mapHandle){ try{ mapHandle.destroy(); }catch(e){} mapHandle=null; }
+  document.getElementById("mapCanvas").innerHTML="";
+  mapReturnSignature=null;
+  document.getElementById("mapReturnBtn").hidden=true;
+}
 function loadMapLib(){
   if(window.MapHelpers && window.HatchMaps) return Promise.resolve(true);
   if(mapLibPromise) return mapLibPromise;
@@ -2374,7 +2405,7 @@ function selectMapPlace(index){
   var text=document.getElementById("mapDetailText");
   var actions=document.getElementById("mapDetailActions");
   if(index==null || !mapPinned[index]){
-    mapDetailReset("Tap a pin to open its card.");
+    mapDetailReset("Tap a pin to open its card. Back to map returns here at the same zoom.");
     return;
   }
   var r=mapPinned[index];
@@ -2387,12 +2418,29 @@ function selectMapPlace(index){
   closeMap(r.id); /* pin tap opens the restaurant card, details expanded */
 }
 function openMap(){
+  /* Returning after a pin jump: if search and filters are unchanged,
+     reopen the same live map instance instead of remounting it, so
+     zoom and location are exactly as the user left them. */
+  if(mapReturnSignature && mapReturnSignature===mapStateSignature() &&
+     (mapHandle || !document.getElementById("mapFallback").hidden)){
+    mapModal.hidden=false;
+    document.body.style.overflow="hidden";
+    document.getElementById("mapReturnBtn").hidden=true;
+    document.getElementById("mapFallback").scrollTop=mapReturnFallbackScroll;
+    document.getElementById("mapClose").focus({preventScroll:true});
+    requestAnimationFrame(function(){
+      window.dispatchEvent(new Event("resize"));
+    });
+    return;
+  }
+  if(mapHandle || mapReturnSignature) destroyMap();
   var rows=currentRows.slice();
   var pinned=rows.filter(function(r){ return r.lat!=null && r.lng!=null; });
   var noCoord=rows.filter(function(r){ return r.lat==null || r.lng==null; });
   var includeYou=!!(nearOn && userPos);
   mapPinned=includeYou ? pinned.concat([{isYou:true,lat:userPos.lat,lng:userPos.lng}]) : pinned;
   mapScrollY=window.scrollY;
+  mapReturnSignature=mapStateSignature();
   var token=++mapToken;
   document.getElementById("mapTitle").textContent="Map: "+rows.length+" place"+(rows.length===1?"":"s")+
     (activeFilters.indexOf("shortlist")>-1 ? " in your saved places"
@@ -2441,16 +2489,19 @@ function openMap(){
       mapFallbackList("The interactive map could not load here. The same filtered places are listed here, tap one to jump to its card.",rows);
       return;
     }
-    if(mapHandle) mapDetailReset("Tap a pin to open its card.");
+    if(mapHandle) mapDetailReset("Tap a pin to open its card. Back to map returns here at the same zoom.");
   });
 }
 function closeMap(jumpId){
   mapToken++;
-  if(mapHandle){ try{ mapHandle.destroy(); }catch(e){} mapHandle=null; }
   mapModal.hidden=true;
   document.body.style.overflow="";
-  document.getElementById("mapCanvas").innerHTML="";
   if(jumpId){
+    /* Keep the map alive behind the card. Back to map reopens this
+       same instance at the same zoom and location, with search and
+       filters untouched. */
+    mapReturnFallbackScroll=document.getElementById("mapFallback").scrollTop;
+    document.getElementById("mapReturnBtn").hidden=false;
     expanded[jumpId]=true; render();
     var card=document.getElementById("card-"+jumpId);
     if(card){
@@ -2464,10 +2515,12 @@ function closeMap(jumpId){
       return;
     }
   }
+  destroyMap();
   window.scrollTo({top:mapScrollY,behavior:"instant"});
   document.getElementById("mapBtn").focus({preventScroll:true});
 }
 document.getElementById("mapBtn").addEventListener("click",openMap);
+document.getElementById("mapReturnBtn").addEventListener("click",openMap);
 document.getElementById("mapClose").addEventListener("click",function(){ closeMap(null); });
 document.getElementById("mapJump").addEventListener("click",function(){
   closeMap(document.getElementById("mapJump").getAttribute("data-map-jump"));
@@ -5163,7 +5216,7 @@ refreshInstallButton();
 /* Theme: system by default, visible toggle cycles System, Light,
    Dark and persists the choice on this device only. */
 var THEME_KEY="thailandEating.theme.v1";
-var APP_VERSION="2027-01-01-human-40";
+var APP_VERSION="2027-01-01-human-41";
 function storedTheme(){
   var value=storageGet(THEME_KEY,"system");
   return ["system","light","dark"].indexOf(value)>-1?value:"system";

@@ -5,6 +5,10 @@ commits without it.
 
 ## This change
 
+- Date: 2027-01-01 map pin return
+- Commit scope: Glen tapped a map pin to a restaurant and had no way back to the map at the same zoom and location. Pin jump now keeps the live map instance alive behind the card and shows a fixed Back to map button. Returning reopens that same instance, so zoom and location are exactly as left, with search, city, filters, sort, price, Near me and Open now untouched. If search or filters changed on the card, the stale map is discarded and a fresh map opens for the new results. Fallback list scroll position is kept too. Page and worker version 2027-01-01-human-41.
+- Evidence: static guards in scripts/check-static.mjs for the Back to map button, signature check and no destroy on pin jump, run inside the gate on exact changed files. Live 412px light and dark step-through owed by parent after push: set search and filters, open map, zoom and pan, tap pin, confirm card and Back to map, return and confirm same zoom, location, search and filters, change a filter and confirm fresh map.
+
 - Date: 2027-01-01 soft lime accent
 - Commit scope: Glen said the chilli red accent looked too aggressive. Accent changed to soft lime green in both themes: light #4c7320 with white text, dark #b5dc86 with dark ink #243014, soft lime tints for selected and note surfaces, focus ring, rank, star, slider and primary actions follow the same accent. Contrast checked: light accent 5.34 to 1 on surface and 5.55 to 1 with white text, dark accent 9.92 to 1 on surface and 8.98 to 1 with dark ink. Form errors keep a muted red so error meaning stays clear. Placeholder "Sorn, boat noodles" and chip peek fixes from human-39 preserved. Page and worker version 2027-01-01-human-40.
 - Evidence: static guards in scripts/check-static.mjs for light and dark lime accent tokens and accent ink, run inside the gate on exact changed files. Live 412px light and dark step-through owed by parent after push: selected filters, Edit search, Add your place, focus ring, rank and star, placeholder fully visible, next chip sliver visible.
