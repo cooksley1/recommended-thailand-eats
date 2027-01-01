@@ -5,6 +5,10 @@ commits without it.
 
 ## This change
 
+- Date: 2027-01-01 human guide design layer
+- Commit scope: Glen critique that design looked AI default. One chilli accent #b54426 for primary actions, selected filters, focus and key status; warm paper neutrals light, warm near-black dark; Fraunces display for title, place names and prices; pills reduced to 4 to 7px radius tags, chips and actions; quieter secondary buttons; subtle paper dot texture; varied photo band heights; tagline and specific search placeholder. Functions, data, compact panel and card action grid unchanged. Page and worker version 2027-01-01-human-37.
+- Evidence: static guards for accent, tagline, chip radius, display type and texture in gate on exact changed files. Live 412px light and dark step-through owed by parent after push: header, search, filters, shrink and Edit search, cards, actions, theme switch, no sideways scroll.
+
 - Date: 2027-01-01 compact search panel top expand fix
 - Commit scope: Live test of shrink-35 found returning to the top did not expand the panel. Cause: the 450ms shrink lock swallowed a fast flick back to the top and nothing rechecked after it expired, and the 40px expand threshold left a dead band under the 70px shrink threshold. Fix: expand within 60px of the top, shrink past 100px, 60 to 100px hysteresis band so the panel cannot oscillate, a recheck scheduled when any lock expires and on scrollend so a scroll landing during a lock is never lost. Edit search expand, 80px re-shrink, keyboard dismissal, scroll anchoring off and summary order unchanged. Page and worker version 2027-01-01-shrink-36.
 - Evidence: static guards in scripts/check-static.mjs for y<60 expand, y>100 shrink, scheduleRecheck and scrollend, run inside the gate on exact changed files. Live 412px light and dark step-through owed by parent after push: scroll to shrink, flick straight back to the top and confirm it expands with no further scroll, scroll down to re-shrink, tap Edit search, change filter, scroll to re-shrink, return to top.
