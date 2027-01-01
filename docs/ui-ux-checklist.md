@@ -6,7 +6,7 @@ commits without it.
 ## This change
 
 - Date: 2027-01-01 daily data check
-- Commit scope: Data only, no layout or control change. Updated 1 Jan 2027 stamps, 23 places rechecked from Palette at 137 Pillars House to Nong Joke, Friend's Table 3,490++, Jaras and hom hours corrected, festive over-cap notes, four Google scores filled, stale coordinates count fixed from 5 to 4. Page and worker version 2027-01-01-daily-29.
+- Commit scope: Data only, no layout or control change. Updated 1 Jan 2027 stamps, 23 places rechecked from Palette at 137 Pillars House to Nong Joke, Friend's Table 3,490++, Jaras and hom hours corrected, festive over-cap notes, four Google scores filled, stale coordinates count fixed from 5 to 4. Page and worker version 2027-01-01-daily-30.
 - Evidence: gate on index.html, README.md, sw.js, scripts/check-static.mjs and docs/ui-ux-checklist.md, then live Pages check and 412px step-through of city switch, Near me denied path, Open now and the logic pop-up.
 
 - Date: 2026-12-31 cosmetic fixes
