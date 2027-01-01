@@ -210,7 +210,7 @@ else {
 }
 // 30 Dec 2026: Foursquare Open Source Places Thailand index.
 for (const needle of ["loadFsqShard", "fsqSearchResults", "Foursquare Thailand place index",
-  "places/NOTICE.txt", "2027-01-01-human-39"]) {
+  "places/NOTICE.txt", "2027-01-01-human-40"]) {
   if (!index.includes(needle)) fail(`index.html missing Foursquare index feature: ${needle}`);
 }
 for (const file of ["places/NOTICE.txt", "places/o.json", "places/t.json", "places/s.json",
@@ -270,7 +270,7 @@ for (const needle of [
   ".app-head h1{font-family:Fraunces,Georgia,serif;font-size:23px;line-height:1.05;margin:0;overflow-wrap:normal;word-break:normal;hyphens:none}",
   'document.getElementById("feedbackForm").addEventListener("input",clearFeedbackError)',
   'document.getElementById("feedbackForm").addEventListener("change",clearFeedbackError)',
-  "2027-01-01-human-39"
+  "2027-01-01-human-40"
 ]) {
   if (!index.includes(needle)) fail(`feedback form missing: ${needle}`);
 }
@@ -289,7 +289,7 @@ for (const needle of [
 }
 
 // 1 Jan 2027: human guide design layer, one accent, fewer pills.
-for (const needle of ["Human guide layer","--accent:#b54426","Good places, honest prices",".chip{border-radius:6px",".card h3{font-family:Fraunces","background-size:22px 22px"]) {
+for (const needle of ["Human guide layer","--accent:#4c7320","--accent:#b5dc86","--accent-ink:#243014","color:var(--accent-ink)","Good places, honest prices",".chip{border-radius:6px",".card h3{font-family:Fraunces","background-size:22px 22px"]) {
   if (!index.includes(needle)) fail(`human guide layer missing: ${needle}`);
 }
 

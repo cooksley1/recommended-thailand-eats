@@ -5,6 +5,10 @@ commits without it.
 
 ## This change
 
+- Date: 2027-01-01 soft lime accent
+- Commit scope: Glen said the chilli red accent looked too aggressive. Accent changed to soft lime green in both themes: light #4c7320 with white text, dark #b5dc86 with dark ink #243014, soft lime tints for selected and note surfaces, focus ring, rank, star, slider and primary actions follow the same accent. Contrast checked: light accent 5.34 to 1 on surface and 5.55 to 1 with white text, dark accent 9.92 to 1 on surface and 8.98 to 1 with dark ink. Form errors keep a muted red so error meaning stays clear. Placeholder "Sorn, boat noodles" and chip peek fixes from human-39 preserved. Page and worker version 2027-01-01-human-40.
+- Evidence: static guards in scripts/check-static.mjs for light and dark lime accent tokens and accent ink, run inside the gate on exact changed files. Live 412px light and dark step-through owed by parent after push: selected filters, Edit search, Add your place, focus ring, rank and star, placeholder fully visible, next chip sliver visible.
+
 - Date: 2027-01-01 placeholder and chip peek fixes
 - Commit scope: Live check found the search placeholder still clipped and the chip rail fade hid the next chip instead of showing a peek. Placeholder shortened to "Sorn, boat noodles", search padding cut to 12px and the sort column to 124px so the placeholder fits at 360px and 412px. Chip rail fade mask removed and the rail bleeds 10px into the panel padding, so an actual sliver of the next chip is cut at the panel edge and reads as scrollable. Page and worker version 2027-01-01-human-39.
 - Evidence: static guards in scripts/check-static.mjs for the short placeholder, chip rail bleed and mask-image none, run inside the gate on exact changed files. Live 412px light and dark step-through owed by parent after push: placeholder fully visible, next chip sliver visible at the right edge, chip rail scrolls.
