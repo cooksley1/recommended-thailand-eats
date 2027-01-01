@@ -423,7 +423,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(max-width:480px){.app-head h1{font-size:22px}.app-tagline{font-size:12.5px}.controls{border-radius:9px;padding:10px}.card.has-photo{padding-top:116px}.card:nth-child(3n+2).has-photo{padding-top:104px}}
 
 /* Browser fail fixes, 1 Jan 2027: tagline gets the full header width,
-   filter rail fades at the right edge so more chips are discoverable,
+   filter rail bleeds to the panel edge so a sliver of the next chip shows,
    compact summary wraps instead of truncating, dark photos dim. */
 .app-head{display:grid;grid-template-columns:46px minmax(0,1fr) auto;column-gap:10px;row-gap:3px;align-items:center}
 .app-head-text{display:contents}
@@ -431,8 +431,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .app-head h1{grid-column:2;grid-row:1}
 .app-head-actions{grid-column:3;grid-row:1}
 .app-tagline{grid-column:2/-1;grid-row:2;max-width:none;margin-top:2px}
+.toolbar{grid-template-columns:minmax(0,1fr) 124px}
+.search{padding:0 12px}
 .search::placeholder{font-size:14px;color:var(--muted);opacity:1}
-.chips{padding-right:38px;scroll-padding-inline:2px 38px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 38px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 38px),transparent)}
+/* Chip peek: no fade mask, which hid the next chip. The rail bleeds
+   into the panel padding so an actual sliver of the next chip is cut
+   at the panel edge and reads as scrollable. */
+.chips{margin-right:-10px;padding:2px 10px 4px 1px;scroll-padding-inline:1px 10px;-webkit-mask-image:none;mask-image:none}
 .compact-summary{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .card-bg{opacity:.74;filter:brightness(.7) saturate(.82) contrast(.98)}}
 :root[data-theme="dark"] .card-bg{opacity:.74;filter:brightness(.7) saturate(.82) contrast(.98)}
@@ -460,7 +465,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
       <button type="button" class="compact-edit" id="compactEdit" aria-expanded="false" aria-controls="controls">Edit search</button>
     </div>
     <div class="toolbar">
-      <input class="search" id="search" type="search" placeholder="Sorn, boat noodles, Chiang Mai" aria-label="Search a restaurant name or guide">
+      <input class="search" id="search" type="search" placeholder="Sorn, boat noodles" aria-label="Search a restaurant name or guide">
       <label class="sort" for="sort">
         <select id="sort" aria-label="Sort restaurants">
           <option value="price-asc" selected>Cheapest</option>
@@ -5155,7 +5160,7 @@ refreshInstallButton();
 /* Theme: system by default, visible toggle cycles System, Light,
    Dark and persists the choice on this device only. */
 var THEME_KEY="thailandEating.theme.v1";
-var APP_VERSION="2027-01-01-human-38";
+var APP_VERSION="2027-01-01-human-39";
 function storedTheme(){
   var value=storageGet(THEME_KEY,"system");
   return ["system","light","dark"].indexOf(value)>-1?value:"system";

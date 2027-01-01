@@ -5,6 +5,10 @@ commits without it.
 
 ## This change
 
+- Date: 2027-01-01 placeholder and chip peek fixes
+- Commit scope: Live check found the search placeholder still clipped and the chip rail fade hid the next chip instead of showing a peek. Placeholder shortened to "Sorn, boat noodles", search padding cut to 12px and the sort column to 124px so the placeholder fits at 360px and 412px. Chip rail fade mask removed and the rail bleeds 10px into the panel padding, so an actual sliver of the next chip is cut at the panel edge and reads as scrollable. Page and worker version 2027-01-01-human-39.
+- Evidence: static guards in scripts/check-static.mjs for the short placeholder, chip rail bleed and mask-image none, run inside the gate on exact changed files. Live 412px light and dark step-through owed by parent after push: placeholder fully visible, next chip sliver visible at the right edge, chip rail scrolls.
+
 - Date: 2027-01-01 browser fail fixes
 - Commit scope: Search entered after expanding from the shrunk bar scrolls the first results under the panel after a short pause, Enter scrolls at once. Filter chip rail fades at the right edge with peek padding so more chips are discoverable. Search placeholder shortened and set at 14px so it is not clipped at phone width. Header is a grid and the tagline spans the title and actions columns at full width. Dark theme card photos dim to 74 percent opacity with brightness .7. Compact summary wraps, uses short filter labels and caps the quoted search text, so count, query and filters are not truncated. Page and worker version 2027-01-01-human-38.
 - Evidence: static guards in scripts/check-static.mjs for expandedFromCompact, scrollToResults, chip mask, tagline grid span, placeholder size, dark photo dim and summary wrap, run inside the gate on exact changed files. Live 412px light and dark step-through owed by parent after push: shrink, Edit search, type and confirm results scroll into view, chip rail peek, placeholder, tagline, dark cards, compact summary.

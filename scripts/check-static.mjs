@@ -210,7 +210,7 @@ else {
 }
 // 30 Dec 2026: Foursquare Open Source Places Thailand index.
 for (const needle of ["loadFsqShard", "fsqSearchResults", "Foursquare Thailand place index",
-  "places/NOTICE.txt", "2027-01-01-human-38"]) {
+  "places/NOTICE.txt", "2027-01-01-human-39"]) {
   if (!index.includes(needle)) fail(`index.html missing Foursquare index feature: ${needle}`);
 }
 for (const file of ["places/NOTICE.txt", "places/o.json", "places/t.json", "places/s.json",
@@ -253,7 +253,7 @@ for (const needle of [
   ".city-row{display:grid;grid-template-columns:minmax(0,1.45fr) repeat(2,minmax(0,1fr))",
   ".price-row{display:grid;grid-template-columns:minmax(0,1fr) 112px",
   ".actions-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))",
-  'placeholder="Sorn, boat noodles, Chiang Mai"', ">Cheapest</option>",
+  'placeholder="Sorn, boat noodles"', ">Cheapest</option>",
   'class="updated-stamp">Updated 1 Jan 2027</p>',
   'filterBtn.setAttribute("aria-label"'
 ]) {
@@ -270,7 +270,7 @@ for (const needle of [
   ".app-head h1{font-family:Fraunces,Georgia,serif;font-size:23px;line-height:1.05;margin:0;overflow-wrap:normal;word-break:normal;hyphens:none}",
   'document.getElementById("feedbackForm").addEventListener("input",clearFeedbackError)',
   'document.getElementById("feedbackForm").addEventListener("change",clearFeedbackError)',
-  "2027-01-01-human-38"
+  "2027-01-01-human-39"
 ]) {
   if (!index.includes(needle)) fail(`feedback form missing: ${needle}`);
 }
@@ -295,7 +295,7 @@ for (const needle of ["Human guide layer","--accent:#b54426","Good places, hones
 
 // 1 Jan 2027: browser fail fixes, search from shrunk, chips peek,
 // placeholder, tagline width, dark photo dim, summary truncation.
-for (const needle of ["Browser fail fixes","expandedFromCompact","scrollToResults","mask-image:linear-gradient(90deg",".app-tagline{grid-column:2/-1","max-width:none",".search::placeholder{font-size:14px","brightness(.7)",".compact-summary{white-space:normal","q.length>28"]) {
+for (const needle of ["Browser fail fixes","expandedFromCompact","scrollToResults",".chips{margin-right:-10px","mask-image:none",".app-tagline{grid-column:2/-1","max-width:none",".search::placeholder{font-size:14px","brightness(.7)",".compact-summary{white-space:normal","q.length>28"]) {
   if (!index.includes(needle)) fail(`browser fail fix missing: ${needle}`);
 }
 if (failures.length) {
