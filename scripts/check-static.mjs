@@ -210,7 +210,7 @@ else {
 }
 // 30 Dec 2026: Foursquare Open Source Places Thailand index.
 for (const needle of ["loadFsqShard", "fsqSearchResults", "Foursquare Thailand place index",
-  "places/NOTICE.txt", "2027-01-01-human-45"]) {
+  "places/NOTICE.txt", "2027-01-01-human-46"]) {
   if (!index.includes(needle)) fail(`index.html missing Foursquare index feature: ${needle}`);
 }
 for (const file of ["places/NOTICE.txt", "places/o.json", "places/t.json", "places/s.json",
@@ -270,7 +270,7 @@ for (const needle of [
   ".app-head h1{font-family:Fraunces,Georgia,serif;font-size:23px;line-height:1.05;margin:0;overflow-wrap:normal;word-break:normal;hyphens:none}",
   'document.getElementById("feedbackForm").addEventListener("input",clearFeedbackError)',
   'document.getElementById("feedbackForm").addEventListener("change",clearFeedbackError)',
-  "2027-01-01-human-45"
+  "2027-01-01-human-46"
 ]) {
   if (!index.includes(needle)) fail(`feedback form missing: ${needle}`);
 }
@@ -328,6 +328,13 @@ for (const needle of ["Card meta weight", ".card .cuisine,.card .dist,.card .met
   if (!index.includes(needle)) fail(`card meta weight missing: ${needle}`);
 }
 if (index.includes('style="font-weight:400;color:var(--muted)"')) fail("rating review count still uses lighter inline weight");
+// 1 Jan 2027: card meta colour and price typography, one style.
+// Lunch was ink beside muted rating and days, tags mixed colours,
+// and the tappable price button reset to light sans via font:inherit
+// while plain prices stayed bold serif.
+for (const needle of ["Card meta and price style", ".card .meta-line,.card .meta-line .pill,.card .meta-line .gscore,.card .meta-line .gscore .star,.card .meta-line .gscore span,.card .meta-line .gscore-reviews,.card .meta-meal,.card .meta-missing,.card .meta-hours{color:var(--muted)!important;font-size:12.5px;font-weight:600;line-height:1.35}", ".card .price,.card button.price.price-btn{font-family:Fraunces,Georgia,serif;font-size:18px;font-weight:700;color:var(--ink);line-height:1.15;letter-spacing:0}", ".card .price-btn .price-more{font-family:Fraunces,Georgia,serif;font-size:18px;font-weight:700;color:var(--ink)}"]) {
+  if (!index.includes(needle)) fail(`card meta and price style missing: ${needle}`);
+}
 if (failures.length) {
   for (const f of failures) console.error(`FAIL: ${f}`);
   process.exit(1);

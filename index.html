@@ -487,6 +487,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
    distance. Colour still separates primary from muted text. */
 .card .cuisine,.card .dist,.card .meta-line,.card .meta-line .pill,.card .meta-line .gscore,.card .meta-line .gscore .star,.card .meta-line .gscore-reviews,.card .meta-meal,.card .meta-missing,.card .meta-hours{font-weight:600}
 .card .meta-line .gscore-reviews{color:var(--muted)}
+/* Card meta and price style, 1 Jan 2027: Glen's screenshot showed
+   Lunch in bold ink beside muted rating and days, tags in mixed
+   colours, and tappable prices in light sans beside plain prices in
+   bold serif. The price button used font:inherit, which reset the
+   serif price style. One style now covers every card: meta text is
+   muted 600 at one size, and every price form, plain or tappable,
+   range, from or about, uses the same serif figure. */
+.card .cuisine,.card .dist{color:var(--muted);font-size:12.5px;font-weight:600}
+.card .meta-line,.card .meta-line .pill,.card .meta-line .gscore,.card .meta-line .gscore .star,.card .meta-line .gscore span,.card .meta-line .gscore-reviews,.card .meta-meal,.card .meta-missing,.card .meta-hours{color:var(--muted)!important;font-size:12.5px;font-weight:600;line-height:1.35}
+.card .meta-line .pill{background:transparent;border-color:var(--line)}
+.card .price,.card button.price.price-btn{font-family:Fraunces,Georgia,serif;font-size:18px;font-weight:700;color:var(--ink);line-height:1.15;letter-spacing:0}
+.card .price-btn .price-more{font-family:Fraunces,Georgia,serif;font-size:18px;font-weight:700;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -5310,7 +5322,7 @@ refreshInstallButton();
 /* Theme: system by default, visible toggle cycles System, Light,
    Dark and persists the choice on this device only. */
 var THEME_KEY="thailandEating.theme.v1";
-var APP_VERSION="2027-01-01-human-45";
+var APP_VERSION="2027-01-01-human-46";
 function storedTheme(){
   var value=storageGet(THEME_KEY,"system");
   return ["system","light","dark"].indexOf(value)>-1?value:"system";

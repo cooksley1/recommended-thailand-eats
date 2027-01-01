@@ -203,3 +203,8 @@ Light gold pill text was 3.81:1 on the background and 3.52:1 on gold-soft. Token
 - Date: 2027-01-01
 - Commit scope: card meta text weight standardised after Glen spotted some bold and some not. Cuisine, distance, tags, rating score and review count, meal, missing labels, days and hours all use font-weight 600. Colour still separates primary from muted text. Warning icon from human-44 preserved: no box, amber triangle, red exclamation mark. Page and worker version 2027-01-01-human-45.
 - Evidence: static guards in scripts/check-static.mjs and gate on exact changed files. Live 412px light and dark step-through by parent after push: compare Laab Somphit, Dan Khao Man Gai, Jay Fai and a card with missing rating or meal, warning icon tap, no sideways scroll.
+
+## 1 Jan 2027 card meta and price style
+- Date: 2027-01-01
+- Commit scope: card meta colour and price typography standardised after Glen's screenshot showed Lunch in bold ink beside muted rating and days, tags in mixed colours, and tappable from prices in light sans beside plain range prices in bold serif. Meta text, cuisine and distance now share muted colour, 12.5px size and weight 600 in both themes. Every price form, plain or tappable, range, from or about, uses Fraunces 18px weight 700 in ink, including the price-more chevron. Page and worker version 2027-01-01-human-46.
+- Evidence: static guards in scripts/check-static.mjs and gate on exact changed files. Live 412px light and dark screenshot step-through by parent after push: Laab Somphit, Dan Khao Man Gai, Pa Pleung Mhee Kratok, a range price beside a from price, alert pop, no sideways scroll.
