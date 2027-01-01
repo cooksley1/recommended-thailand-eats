@@ -6,7 +6,7 @@ commits without it.
 ## This change
 
 - Date: 2027-01-01 daily data check
-- Commit scope: Data only, no layout or control change. Updated 1 Jan 2027 stamps, 23 places rechecked from Palette at 137 Pillars House to Nong Joke, Friend's Table 3,490++, Jaras and hom hours corrected, festive over-cap notes, four Google scores filled, stale coordinates count fixed from 5 to 4. Page and worker version 2027-01-01-daily-30.
+- Commit scope: Data only, no layout or control change. Updated 1 Jan 2027 stamps, 23 places rechecked from Palette at 137 Pillars House to Nong Joke, Friend's Table 3,490++, Jaras and hom hours corrected, festive over-cap notes, four Google scores filled, stale coordinates count fixed from 5 to 4. Page and worker version 2027-01-01-polish-31.
 - Evidence: gate on index.html, README.md, sw.js, scripts/check-static.mjs and docs/ui-ux-checklist.md, then live Pages check and 412px step-through of city switch, Near me denied path, Open now and the logic pop-up.
 
 - Date: 2026-12-31 cosmetic fixes
@@ -146,3 +146,8 @@ Light gold pill text was 3.81:1 on the background and 3.52:1 on gold-soft. Token
 - Date: 2026-12-31 search recall scoring
 - Commit scope: general name scoring only, no new controls. Coverage gate stops substring and generic-word false strong matches, guide cuisine no longer a name alias, acronym-only matches strong not exact. Page and worker version recall-24.
 - Evidence: named recall set in scripts/test-search.mjs, gate on exact changed files. Live 412px light and dark add-search step-through owed after push, held to 1 Jan 2027 for GitHub Actions budget.
+
+## 1 Jan 2027 Wongnai-inspired polish
+- [ ] 412px light and dark: header, search, city, price, visible filter rail, Users' Choice filter, photo card, actions, Details, map, add, feedback.
+- [ ] No sideways page scroll; filter rail scrolls inside its row only.
+- [ ] Rating badge, price, open state and Users' Choice pill readable in both themes.

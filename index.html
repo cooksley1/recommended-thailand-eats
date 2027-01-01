@@ -318,6 +318,40 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
 .feedback-form .field textarea{min-height:76px}
 .feedback-context{font-size:12.5px;color:var(--muted);background:var(--surface2);border-radius:10px;padding:9px 10px;margin-top:12px;overflow-wrap:anywhere}
 .feedback-context strong{color:var(--ink)}
+
+/* Wongnai-inspired polish, original brand and assets: photo-forward cards,
+   quiet canvas, clear rating and price hierarchy, visible discovery rail. */
+:root{--bg:#eef1ee;--surface:#ffffff;--surface2:#f2f4f1;--line:#dde3dc;--shadow:0 6px 24px rgba(22,48,38,.09)}
+body{background:linear-gradient(180deg,#e7efe9 0,#eef1ee 280px)}
+.app-head{padding:18px 0 12px}.app-logo{border-radius:14px}.app-head h1{font-size:24px;letter-spacing:-.02em}
+.controls{top:8px;border:1px solid var(--line);border-radius:20px;padding:12px;background:color-mix(in srgb,var(--surface) 94%,transparent);box-shadow:var(--shadow);backdrop-filter:blur(14px)}
+.search,.sort select,.city-row select,.city-row .toggle,.filter-btn,.map-btn,.add-btn,.feedback-btn{border-radius:14px}
+.search{height:48px;min-height:48px;padding:0 16px;border-color:transparent;background:var(--surface2);box-shadow:inset 0 0 0 1px var(--line)}
+.search:focus{background:var(--surface)}
+.chips{flex-wrap:nowrap;overflow-x:auto;padding:2px 1px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}.chip{flex:0 0 auto;min-height:36px;padding:7px 12px;font-size:12.5px;background:var(--surface2);border-color:transparent;transition:transform .22s cubic-bezier(0,0,.2,1),background .22s}
+.chip:active,.act:active,.toggle:active,.filter-btn:active{transform:scale(.97)}
+.list{gap:14px;margin-top:14px}
+.card{border-radius:20px;padding:14px;border-color:transparent;box-shadow:0 8px 28px rgba(22,48,38,.10);gap:7px}
+.card.has-photo{padding-top:132px}
+.card-bg{height:118px;opacity:1}
+.card::after{inset:0 0 auto;height:118px;background:linear-gradient(180deg,transparent 45%,rgba(10,25,18,.28))}
+.card:not(.has-photo)::after{display:none}
+.card h3{font-family:"Public Sans",system-ui,sans-serif;font-size:18px;font-weight:800;letter-spacing:-.015em}
+.cuisine{color:var(--muted);font-weight:550}
+.rank{background:var(--surface);box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.price{color:var(--green);font-size:17px}
+.gscore{display:inline-flex;align-items:center;gap:3px;background:#176b4d;color:#fff;border-radius:7px;padding:2px 7px}
+.gscore .star{color:#ffd166}.gscore span:last-child{color:#e8f5ee!important}
+.pill{padding:3px 8px}.pill.userschoice{background:#fff1c9;color:#7a5200;border:1px solid #ecd28a}
+.actions{gap:6px;margin-top:8px}.act{border-radius:12px;background:var(--surface2);border-color:transparent;min-height:40px;height:40px;transition:transform .22s cubic-bezier(0,0,.2,1),background .22s}
+a.act{color:var(--green)} .act[aria-pressed="true"]{background:var(--gold-soft)}
+.details{border-top-color:var(--line)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1512;--surface:#18211d;--surface2:#202b26;--line:#2d3a34}body{background:linear-gradient(180deg,#132019 0,#0e1512 280px)}}
+:root[data-theme="dark"]{--bg:#0e1512;--surface:#18211d;--surface2:#202b26;--line:#2d3a34}
+:root[data-theme="dark"] body{background:linear-gradient(180deg,#132019 0,#0e1512 280px)}
+@media(max-width:480px){.wrap{padding:0 10px 40px}.controls{top:6px;padding:10px;border-radius:18px}.card.has-photo{padding-top:122px}.card-bg,.card::after{height:108px}.app-head h1{font-size:20px}}
+@media(prefers-reduced-motion:reduce){.chip,.act{transition:none}}
 </style>
 </head>
 <body>
@@ -379,9 +413,9 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
         <input type="range" id="priceRange" min="0" max="4" step="1" value="4" aria-label="Maximum price per person">
         <div class="price-ticks" aria-hidden="true"><span>฿500</span><span>฿1k</span><span>฿2k</span><span>฿4k</span><span>฿4k+</span></div>
       </div>
-      <button type="button" class="filter-btn" id="filterBtn" aria-expanded="false" aria-controls="chips" aria-label="Filters: All places">Filters ▾</button>
+      <button type="button" class="filter-btn" id="filterBtn" aria-expanded="true" aria-controls="chips" aria-label="Filters: All places">Filters ▾</button>
     </div>
-    <div class="chips" id="chips" role="group" aria-label="Filter options" hidden></div>
+    <div class="chips" id="chips" role="group" aria-label="Filter options"></div>
     <div class="count-row2">
       <p class="count-line" id="count" aria-live="polite"></p>
       <p class="updated-stamp">Updated 1 Jan 2027</p>
@@ -411,6 +445,7 @@ details.import-box summary{font-weight:800;cursor:pointer;min-height:36px}
     <p><strong>Checked over the cap and left off:</strong> the other Michelin starred places in Bangkok and nearby provinces, cheapest route checked 28 to 29 Dec 2026: Gaa ฿5,200++ festive lunch to 31 Dec, otherwise ฿6,200++; GOAT about ฿5,200++ (unverified); Wana Yook ฿5,500++; INDDEE ฿5,800++; Sushi Saito ฿5,800++; Sühring ฿5,800++ to ฿9,800++ (sources conflict); Baan Tepa ฿6,800++; Chef’s Table ฿6,800++; Nusara ฿6,990++; R-Haan ฿6,999++ (one star in the 2027 guide, down from two); Potong ฿7,800++; Mezzaluna ฿8,000++; Sorn ฿8,800++; Gaggan ฿16,000 net. Also left off: Chai Jia Chai ฿5,800++; Ore ฿6,290++ (status unverified); Gaggan at Louis Vuitton lunch ฿6,000++ in Oct 2024, current price unverified. Terroir is closed.</p>
     <p><strong>Other cities, checked over the cap and left off, 29 Dec 2026:</strong> Chiang Mai: Belen by Paulo Airaudo, the city only Michelin star, ฿5,500++. Phuket and Phang Nga: Aulis ฿7,500++, The Smokaccia Laboratory ฿5,500++, PRU dinner ฿7,500++ (lunch qualifies), Omemo tasting routes over cap (a la carte qualifies). Koh Samui has no Michelin starred place in 2027. Places dropped for no verified price are named in the research notes, not guessed onto the list.</p>
     <p><strong>Sources:</strong> Michelin Guide Thailand 2027, Asia's 50 Best, BK Magazine, Tatler, Koktail, La Liste, OAD, LINE MAN Wongnai Users' Choice, GrabThumbsUp, Time Out and local city guides, named on each card. Bangkok prices checked 28 Dec 2026, other cities 29 Dec 2026, each from the source link on its card. Michelin 2027 star labels audited 29 Dec 2026: Mia and Blue by Alain Ducasse are two stars, the seven new Bangkok one-stars are all on this list, and R-Haan is one star and over the cap.</p>
+    <p><strong>Wongnai Users' Choice:</strong> the filter shows only places already on this checked list whose card source names that award, with the source link in Details. The full Wongnai list is not copied here. See Wongnai for its complete list.</p>
     <p><strong>Google scores:</strong> checked 28 to 31 Dec 2026 from web sources citing Google where found; review counts are approximate and scores move over time. * means unverified. No score on a card means not found.</p>
     <p><strong>Near me and Open now:</strong> Near me uses your device location in this tab only, straight-line distance, and switches to the nearest listed city within 100km, saying which city results are from. Open now uses Thailand time, whatever timezone your phone is in. Opening hours are now found for all 159 places, checked 28 to 29 Dec 2026, with conflict notes in Details where sources disagree. Four places still have coordinates not found and stay out of Near me. View on map pins only the currently filtered places, counts and names any without checked coordinates, and never asks for location on its own. Updated 1 Jan 2027: no new guide entry, permanent closure or new qualifying place found; 23 places rechecked from Palette at 137 Pillars House to Nong Joke, Friend's Table rose to ฿3,490++, Jaras and hom hours corrected, festive over-cap notes added, and four Google scores filled.</p>
     <p><strong>Instagram:</strong> official handles checked 28 to 29 Dec 2026 where found. No Instagram button means no official account found (not found), stated in Details. That includes Rung Rueang, Charoen Saeng Silom, Som Tam Jay So and Sushi Masato in Bangkok. Took Lae Dee links to its parent, Foodland Supermarket. Some Samui handles are the resort account, as no separate restaurant handle was found.</p>
@@ -924,7 +959,7 @@ var DATA = [
 var FILTERS = [
  ["all","All places"],["michelin","Michelin starred"],["other","Other guides"],["everyday","Casual local"],
  ["lunch","Lunch"],["dinner","Dinner"],
- ["weekend","Open weekends"],["daily","Open daily"],["pick","Top picks"],["shortlist","Saved places"],
+ ["userschoice","Wongnai Users' Choice"],["weekend","Open weekends"],["daily","Open daily"],["pick","Top picks"],["shortlist","Saved places"],
  ["mine","My places"],["shared","Shared recommendations"]
 ];
 var maxPrice = 5000;
@@ -1915,6 +1950,7 @@ function matches(r,q,now){
   if(guides.length && guides.indexOf(r[1])===-1) return false;
   var meals = activeFilters.filter(function(f){ return f==="lunch"||f==="dinner"; });
   if(meals.length && !(r[3]==="both" || meals.indexOf(r[3])>-1)) return false;
+  if(activeFilters.indexOf("userschoice")>-1 && r[2].indexOf("Users' Choice")===-1) return false;
   if(activeFilters.indexOf("weekend")>-1 && r[9].indexOf("weekend")===-1) return false;
   if(activeFilters.indexOf("daily")>-1 && r[9].indexOf("daily")===-1) return false;
   if(activeFilters.indexOf("pick")>-1 && r[9].indexOf("pick")===-1) return false;
@@ -2046,6 +2082,7 @@ function render(){
       (r[3]==="both" && daysLow.indexOf("lunch")>-1 && daysLow.indexOf("dinner")>-1);
     if(r[3] && !mealDup) meta += "<span>"+MEAL_LABEL[r[3]]+"</span>";
     if(r[8]) meta += "<span>"+esc(r[8])+"</span>";
+    if(r[2].indexOf("Users' Choice")>-1) meta += '<span class="pill userschoice">Users\' Choice</span>';
     if(r[9].indexOf("pick")>-1) meta += '<span class="pill picktag">Top pick</span>';
     if(r[10] || r.scoreUnv || r.hoursNote || !r.hours) meta += '<span class="pill warn">Note</span>';
     var net = r[6] ? "<p><strong>With ++:</strong> about \u0e3f"+fmt(Math.round(r[4]*1.177/10)*10)+
@@ -2112,7 +2149,7 @@ function render(){
     var shareBtn = (r.userRec && isOverCap(r.userRec))
       ? '<button type="button" class="share-icon share-blocked" disabled aria-label="Share unavailable for '+esc(r[0])+' while typical spend is over 5,000 baht" title="Share blocked: typical spend is over 5,000 baht, so this place stays private">'+shareSvg+'</button>'
       : '<button type="button" class="share-icon" data-share-card="'+r.id+'" aria-label="Share '+esc(r[0])+'" title="Share '+esc(r[0])+'">'+shareSvg+'</button>';
-    return '<article class="card '+r[1]+'" id="card-'+r.id+'">'+
+    return '<article class="card '+r[1]+(r.img?' has-photo':'')+'" id="card-'+r.id+'">'+
       (r.img ? '<img class="card-bg" src="'+esc(r.img)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "")+
       '<div class="card-top"><div class="rank" aria-hidden="true">'+(i+1)+"</div>"+
       "<div><h3>"+esc(r[0])+'</h3><div class="cuisine">'+esc(r.cuisine)+"</div></div>"+
@@ -5028,7 +5065,7 @@ refreshInstallButton();
 /* Theme: system by default, visible toggle cycles System, Light,
    Dark and persists the choice on this device only. */
 var THEME_KEY="thailandEating.theme.v1";
-var APP_VERSION="2027-01-01-daily-30";
+var APP_VERSION="2027-01-01-polish-31";
 function storedTheme(){
   var value=storageGet(THEME_KEY,"system");
   return ["system","light","dark"].indexOf(value)>-1?value:"system";
