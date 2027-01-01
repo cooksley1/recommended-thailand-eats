@@ -2218,7 +2218,7 @@ document.addEventListener("click",function(e){
   if(chip){ var cf=chip.getAttribute("data-filter");
     if(cf==="all") activeFilters=[];
     else if(activeFilters.indexOf(cf)>-1) activeFilters=activeFilters.filter(function(f){ return f!==cf; });
-    else activeFilters.push(cf);
+    else { activeFilters.push(cf); if(cf==="userschoice"){ sortMode="score-desc"; document.getElementById("sort").value=sortMode; } }
     render(); return; }
   var dt = e.target.closest("[data-details]");
   if(dt){ var did=dt.getAttribute("data-details"); if(expanded[did]) delete expanded[did]; else expanded[did]=true; render(); return; }
@@ -5065,7 +5065,7 @@ refreshInstallButton();
 /* Theme: system by default, visible toggle cycles System, Light,
    Dark and persists the choice on this device only. */
 var THEME_KEY="thailandEating.theme.v1";
-var APP_VERSION="2027-01-01-polish-31";
+var APP_VERSION="2027-01-01-polish-32";
 function storedTheme(){
   var value=storageGet(THEME_KEY,"system");
   return ["system","light","dark"].indexOf(value)>-1?value:"system";
