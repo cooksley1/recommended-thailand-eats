@@ -5089,7 +5089,7 @@ refreshInstallButton();
 /* Theme: system by default, visible toggle cycles System, Light,
    Dark and persists the choice on this device only. */
 var THEME_KEY="thailandEating.theme.v1";
-var APP_VERSION="2027-01-01-shrink-35";
+var APP_VERSION="2027-01-01-shrink-36";
 function storedTheme(){
   var value=storageGet(THEME_KEY,"system");
   return ["system","light","dark"].indexOf(value)>-1?value:"system";
@@ -5421,7 +5421,12 @@ setInterval(render,60000); /* keep Open now badges honest as Bangkok time moves 
    Fixes after live test: scroll anchoring is off in CSS and a short
    lock after Edit search ignores keyboard and layout scroll jumps,
    then resets the expand baseline, so expanding sticks. Shrink fires
-   at 70px in one scroll, not two. Summary puts count, search text
+   at 100px in one scroll, not two. Returning within 60px of the top
+   expands again. The lock never swallows that return for good: a
+   recheck runs when the lock expires and on scrollend, so a fast
+   flick back to the top still expands with no further scroll. The
+   60 to 100px band is hysteresis, so the panel cannot oscillate.
+   Summary puts count, search text
    and active filters first, so truncation at phone width cuts city
    and price, never the filter. */
 (function(){
@@ -5429,7 +5434,7 @@ setInterval(render,60000); /* keep Open now badges honest as Bangkok time moves 
   var summary=document.getElementById("compactSummary");
   var edit=document.getElementById("compactEdit");
   if(!controls||!summary||!edit) return;
-  var expandedAtY=null, ticking=false, lockUntil=0;
+  var expandedAtY=null, ticking=false, lockUntil=0, lockTimer=null;
   function criteriaText(){
     var bits=[];
     var q=(document.getElementById("search").value||"").trim();
@@ -5468,20 +5473,29 @@ setInterval(render,60000); /* keep Open now badges honest as Bangkok time moves 
     edit.setAttribute("aria-expanded",on?"false":"true");
     if(on) updateSummary();
   }
+  /* A scroll that lands during a lock, for example a fast flick back
+     to the top straight after shrinking, must not be lost. Recheck
+     once the lock expires, at whatever position the reader settled. */
+  function scheduleRecheck(){
+    if(lockTimer) return;
+    var wait=Math.max(0,lockUntil-Date.now())+30;
+    lockTimer=setTimeout(function(){ lockTimer=null; onScroll(); },wait);
+  }
   function onScroll(){
-    if(Date.now()<lockUntil) return;
     var y=window.scrollY||window.pageYOffset||0;
-    if(y<40){ expandedAtY=null; setCompact(false); return; }
+    if(Date.now()<lockUntil){ scheduleRecheck(); return; }
+    if(y<60){ expandedAtY=null; setCompact(false); return; }
     if(expandedAtY!==null){
       if(y>expandedAtY+80){ expandedAtY=null; lockUntil=Date.now()+450; setCompact(true); }
       return;
     }
-    if(y>70){ lockUntil=Date.now()+450; setCompact(true); }
+    if(y>100){ lockUntil=Date.now()+450; setCompact(true); }
   }
   window.addEventListener("scroll",function(){
     if(ticking) return; ticking=true;
     window.requestAnimationFrame(function(){ ticking=false; onScroll(); });
   },{passive:true});
+  window.addEventListener("scrollend",function(){ onScroll(); },{passive:true});
   /* Touching or wheeling outside the panel dismisses the keyboard
      straight away, so the first scroll actually scrolls and shrinks. */
   function dismissKeyboard(e){

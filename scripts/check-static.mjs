@@ -210,7 +210,7 @@ else {
 }
 // 30 Dec 2026: Foursquare Open Source Places Thailand index.
 for (const needle of ["loadFsqShard", "fsqSearchResults", "Foursquare Thailand place index",
-  "places/NOTICE.txt", "2027-01-01-shrink-35"]) {
+  "places/NOTICE.txt", "2027-01-01-shrink-36"]) {
   if (!index.includes(needle)) fail(`index.html missing Foursquare index feature: ${needle}`);
 }
 for (const file of ["places/NOTICE.txt", "places/o.json", "places/t.json", "places/s.json",
@@ -270,7 +270,7 @@ for (const needle of [
   ".app-head h1{font-family:Fraunces,Georgia,serif;font-size:23px;line-height:1.05;margin:0;overflow-wrap:normal;word-break:normal;hyphens:none}",
   'document.getElementById("feedbackForm").addEventListener("input",clearFeedbackError)',
   'document.getElementById("feedbackForm").addEventListener("change",clearFeedbackError)',
-  "2027-01-01-shrink-35"
+  "2027-01-01-shrink-36"
 ]) {
   if (!index.includes(needle)) fail(`feedback form missing: ${needle}`);
 }
@@ -282,7 +282,7 @@ if (index.includes("Daily check") || index.includes("daily-stamp")) {
 for (const needle of [
   'id="compactBar"', 'id="compactSummary"', 'id="compactEdit"',
   ">Edit search</button>", ".controls.compact>*:not(.compact-bar){display:none!important}",
-  "Compact search panel on scroll", "expandedAtY+80", "y>70", "blurControls", "countShort", "overflow-anchor:none", "lockUntil", "dismissKeyboard", ':root[data-theme="light"] body',
+  "Compact search panel on scroll", "expandedAtY+80", "y>100", "y<60", "scheduleRecheck", "scrollend", "blurControls", "countShort", "overflow-anchor:none", "lockUntil", "dismissKeyboard", ':root[data-theme="light"] body',
   'edit.setAttribute("aria-expanded"'
 ]) {
   if (!index.includes(needle)) fail(`compact search panel missing: ${needle}`);
