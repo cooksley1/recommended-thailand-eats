@@ -210,7 +210,7 @@ else {
 }
 // 30 Dec 2026: Foursquare Open Source Places Thailand index.
 for (const needle of ["loadFsqShard", "fsqSearchResults", "Foursquare Thailand place index",
-  "places/NOTICE.txt", "2027-01-01-human-43"]) {
+  "places/NOTICE.txt", "2027-01-01-human-44"]) {
   if (!index.includes(needle)) fail(`index.html missing Foursquare index feature: ${needle}`);
 }
 for (const file of ["places/NOTICE.txt", "places/o.json", "places/t.json", "places/s.json",
@@ -270,7 +270,7 @@ for (const needle of [
   ".app-head h1{font-family:Fraunces,Georgia,serif;font-size:23px;line-height:1.05;margin:0;overflow-wrap:normal;word-break:normal;hyphens:none}",
   'document.getElementById("feedbackForm").addEventListener("input",clearFeedbackError)',
   'document.getElementById("feedbackForm").addEventListener("change",clearFeedbackError)',
-  "2027-01-01-human-43"
+  "2027-01-01-human-44"
 ]) {
   if (!index.includes(needle)) fail(`feedback form missing: ${needle}`);
 }
@@ -311,6 +311,11 @@ for (const needle of ['id="alertModal"', 'class="alert-btn"', "data-alert", "ope
   if (!index.includes(needle)) fail(`alert pop / compact price missing: ${needle}`);
 }
 if (index.includes('pill warn">Note')) fail("old Note label still present");
+// 1 Jan 2027: warning icon has no box, red exclamation mark.
+for (const needle of [".alert-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:44px;margin:-6px;padding:0;border:0;border-radius:50%;background:transparent", ".alert-btn .alert-mark{stroke:#d92d20}", ".alert-btn .alert-dot{fill:#d92d20}", 'class="alert-mark"', 'class="alert-dot"']) {
+  if (!index.includes(needle)) fail(`warning icon missing: ${needle}`);
+}
+if (index.includes(".alert-btn{display:inline-flex;align-items:center;justify-content:center;width:32px")) fail("old boxed warning icon still present");
 if (/function closeMap\(jumpId\)\{[^}]*mapHandle\.destroy/.test(index)) {
   fail("closeMap destroys the map before a pin jump can return to it");
 }

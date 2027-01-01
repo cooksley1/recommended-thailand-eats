@@ -193,3 +193,8 @@ Light gold pill text was 3.81:1 on the background and 3.52:1 on gold-soft. Token
 - Commit scope: card meta section standardised on every restaurant after Glen compared Laab Somphit and Dan Khao Man Gai. Same three rows and order: tags (category, city, open state, Users' Choice, Top pick), rating left with meal next and alert fixed at right, then days and hours on their own row. Missing rating, meal or days keep their slot with Rating not found, Meal not found or Days not found. No alert keeps an empty 32px slot. Page and worker version 2027-01-01-human-43.
 - Evidence: static guards in scripts/check-static.mjs and gate on exact changed files. Live 412px light and dark step-through by parent after push: Laab Somphit, Dan Khao Man Gai, Jay Fai, a card with no alert, no sideways scroll.
 
+
+## 1 Jan 2027 warning icon
+- Date: 2027-01-01
+- Commit scope: warning icon box removed after Glen feedback. Just the amber triangle outline with a red exclamation mark, on a transparent 44px tap target with the same accessible label and alert pop. Page and worker version 2027-01-01-human-44.
+- Evidence: static guards in scripts/check-static.mjs for transparent borderless 44px button and red mark, gate on exact changed files. Live 412px light and dark step-through by parent after push: warning icon has no box, red mark visible, tap opens pop, no sideways scroll.

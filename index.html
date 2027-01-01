@@ -461,9 +461,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .price-btn{appearance:none;background:none;border:0;border-bottom:1px dotted var(--muted);padding:2px 0;cursor:pointer;text-align:right;font:inherit;color:inherit;transition:transform .22s cubic-bezier(0,0,.2,1)}
 .price-btn:active{transform:scale(.98)}
 .price-btn .price-more{color:var(--muted);font-size:14px}
-.alert-btn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;min-height:32px;padding:0;border:1px solid var(--amber);border-radius:6px;background:var(--amber-soft);color:var(--amber);cursor:pointer;transition:transform .22s cubic-bezier(0,0,.2,1)}
+.alert-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:44px;margin:-6px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--amber);cursor:pointer;transition:transform .22s cubic-bezier(0,0,.2,1)}
+.alert-btn .alert-mark{stroke:#d92d20}
+.alert-btn .alert-dot{fill:#d92d20}
 .alert-btn:active{transform:scale(.96)}
-.alert-btn svg{width:17px;height:17px}
+.alert-btn svg{width:22px;height:22px}
 .alert-pop-body p{margin:0 0 8px}
 @media(prefers-reduced-motion:reduce){.price-btn,.alert-btn{transition:none}}
 
@@ -2262,7 +2264,7 @@ function render(){
     var alertBtn = '<span class="meta-alert-slot" aria-hidden="true"></span>';
     if(notes.length){
       alertInfo[r.id]={title:r[0],items:notes};
-      alertBtn = '<span class="meta-alert-slot"><button type="button" class="alert-btn" data-alert="'+r.id+'" aria-haspopup="dialog" aria-label="Extra information for '+esc(r[0])+'" title="Extra information"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 22 20H2Z"/><path d="M12 10v4"/><circle cx="12" cy="17" r=".5" fill="currentColor"/></svg></button></span>';
+      alertBtn = '<span class="meta-alert-slot"><button type="button" class="alert-btn" data-alert="'+r.id+'" aria-haspopup="dialog" aria-label="Extra information for '+esc(r[0])+'" title="Extra information"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 22 20H2Z"/><path class="alert-mark" d="M12 9.5v4.5"/><circle class="alert-dot" cx="12" cy="17" r="1" stroke="none"/></svg></button></span>';
     }
     var meta = '<div class="meta-tags">'+tags+'</div>'+
       '<div class="meta-facts"><span class="meta-rating">'+rating+'</span>'+
@@ -5302,7 +5304,7 @@ refreshInstallButton();
 /* Theme: system by default, visible toggle cycles System, Light,
    Dark and persists the choice on this device only. */
 var THEME_KEY="thailandEating.theme.v1";
-var APP_VERSION="2027-01-01-human-43";
+var APP_VERSION="2027-01-01-human-44";
 function storedTheme(){
   var value=storageGet(THEME_KEY,"system");
   return ["system","light","dark"].indexOf(value)>-1?value:"system";
