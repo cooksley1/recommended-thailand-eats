@@ -8,7 +8,7 @@ the address, and the address makes other data such as ratings findable.
 
 1. Audit every card for missing rating or review count, meal, opening
    days, opening hours and coordinates before any data push and in
-   every daily update.
+   every weekly update.
 2. For each missing field, open the card source link first. Extract
    the exact address, branch, phone and coordinates where the source
    gives them. Match later sources by address, phone or coordinates,
@@ -32,7 +32,7 @@ the address, and the address makes other data such as ratings findable.
    found and result. The gate fails a missing rating, meal, days,
    hours or coordinates field with no current register entry, so a
    future place cannot be added with silent gaps.
-7. Daily update: re-attempt register entries and unverified scores in
+7. Weekly update: re-attempt register entries and unverified scores in
    rotation, oldest first, and update or remove the entry when the
    field is filled. New places get the same check before they are
    added, not after.

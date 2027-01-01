@@ -1,11 +1,11 @@
 /* Thailand Eating service worker.
    Offline shell: the page itself contains the checked restaurant data.
-   Navigations are network-first so daily updates arrive when online,
+   Navigations are network-first so weekly updates arrive when online,
    with the last good page as the offline fallback. Static shell files
    are stale-while-revalidate. Cross-origin search, fonts, photos and
    map requests are left alone, so no user recommendation or search
    query is cached here. */
-const VERSION = "2027-01-01-human-47";
+const VERSION = "2027-01-01-human-48";
 const CACHE = "thailand-eating-" + VERSION;
 const SHELL = [
   "./",

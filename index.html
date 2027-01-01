@@ -597,6 +597,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
     <p><strong>Checked over the cap and left off:</strong> the other Michelin starred places in Bangkok and nearby provinces, cheapest route checked 28 to 29 Dec 2026: Gaa ฿5,200++ festive lunch to 31 Dec, otherwise ฿6,200++; GOAT about ฿5,200++ (unverified); Wana Yook ฿5,500++; INDDEE ฿5,800++; Sushi Saito ฿5,800++; Sühring ฿5,800++ to ฿9,800++ (sources conflict); Baan Tepa ฿6,800++; Chef’s Table ฿6,800++; Nusara ฿6,990++; R-Haan ฿6,999++ (one star in the 2027 guide, down from two); Potong ฿7,800++; Mezzaluna ฿8,000++; Sorn ฿8,800++; Gaggan ฿16,000 net. Also left off: Chai Jia Chai ฿5,800++; Ore ฿6,290++ (status unverified); Gaggan at Louis Vuitton lunch ฿6,000++ in Oct 2024, current price unverified. Terroir is closed.</p>
     <p><strong>Other cities, checked over the cap and left off, 29 Dec 2026:</strong> Chiang Mai: Belen by Paulo Airaudo, the city only Michelin star, ฿5,500++. Phuket and Phang Nga: Aulis ฿7,500++, The Smokaccia Laboratory ฿5,500++, PRU dinner ฿7,500++ (lunch qualifies), Omemo tasting routes over cap (a la carte qualifies). Koh Samui has no Michelin starred place in 2027. Places dropped for no verified price are named in the research notes, not guessed onto the list.</p>
     <p><strong>Sources:</strong> Michelin Guide Thailand 2027, Asia's 50 Best, BK Magazine, Tatler, Koktail, La Liste, OAD, LINE MAN Wongnai Users' Choice, GrabThumbsUp, Time Out and local city guides, named on each card. Bangkok prices checked 28 Dec 2026, other cities 29 Dec 2026, each from the source link on its card. Michelin 2027 star labels audited 29 Dec 2026: Mia and Blue by Alain Ducasse are two stars, the seven new Bangkok one-stars are all on this list, and R-Haan is one star and over the cap.</p>
+    <p><strong>Formerly listed:</strong> a place that drops off its current guide list but stays open and materially the same moves to the Formerly listed filter instead of being deleted, labelled with its former guide and the date checked. It leaves All places and the city counts. A place that closes permanently, or changes significantly in name, owner, concept, location or price route, is removed from the public list and kept only in the closed archive record. Updates are checked thoroughly once a week.</p>
     <p><strong>Wongnai Users' Choice:</strong> the filter shows only places already on this checked list whose card source names that award, with the source link in Details. The full Wongnai list is not copied here. See Wongnai for its complete list.</p>
     <p><strong>Google scores:</strong> checked 28 to 31 Dec 2026 from web sources citing Google where found; review counts are approximate and scores move over time. * means unverified. No score on a card means not found.</p>
     <p><strong>Near me and Open now:</strong> Near me uses your device location in this tab only, straight-line distance, and switches to the nearest listed city within 100km, saying which city results are from. Open now uses Thailand time, whatever timezone your phone is in. Opening hours are now found for all 159 places, checked 28 to 29 Dec 2026, with conflict notes in Details where sources disagree. Three places still have coordinates not found and stay out of Near me. View on map pins only the currently filtered places, counts and names any without checked coordinates, and never asks for location on its own. Updated 1 Jan 2027: no new guide entry, permanent closure or new qualifying place found; 23 places rechecked from Palette at 137 Pillars House to Nong Joke, Friend's Table rose to ฿3,490++, Jaras and hom hours corrected, festive over-cap notes added, and four Google scores filled.</p>
@@ -936,6 +937,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
       <li><strong>Google scores</strong> were checked 28 to 29 Dec 2026 where found and move over time. Review counts are approximate, * means unverified, and no score means not found.</li>
       <li><strong>Near me</strong> picks the nearest city on this list to you and shows its places within 500m by default, with 1km, 2km and 5km options. It tells you which city results are from. Distances are straight-line, 3 places still have coordinates not found and are left out of Near me, and your location stays in this tab.</li>
       <li><strong>Open now</strong> uses Thailand time, whatever timezone your phone is in, and handles lunch breaks and closed days. Opening hours are now found for all 159 places, with conflict notes in Details where sources disagree.</li>
+      <li><strong>Formerly listed:</strong> places that were on a guide list, are no longer on a current list, but are still open and materially the same. They sit under Filters, Formerly listed, across all cities, and do not count in All places or city totals. Closed or significantly changed places are removed, not kept there. The list is checked thoroughly once a week.</li>
       <li><strong>Saved places:</strong> tap "☆ Save" on a card, then open Filters and choose Saved places. Saved places are stored only in this browser on this device, so they stay after a refresh or closing the tab. Tap Saved again to remove one.</li>
       <li><strong>My places and Shared recommendations:</strong> tap "+ Add your place" and search OpenStreetMap. Picking a match creates the card straight away, fills every detail the source has, and lists the optional details still missing. If the place is already in the checked list, My places or Shared recommendations, it is not added again and you are taken to the existing card. If it might be the same place, you are asked whether it is the same or a different place, such as another branch. You can also paste a Google Maps link or add the place manually. It gets the same card layout, but it is not checked by this list and stays in My places on this device unless you share its link or code. Someone who opens that link can import it under Shared recommendations. Use Filters to see My places or Shared recommendations.</li>
       <li><strong>Save to home screen:</strong> tap "Save to home screen". Android Chrome can install it when the browser offers the prompt. On iPhone or iPad, use Safari Share, then Add to Home Screen. After the first online visit, the checked list and your places open offline. Search, photos, menus and maps still need internet.</li>
@@ -1119,10 +1121,31 @@ var DATA = [
  ["Mun", "everyday", "Michelin Bib Gourmand 2027", "lunch", 100, "THB 100 to 250 pp in local guide summary", false, "Southern Thai on Route 4, Lam Kaen", "Daily", [], "Price is guide summary band, not a priced menu", "https://thailandaddict.com/en/michelin-phang-nga", "Khao Lak"]
 ];
 
+/* List status, 1 Jan 2027. Default is current. A place that drops
+   off its current guide list but stays open and materially the same
+   gets a former entry here and moves to the Formerly listed view:
+   it leaves All places and the city counts, and its card is labelled
+   with the former guide, since when, checked date and reason.
+   Example shape, one entry per place:
+   "Name": {status:"former", formerGuide:"Michelin Bib Gourmand 2026",
+     since:"2027 guide", checked:"2027-01-04",
+     reason:"Not on the 2027 list. Still open at the same address,
+       same concept and price route at the weekly check.",
+     source:"https://example.com/current-list"}
+   A place that closes permanently, or changes significantly in
+   name, owner, concept, location or price route, is removed from
+   DATA and recorded only in CLOSED_ARCHIVE below and in
+   docs/weekly-update-and-formerly-listed.md. It is never shown as
+   formerly listed. The gate checks these shapes. */
+var LIST_STATUS = {
+};
+var CLOSED_ARCHIVE = [
+];
+
 var FILTERS = [
  ["all","All places"],["michelin","Michelin starred"],["other","Other guides"],["everyday","Casual local"],
  ["lunch","Lunch"],["dinner","Dinner"],
- ["userschoice","Wongnai Users' Choice"],["weekend","Open weekends"],["daily","Open daily"],["pick","Top picks"],["shortlist","Saved places"],
+ ["userschoice","Wongnai Users' Choice"],["weekend","Open weekends"],["daily","Open daily"],["pick","Top picks"],["former","Formerly listed"],["shortlist","Saved places"],
  ["mine","My places"],["shared","Shared recommendations"]
 ];
 var maxPrice = 5000;
@@ -2047,7 +2070,7 @@ function recToRow(rec){
   row.img=rec.photo||""; row.imgCredit=rec.photoCredit||rec.photo||"";
   row.menuUrl=rec.menuUrl||rec.website||""; row.menuLabel=rec.menuUrl?"Menu link from source or user":(rec.website?"Website or menu added by user":"");
   row.menuPriced=false; row.menuNote="";
-  row.userRec=rec; row.priceUnknown=!rec.price;
+  row.userRec=rec; row.priceUnknown=!rec.price; row.listStatus="user"; row.formerInfo=null;
   return row;
 }
 function refreshUserRows(){
@@ -2081,7 +2104,7 @@ function upsertRec(rec){
 setUserPlaces(loadRecs(MY_PLACES_KEY,"mine",100).concat(loadRecs(SHARED_PLACES_KEY,"shared",200)));
 
 DATA.sort(function(a,b){ return a[4]-b[4]; });
-DATA.forEach(function(r,i){ r.rank=i+1; if(r.userRec) return; r.id=r[0].toLowerCase().replace(/[^a-z0-9]+/g,"-"); var ex=EXTRA[r[0]]||[]; r.cuisine=ex[0]||""; r.score=ex[1]; r.reviews=ex[2]; r.city=r[12]||"Bangkok"; r.mapsQ=ex[3]||(r[0]+" "+r.city); r.scoreUnv=!!ex[4];
+DATA.forEach(function(r,i){ r.rank=i+1; if(r.userRec) return; r.formerInfo=LIST_STATUS[r[0]]||null; r.listStatus=r.formerInfo?r.formerInfo.status:"current"; r.id=r[0].toLowerCase().replace(/[^a-z0-9]+/g,"-"); var ex=EXTRA[r[0]]||[]; r.cuisine=ex[0]||""; r.score=ex[1]; r.reviews=ex[2]; r.city=r[12]||"Bangkok"; r.mapsQ=ex[3]||(r[0]+" "+r.city); r.scoreUnv=!!ex[4];
   var g=GEO[r[0]]||[]; r.lat=g[0]; r.lng=g[1]; r.hours=g[2]?parseHours(g[2]):null; r.hoursNote=g[3]||""; r.maybeClosed=!!g[4];
   r.ig=IG[r[0]]||""; var im=IMG[r[0]]||null; r.img=im?im[0]:""; r.imgCredit=im?(im[1]||""):""; var mn=MENU[r[0]]||null; r.menuUrl=mn?mn[0]:""; r.menuLabel=mn?mn[1]:""; r.menuPriced=mn?!!mn[2]:false; r.menuNote=mn?(mn[3]||""):""; });
 
@@ -2118,14 +2141,21 @@ function datedClosed(r,now){
 }
 function matches(r,q,now){
   var savedOnly = activeFilters.indexOf("shortlist")>-1;
+  var formerOnly = activeFilters.indexOf("former")>-1;
   var userSections = activeFilters.filter(function(f){ return f==="mine"||f==="shared"; });
+  /* Formerly listed is a separate archive view across all cities.
+     Former places never show in All places or current guide views,
+     and closed places are removed from DATA, never shown here. */
+  if(r.listStatus==="closed") return false;
+  if(formerOnly && (r.userRec || r.listStatus!=="former")) return false;
+  if(!formerOnly && !r.userRec && r.listStatus==="former" && !savedOnly) return false;
   if(r.userRec && r.userRec.source==="shared" && isOverCap(r.userRec)) return false;
   if(r.userRec && !userSections.length && !savedOnly) return false;
   if(userSections.length && (!r.userRec || userSections.indexOf(r.userRec.source)===-1)) return false;
-  if(!savedOnly && !userSections.length && selectedCity!=="all" && r.city!==selectedCity) return false;
+  if(!savedOnly && !formerOnly && !userSections.length && selectedCity!=="all" && r.city!==selectedCity) return false;
   var privateMine=r.userRec && r.userRec.source==="mine" && (userSections.indexOf("mine")>-1 || savedOnly);
   if(!privateMine && !r.priceUnknown && r[4]>maxPrice) return false;
-  if(q && (r[0]+" "+r[2]+" "+r.cuisine+" "+CAT_LABEL[r[1]]+" "+(r.ig||"")+" "+r.city+" "+(r.userRec?(r.userRec.address+" "+r.userRec.comment):"")).toLowerCase().indexOf(q)===-1) return false;
+  if(q && (r[0]+" "+r[2]+" "+r.cuisine+" "+CAT_LABEL[r[1]]+" "+(r.ig||"")+" "+r.city+" "+(r.listStatus==="former"?"formerly listed former ":"")+(r.userRec?(r.userRec.address+" "+r.userRec.comment):"")).toLowerCase().indexOf(q)===-1) return false;
   if(openNowOn && (r.maybeClosed || datedClosed(r,now) || !r.hours || !openState(r.hours,now).open)) return false;
   if(nearOn && userPos && (r.dist==null || r.dist>radius)) return false;
   /* Combinations: guide types combine as OR, meals as OR, and each
@@ -2144,9 +2174,17 @@ function matches(r,q,now){
   return true;
 }
 function renderChips(){
+  /* City totals count current places only. Formerly listed places
+     keep their card in the archive view, not in the city count. */
+  var citySel=document.getElementById("city");
+  if(citySel) Array.prototype.forEach.call(citySel.options,function(opt){
+    var n=DATA.filter(function(r){return !r.userRec && r.listStatus!=="former" && (opt.value==="all"||r.city===opt.value);}).length;
+    opt.textContent=(opt.value==="all"?"All Thailand":opt.value)+" ("+n+")";
+  });
   document.getElementById("chips").innerHTML = FILTERS.map(function(f){
     var label = f[1];
-    if(f[0]==="all") label="All places "+DATA.filter(function(r){return !r.userRec && (selectedCity==="all"||r.city===selectedCity);}).length;
+    if(f[0]==="all") label="All places "+DATA.filter(function(r){return !r.userRec && r.listStatus!=="former" && (selectedCity==="all"||r.city===selectedCity);}).length;
+    if(f[0]==="former"){ var fn=DATA.filter(function(r){return !r.userRec && r.listStatus==="former";}).length; label="Formerly listed ("+fn+")"; }
     if(f[0]==="shortlist"){ var n=Object.keys(shortlist).length; label="Saved places"+(n?" ("+n+")":""); }
     if(f[0]==="mine" || f[0]==="shared"){
       var un=userPlaces.filter(function(r){return r.userRec.source===f[0];}).length;
@@ -2206,7 +2244,7 @@ function render(){
     }
   });
   var label = FILTERS.filter(function(f){ return activeFilters.indexOf(f[0])>-1; }).map(function(f){ return f[1]; }).join(" + ") || "All places";
-  var bits=[selectedCity==="all"?"All Thailand":esc(selectedCity)];
+  var bits=[activeFilters.indexOf("former")>-1?"all cities":(selectedCity==="all"?"All Thailand":esc(selectedCity))];
   if(maxPrice<5000) bits.push("up to \u0e3f"+fmt(maxPrice));
   if(activeFilters.length) bits.push(esc(label));
   if(nearOn) bits.push("within "+(radius<1000?radius+"m":(radius/1000)+"km"));
@@ -2230,7 +2268,9 @@ function render(){
       msg="Nothing matching is open now ("+now.label+" Thailand time).";
       wider='<div class="wider"><button type="button" id="resetBtn">Show Bangkok list</button></div>';
     } else {
-      msg="No places match. "+
+      msg=activeFilters.indexOf("former")>-1
+        ? "No formerly listed places yet. When a place drops off its current guide list but stays open and materially the same, it moves here instead of being deleted. Closed or significantly changed places are removed and kept only in the closed archive record."
+        : "No places match. "+
         (activeFilters.indexOf("mine")>-1 ? "Tap \"+ Add your place\" to add your first recommendation." :
         activeFilters.indexOf("shared")>-1 ? "Open a share link or paste a share code in Add your place." :
         activeFilters.indexOf("shortlist")>-1 ? "Tap \"☆ Save\" on a card first." : "Try a different search or filter.");
@@ -2264,6 +2304,7 @@ function render(){
     else tags += '<span class="pill closed">Hours unknown</span>';
     if(r[2].indexOf("Users' Choice")>-1) tags += '<span class="pill userschoice">Users\' Choice</span>';
     if(r[9].indexOf("pick")>-1) tags += '<span class="pill picktag">Top pick</span>';
+    if(r.listStatus==="former") tags += '<span class="pill former">Formerly listed</span>';
     var rating = r.score
       ? '<span class="gscore"><span class="star">\u2605</span> '+r.score.toFixed(1)+star+
         (r.reviews ? ' <span class="gscore-reviews">('+fmt(r.reviews)+star+" Google)</span>" : "")+"</span>"
@@ -2274,6 +2315,7 @@ function render(){
       ? '<span class="meta-missing">Days not found</span>' : esc(daysText);
     var priceHead=shortPrice(r), priceLong=String(r[5]||"").trim(), priceDiff=priceHead!==priceLong;
     var notes=[];
+    if(r.listStatus==="former" && r.formerInfo) notes.push(["Formerly listed","Was on "+r.formerInfo.formerGuide+", not on a current list since "+r.formerInfo.since+". Still open and materially the same at the "+r.formerInfo.checked+" weekly check. "+r.formerInfo.reason]);
     if(priceDiff) notes.push(["Price",priceLong+(r[6]?" With ++: about \u0e3f"+fmt(Math.round(r[4]*1.177/10)*10)+" for the cheapest route.":"")]);
     if(r[10]) notes.push(["Check before going",r[10]]);
     if(r.scoreUnv) notes.push(["Google score","Google score and review count are unverified."]);
@@ -2370,7 +2412,7 @@ function render(){
         (inShort?"Remove ":"Save ")+esc(r[0])+(inShort?" from Saved places":" to Saved places")+'">'+(inShort?"\u2605 Saved":"\u2606 Save")+"</button>"+userActions+"</div>"+
       '<div class="details"'+(open?"":" hidden")+">"+
       "<p>"+esc(r.userRec && r.userRec.comment ? (r.userRec.address || "User recommendation.") : r[7])+"</p>"+userLine+menuLine+igLine+todayHours+
-      "<p><strong>Guide:</strong> "+esc(r[2])+"</p>"+priceLine+net+caveat+
+      "<p><strong>Guide:</strong> "+esc(r[2])+"</p>"+(r.listStatus==="former" && r.formerInfo ? "<p><strong>Formerly listed:</strong> was on "+esc(r.formerInfo.formerGuide)+", not on a current list since "+esc(r.formerInfo.since)+". Checked "+esc(r.formerInfo.checked)+": still open and materially the same. "+esc(r.formerInfo.reason)+' <a href="'+esc(r.formerInfo.source)+'" target="_blank" rel="noopener">Current list source</a></p>' : "")+priceLine+net+caveat+
       '<p class="src-full"><strong>Source:</strong> <a href="'+esc(r[11])+'" target="_blank" rel="noopener">'+esc(r[11])+"</a>"+
         (r.userRec && r.userRec.osmType ? " Place data: OpenStreetMap contributors." : "")+"</p>"+
       "</div></article>";
@@ -2938,7 +2980,7 @@ function findDuplicate(rec,opts){
 }
 /* duplicate-check:end */
 function dupSectionText(row){
-  return row.userRec?(row.userRec.source==="mine"?"My places":"Shared recommendations"):"the checked list";
+  return row.userRec?(row.userRec.source==="mine"?"My places":"Shared recommendations"):(row.listStatus==="former"?"Formerly listed":"the checked list");
 }
 function jumpToCard(row,instant){
   expanded[row.id]=true;
@@ -2968,7 +3010,7 @@ function showExistingCard(row,candidateName){
   if(row.userRec){ showUserSection(row.userRec.source,row); return; }
   selectedCity=row.city;
   document.getElementById("city").value=row.city;
-  activeFilters=[]; openNowOn=false; nearOn=false; nearError=""; nearCityMsg="";
+  activeFilters=row.listStatus==="former"?["former"]:[]; openNowOn=false; nearOn=false; nearError=""; nearCityMsg="";
   maxPrice=5000;
   document.getElementById("search").value="";
   jumpToCard(row);
@@ -3047,7 +3089,7 @@ function openGuideCardById(id){
      filters, city, price or search the reader had set before. */
   selectedCity=row.city;
   document.getElementById("city").value=row.city;
-  activeFilters=[]; openNowOn=false; nearOn=false; nearError=""; nearCityMsg="";
+  activeFilters=row.listStatus==="former"?["former"]:[]; openNowOn=false; nearOn=false; nearError=""; nearCityMsg="";
   maxPrice=5000;
   document.getElementById("search").value="";
   expanded={};
@@ -5322,7 +5364,7 @@ refreshInstallButton();
 /* Theme: system by default, visible toggle cycles System, Light,
    Dark and persists the choice on this device only. */
 var THEME_KEY="thailandEating.theme.v1";
-var APP_VERSION="2027-01-01-human-47";
+var APP_VERSION="2027-01-01-human-48";
 function storedTheme(){
   var value=storageGet(THEME_KEY,"system");
   return ["system","light","dark"].indexOf(value)>-1?value:"system";
@@ -5674,7 +5716,7 @@ setInterval(render,60000); /* keep Open now badges honest as Bangkok time moves 
     if(q) bits.push("\u201c"+(q.length>28?q.slice(0,27)+"\u2026":q)+"\u201d");
     var labels=[];
     if(typeof activeFilters!=="undefined"&&activeFilters.length&&typeof FILTERS!=="undefined"){
-      var short={"michelin":"Michelin","other":"Guides","everyday":"Local","userschoice":"Users' Choice","weekend":"Weekends","daily":"Daily","pick":"Picks","shortlist":"Saved","mine":"My places","shared":"Shared"};
+      var short={"michelin":"Michelin","other":"Guides","everyday":"Local","userschoice":"Users' Choice","weekend":"Weekends","daily":"Daily","pick":"Picks","former":"Formerly listed","shortlist":"Saved","mine":"My places","shared":"Shared"};
       labels=FILTERS.filter(function(f){return activeFilters.indexOf(f[0])>-1;}).map(function(f){return short[f[0]]||f[1];});
     }
     if(labels.length) bits.push(labels.join(" + "));

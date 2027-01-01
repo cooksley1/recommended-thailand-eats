@@ -210,7 +210,7 @@ else {
 }
 // 30 Dec 2026: Foursquare Open Source Places Thailand index.
 for (const needle of ["loadFsqShard", "fsqSearchResults", "Foursquare Thailand place index",
-  "places/NOTICE.txt", "2027-01-01-human-47"]) {
+  "places/NOTICE.txt", "2027-01-01-human-48"]) {
   if (!index.includes(needle)) fail(`index.html missing Foursquare index feature: ${needle}`);
 }
 for (const file of ["places/NOTICE.txt", "places/o.json", "places/t.json", "places/s.json",
@@ -270,7 +270,7 @@ for (const needle of [
   ".app-head h1{font-family:Fraunces,Georgia,serif;font-size:23px;line-height:1.05;margin:0;overflow-wrap:normal;word-break:normal;hyphens:none}",
   'document.getElementById("feedbackForm").addEventListener("input",clearFeedbackError)',
   'document.getElementById("feedbackForm").addEventListener("change",clearFeedbackError)',
-  "2027-01-01-human-47"
+  "2027-01-01-human-48"
 ]) {
   if (!index.includes(needle)) fail(`feedback form missing: ${needle}`);
 }
@@ -380,6 +380,89 @@ for (const needle of ["Card meta and price style", ".card .meta-line,.card .meta
     }
   } catch (e) {
     fail(`missing-data audit could not parse DATA/EXTRA/GEO: ${e.message}`);
+  }
+}
+
+
+// 1 Jan 2027: weekly thorough update and Formerly listed archive.
+// A place that drops off its current list but stays open and
+// materially the same moves to Formerly listed, out of All places
+// and city counts. Closed or significantly changed places are
+// removed from DATA and kept only in CLOSED_ARCHIVE. The gate
+// fails a malformed status entry, a closed card still in DATA, or
+// a closed archive entry still shown as a card.
+{
+  const weekly = existsSync("docs/weekly-update-and-formerly-listed.md")
+    ? readFileSync("docs/weekly-update-and-formerly-listed.md", "utf8") : "";
+  for (const needle of ["Monday about 11:00am Bangkok", "all 12 cities",
+    "Every current place", "Every formerly listed place",
+    "Formerly listed rule", "Closed or significantly changed rule",
+    "Partial coverage is never reported as"]) {
+    if (!weekly.includes(needle)) fail(`weekly update procedure missing: ${needle}`);
+  }
+  const agentsW = existsSync("AGENTS.md") ? readFileSync("AGENTS.md", "utf8") : "";
+  if (!agentsW.includes("Weekly thorough update and Formerly listed")) {
+    fail("weekly/Formerly listed rule missing from AGENTS.md");
+  }
+  const readmeW = existsSync("README.md") ? readFileSync("README.md", "utf8") : "";
+  if (!readmeW.includes("checked thoroughly once a week") ||
+      !readmeW.includes("Formerly listed filter")) {
+    fail("weekly/Formerly listed rule missing from README.md");
+  }
+  for (const needle of ["Formerly listed", '["former","Formerly listed"]',
+    "var LIST_STATUS", "var CLOSED_ARCHIVE", "r.listStatus",
+    'formerOnly && (r.userRec || r.listStatus!=="former")',
+    'r.listStatus!=="former" && (selectedCity==="all"',
+    "No formerly listed places yet", "pill former",
+    "checked thoroughly once a week"]) {
+    if (!index.includes(needle)) fail(`Formerly listed feature missing: ${needle}`);
+  }
+  const grabW = (start, end) => {
+    const a = index.indexOf(start), b = index.indexOf(end, a);
+    return a > -1 && b > a ? index.slice(a, b + end.length) : "";
+  };
+  try {
+    const code = grabW("var DATA = [", "\n];") + "\n" +
+      grabW("var LIST_STATUS = {", "\n};") + "\n" +
+      grabW("var CLOSED_ARCHIVE = [", "\n];") +
+      "\n;({DATA,LIST_STATUS,CLOSED_ARCHIVE})";
+    const { DATA, LIST_STATUS, CLOSED_ARCHIVE } = vm.runInNewContext(code);
+    const names = new Set(DATA.map((r) => r[0]));
+    for (const [name, info] of Object.entries(LIST_STATUS)) {
+      if (!names.has(name)) fail(`LIST_STATUS entry not in DATA: ${name}`);
+      if (info.status === "closed") {
+        fail(`closed place still in DATA, remove and archive it: ${name}`);
+      } else if (info.status !== "former") {
+        fail(`LIST_STATUS status must be former, got ${info.status} for ${name}`);
+      } else {
+        for (const field of ["formerGuide", "since", "checked", "reason", "source"]) {
+          if (!String(info[field] || "").trim()) {
+            fail(`former entry ${name} missing ${field}`);
+          }
+        }
+        if (!/20\d\d-\d\d-\d\d/.test(info.checked || "")) {
+          fail(`former entry ${name} checked is not a date`);
+        }
+        if (!String(info.source || "").startsWith("http")) {
+          fail(`former entry ${name} source is not a link`);
+        }
+      }
+    }
+    for (const entry of CLOSED_ARCHIVE) {
+      if (names.has(entry.name)) {
+        fail(`closed archive place still shown as a card: ${entry.name}`);
+      }
+      for (const field of ["name", "city", "checked", "reason", "source"]) {
+        if (!String(entry[field] || "").trim()) {
+          fail(`closed archive entry missing ${field}: ${JSON.stringify(entry)}`);
+        }
+      }
+      if (!/20\d\d-\d\d-\d\d/.test(entry.checked || "")) {
+        fail(`closed archive entry checked is not a date: ${entry.name}`);
+      }
+    }
+  } catch (e) {
+    fail(`former/closed audit could not parse DATA/LIST_STATUS/CLOSED_ARCHIVE: ${e.message}`);
   }
 }
 
