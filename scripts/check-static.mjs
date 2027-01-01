@@ -210,7 +210,7 @@ else {
 }
 // 30 Dec 2026: Foursquare Open Source Places Thailand index.
 for (const needle of ["loadFsqShard", "fsqSearchResults", "Foursquare Thailand place index",
-  "places/NOTICE.txt", "2027-01-01-human-46"]) {
+  "places/NOTICE.txt", "2027-01-01-human-47"]) {
   if (!index.includes(needle)) fail(`index.html missing Foursquare index feature: ${needle}`);
 }
 for (const file of ["places/NOTICE.txt", "places/o.json", "places/t.json", "places/s.json",
@@ -270,7 +270,7 @@ for (const needle of [
   ".app-head h1{font-family:Fraunces,Georgia,serif;font-size:23px;line-height:1.05;margin:0;overflow-wrap:normal;word-break:normal;hyphens:none}",
   'document.getElementById("feedbackForm").addEventListener("input",clearFeedbackError)',
   'document.getElementById("feedbackForm").addEventListener("change",clearFeedbackError)',
-  "2027-01-01-human-46"
+  "2027-01-01-human-47"
 ]) {
   if (!index.includes(needle)) fail(`feedback form missing: ${needle}`);
 }
@@ -335,6 +335,54 @@ if (index.includes('style="font-weight:400;color:var(--muted)"')) fail("rating r
 for (const needle of ["Card meta and price style", ".card .meta-line,.card .meta-line .pill,.card .meta-line .gscore,.card .meta-line .gscore .star,.card .meta-line .gscore span,.card .meta-line .gscore-reviews,.card .meta-meal,.card .meta-missing,.card .meta-hours{color:var(--muted)!important;font-size:12.5px;font-weight:600;line-height:1.35}", ".card .price,.card button.price.price-btn{font-family:Fraunces,Georgia,serif;font-size:18px;font-weight:700;color:var(--ink);line-height:1.15;letter-spacing:0}", ".card .price-btn .price-more{font-family:Fraunces,Georgia,serif;font-size:18px;font-weight:700;color:var(--ink)}"]) {
   if (!index.includes(needle)) fail(`card meta and price style missing: ${needle}`);
 }
+// 1 Jan 2027: missing-data source-link check, permanent rule.
+// A missing rating, meal, days, hours or coordinates field must have
+// a checked entry in docs/missing-data-checks.md, or the gate fails.
+// Future places cannot be added with silent gaps.
+{
+  const register = existsSync("docs/missing-data-checks.md")
+    ? readFileSync("docs/missing-data-checks.md", "utf8") : "";
+  if (!register.includes("go to the card source link")) {
+    fail("missing-data source-link rule missing from docs/missing-data-checks.md");
+  }
+  const agents = existsSync("AGENTS.md") ? readFileSync("AGENTS.md", "utf8") : "";
+  if (!agents.includes("Missing-data source-link check")) {
+    fail("missing-data source-link rule missing from AGENTS.md");
+  }
+  const readme = existsSync("README.md") ? readFileSync("README.md", "utf8") : "";
+  if (!readme.includes("Missing data rule:")) {
+    fail("missing-data source-link rule missing from README.md");
+  }
+  const grab = (start, end) => {
+    const a = index.indexOf(start), b = index.indexOf(end, a);
+    return a > -1 && b > a ? index.slice(a, b + end.length) : "";
+  };
+  try {
+    const code = grab("var DATA = [", "\n];") + "\n" +
+      grab("var EXTRA = {", "\n};") + "\n" +
+      grab("var GEO = {", "\n};") + "\n;({DATA,EXTRA,GEO})";
+    const { DATA, EXTRA, GEO } = vm.runInNewContext(code);
+    for (const r of DATA) {
+      const name = r[0], ex = EXTRA[name] || [], g = GEO[name] || [];
+      const missing = [];
+      if (!ex[1]) missing.push("rating");
+      if (!r[3]) missing.push("meal");
+      if (!String(r[8] || "").trim() || String(r[8]).toLowerCase() === "not found") missing.push("days");
+      if (!g[2]) missing.push("hours");
+      if (!g[0] || !g[1]) missing.push("coordinates");
+      for (const field of missing) {
+        const line = register.split("\n").find((l) =>
+          l.startsWith("- " + name + " |") && l.includes(field));
+        if (!line || !/20\d\d-\d\d-\d\d/.test(line) || !line.includes("http")) {
+          fail(`missing ${field} for ${name} has no checked register entry in docs/missing-data-checks.md`);
+        }
+      }
+    }
+  } catch (e) {
+    fail(`missing-data audit could not parse DATA/EXTRA/GEO: ${e.message}`);
+  }
+}
+
 if (failures.length) {
   for (const f of failures) console.error(`FAIL: ${f}`);
   process.exit(1);
