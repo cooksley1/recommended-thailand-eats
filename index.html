@@ -356,7 +356,12 @@ a.act{color:var(--green)} .act[aria-pressed="true"]{background:var(--gold-soft)}
 @media(max-width:480px){.wrap{padding:0 10px 40px}.controls{top:6px;padding:10px;border-radius:18px}.card.has-photo{padding-top:122px}.card-bg,.card::after{height:108px}.app-head h1{font-size:20px}}
 @media(prefers-reduced-motion:reduce){.chip,.act{transition:none}}
 
-/* Compact search panel: full controls shrink to a summary bar on scroll. */
+/* Compact search panel: full controls shrink to a summary bar on scroll.
+   Scroll anchoring off: expanding or shrinking the sticky panel changes
+   page height, and anchoring would jump scrollY by that delta, which
+   re-compacted the panel straight after Edit search and bounced the
+   shrink back open, so it took two scrolls. */
+html,body,.wrap,.controls,.list{overflow-anchor:none}
 .controls{transition:padding .24s cubic-bezier(0,0,.2,1),border-radius .24s cubic-bezier(0,0,.2,1)}
 .compact-bar{display:none;align-items:center;gap:8px;min-width:0}
 .compact-summary{flex:1 1 auto;min-width:0;margin:0;font-size:13px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -5084,7 +5089,7 @@ refreshInstallButton();
 /* Theme: system by default, visible toggle cycles System, Light,
    Dark and persists the choice on this device only. */
 var THEME_KEY="thailandEating.theme.v1";
-var APP_VERSION="2027-01-01-shrink-34";
+var APP_VERSION="2027-01-01-shrink-35";
 function storedTheme(){
   var value=storageGet(THEME_KEY,"system");
   return ["system","light","dark"].indexOf(value)>-1?value:"system";
@@ -5412,33 +5417,39 @@ setInterval(render,60000); /* keep Open now badges honest as Bangkok time moves 
    list, so cards get the screen. Edit search expands it again;
    scrolling further down re-shrinks, returning near the top expands.
    Shrinks even if search is focused: scrolling blurs the field first,
-   which also dismisses the phone keyboard. */
+   which also dismisses the phone keyboard.
+   Fixes after live test: scroll anchoring is off in CSS and a short
+   lock after Edit search ignores keyboard and layout scroll jumps,
+   then resets the expand baseline, so expanding sticks. Shrink fires
+   at 70px in one scroll, not two. Summary puts count, search text
+   and active filters first, so truncation at phone width cuts city
+   and price, never the filter. */
 (function(){
   var controls=document.getElementById("controls");
   var summary=document.getElementById("compactSummary");
   var edit=document.getElementById("compactEdit");
   if(!controls||!summary||!edit) return;
-  var expandedAtY=null, ticking=false;
+  var expandedAtY=null, ticking=false, lockUntil=0;
   function criteriaText(){
     var bits=[];
     var q=(document.getElementById("search").value||"").trim();
     if(q) bits.push("\u201c"+q+"\u201d");
-    var city=document.getElementById("city");
-    bits.push(city.value==="all"?"All Thailand":city.value);
-    var price=document.getElementById("priceVal");
-    if(price&&price.textContent) bits.push("up to "+price.textContent.trim());
     var labels=[];
     if(typeof activeFilters!=="undefined"&&activeFilters.length&&typeof FILTERS!=="undefined"){
       labels=FILTERS.filter(function(f){return activeFilters.indexOf(f[0])>-1;}).map(function(f){return f[1];});
     }
-    bits.push(labels.length?labels.join(" + "):"All places");
+    if(labels.length) bits.push(labels.join(" + "));
     if(document.getElementById("openBtn").getAttribute("aria-pressed")==="true") bits.push("Open now");
     if(document.getElementById("nearBtn").getAttribute("aria-pressed")==="true") bits.push("Near me");
+    var city=document.getElementById("city");
+    bits.push(city.value==="all"?"All Thailand":city.value);
+    var price=document.getElementById("priceVal");
+    if(price&&price.textContent) bits.push(price.textContent.trim());
     var count=document.getElementById("count");
     var countText=count?count.textContent.trim():"";
     var countMatch=countText.match(/^[\d,]+ places?/);
     var countShort=countMatch?countMatch[0]:"";
-    /* Count first so truncation at phone width cannot hide it. */
+    /* Count, query and filters first so truncation cannot hide them. */
     return {main:(countShort?countShort+" \u00b7 ":"")+bits.join(" \u00b7 "),count:countShort};
   }
   function updateSummary(){
@@ -5458,23 +5469,41 @@ setInterval(render,60000); /* keep Open now badges honest as Bangkok time moves 
     if(on) updateSummary();
   }
   function onScroll(){
+    if(Date.now()<lockUntil) return;
     var y=window.scrollY||window.pageYOffset||0;
-    if(y<80){ expandedAtY=null; setCompact(false); return; }
+    if(y<40){ expandedAtY=null; setCompact(false); return; }
     if(expandedAtY!==null){
-      if(y>expandedAtY+120){ expandedAtY=null; setCompact(true); }
+      if(y>expandedAtY+80){ expandedAtY=null; lockUntil=Date.now()+450; setCompact(true); }
       return;
     }
-    if(y>140) setCompact(true);
+    if(y>70){ lockUntil=Date.now()+450; setCompact(true); }
   }
   window.addEventListener("scroll",function(){
     if(ticking) return; ticking=true;
     window.requestAnimationFrame(function(){ ticking=false; onScroll(); });
   },{passive:true});
+  /* Touching or wheeling outside the panel dismisses the keyboard
+     straight away, so the first scroll actually scrolls and shrinks. */
+  function dismissKeyboard(e){
+    if(e.target&&controls.contains(e.target)) return;
+    blurControls();
+  }
+  document.addEventListener("touchstart",dismissKeyboard,{passive:true});
+  document.addEventListener("wheel",dismissKeyboard,{passive:true});
   edit.addEventListener("click",function(){
     expandedAtY=window.scrollY||window.pageYOffset||0;
+    lockUntil=Date.now()+650;
     setCompact(false);
     var search=document.getElementById("search");
     if(search) search.focus({preventScroll:true});
+    /* Keyboard and layout can jump scrollY while expanding. Ignore
+       those jumps, then take the settled position as the baseline
+       the next deliberate scroll is measured from. */
+    setTimeout(function(){
+      if(!controls.classList.contains("compact")){
+        expandedAtY=window.scrollY||window.pageYOffset||0;
+      }
+    },700);
   });
   controls.addEventListener("input",function(){ setTimeout(updateSummary,0); });
   controls.addEventListener("change",function(){ setTimeout(updateSummary,0); });
